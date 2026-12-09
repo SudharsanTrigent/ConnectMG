@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+        /* Reduce zoom control button sizes */
+        .gm-style .gm-control-active {
+            width: 24px !important;
+            height: 24px !important;
+            line-height: 24px !important;
+            font-size: 16px !important;
+        }
+        .gm-style .gm-zoom-control {
+            width: 24px !important;
+        }
+        .gm-style button {
+            width: 24px !important;
+            height: 24px !important;
+            min-width: 24px !important;
+            min-height: 24px !important;
+            padding: 0 !important;
+            font-size: 14px !important;
+        }
+        .gm-style .gm-bundled-control {
+            width: 24px !important;
+        }
+        .gm-style .gm-bundled-control-on-bottom {
+            right: 8px !important;
+            bottom: 30px !important;
+        }
+        
+        /* Hide map data attribution */
+        .gm-style-cc {
+            display: none !important;
+        }
+        .gm-style a[href^="https://maps.google.com/maps"] {
+            display: none !important;
+        }
+        .gm-style-iw-d {
+            overflow: hidden !important;
+        }
+        
+        /* Fix info window content alignment - remove empty spaces */
+        .gm-style-iw-c {
+            border-radius: 4px !important;
+        }
+        .gm-style-iw-d {
+            text-align: left !important;
+            overflow: visible !important;
+        }
+        .gm-style-iw-d > div {
+            text-align: left !important;
+        }
+        /* Remove all top spacing from Google Maps info window */
+        .gm-style-iw-c > div {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
+        /* Target the content wrapper directly */
+        .gm-style-iw-d > div:first-child {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+            margin: 0 !important;
+        }
+        /* Additional aggressive removal of top spacing */
+        .gm-style-iw-c > div > div {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
+        /* Remove any default Google Maps spacing */
+        .gm-style-iw.gm-style-iw-c {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
+        /* Force first element to start at top */
+        .gm-style-iw-d > div:first-child > div:first-child {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
+        /* Remove spacing from all nested divs */
+        .gm-style-iw-d div {
+            margin-top: 0 !important;
+        }
+        .gm-style-iw-d div:first-child {
+            padding-top: 0 !important;
+            margin-top: 0 !important;
+        }
+        /* Ensure close button is fully visible - aligned with location name */
+        .gm-ui-hover-effect {
+            top: 8px !important;
+            right: 8px !important;
+            width: 30px !important;
+            height: 30px !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            z-index: 1000 !important;
+            display: none !important;
+        }
+        .gm-ui-hover-effect > span {
+            width: 20px !important;
+            height: 20px !important;
+            margin: 5px !important;
+            display: none !important;
+        }
+        /* Alternative close button selectors */
+        .gm-style-iw-tc,
+        .gm-style-iw-t {
+            overflow: visible !important;
+        }
+        /* Add padding to content to avoid overlap with close button */
+        .gm-style-iw-d > div:first-child {
+            padding-right: 5px !important;
+        }
+        /* Ensure info window container doesn't clip the close button */
+        .gm-style-iw-c {
+            overflow: visible !important;
+        }
+        
+        /* Hide Google logo and attribution */
+        .gm-style .gm-style-cc,
+        .gm-style .gm-style-mtc,
+        .gm-style-cc,
+        a[href^="https://www.google.com/maps"],
+        a[href^="https://maps.google.com/maps"] {
+            display: none !important;
+        }
+        
+        /* Custom map type control button */
+        #customMapTypeControl {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            z-index: 1000;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        #customMapTypeControl:hover {
+            background: #f5f5f5;
+        }
+        #customMapTypeControl img {
+            width: 20px;
+            height: 20px;
+        }
+        
+        /* Info window action icons styling */
+        .info-window-icons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: auto;
+            margin-right: -5px;
+            padding-top: 6px;
+            width: 100%;
+            flex-shrink: 0;
+            align-self: flex-end;
+        }
+        .info-window-icon {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s;
+            flex-shrink: 0;
+        }
+        .info-window-icon:hover {
+            opacity: 0.7;
+        }
+        .info-window-icon:active {
+            opacity: 0.5;
+        }
+        .info-window-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+</head>
+    <body>
+    <div id="map"></div>
+    <div id="customMapTypeControl" title="Toggle Map Type">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#333" stroke-width="2" fill="none"/>
+            <path d="M2 17L12 22L22 17" stroke="#333" stroke-width="2" fill="none"/>
+            <path d="M2 12L12 17L22 12" stroke="#333" stroke-width="2" fill="none"/>
+        </svg>
+    </div>
+    <script>
+        let map;
+        const addOnlyMode = ADD_ONLY_MODE_PLACEHOLDER;
+        const showInfoWindowIcons = SHOW_INFO_WINDOW_ICONS_PLACEHOLDER;
+        let currentMapType = 'MAP_TYPE_PLACEHOLDER';
+        let currentInfoWindow = null; 
+        let clickTimeout = null; 
+        const defaultCenter = { lat: LAT_PLACEHOLDER, lng: LONG_PLACEHOLDER };
+        const defaultZoom = ZOOM_PLACEHOLDER; // Dynamically set zoom level
+
+        const agentsData = AGENTS_DATA_PLACEHOLDER;
+        const scheduledAgentNumbersSet = new Set(SCHEDULED_AGENT_NUMBERS_PLACEHOLDER || []);
+        
+        // Route polyline (encoded) to display on map
+        // The placeholder will be replaced with a JSON-encoded string
+        let routePolyline = null;
+        try {
+            // The placeholder will be replaced with a JSON-encoded string (with quotes)
+            // The replacement will be like: "uyu`Ez|_aR]..." (already JSON encoded)
+            const routePolylineStr = ROUTE_POLYLINE_PLACEHOLDER;
+            
+            // Debug: Check what we actually received
+            console.log('🗺️ Raw routePolylineStr type:', typeof routePolylineStr);
+            console.log('🗺️ Raw routePolylineStr value:', routePolylineStr);
+            console.log('🗺️ Raw routePolylineStr value (stringified):', JSON.stringify(routePolylineStr));
+            console.log('🗺️ Raw routePolylineStr value (first 100 chars):', routePolylineStr ? (routePolylineStr.length > 100 ? routePolylineStr.substring(0, 100) + '...' : routePolylineStr) : 'null/undefined');
+            console.log('🗺️ Is placeholder still there?', routePolylineStr === 'ROUTE_POLYLINE_PLACEHOLDER');
+            console.log('🗺️ Is it the string "null"?', routePolylineStr === 'null');
+            console.log('🗺️ Is it actually null?', routePolylineStr === null);
+            console.log('🗺️ Is it undefined?', typeof routePolylineStr === 'undefined');
+            console.log('🗺️ String length:', routePolylineStr ? routePolylineStr.length : 0);
+            console.log('🗺️ Trimmed length:', routePolylineStr ? routePolylineStr.trim().length : 0);
+            
+            // Check if placeholder wasn't replaced
+            if (routePolylineStr === 'ROUTE_POLYLINE_PLACEHOLDER') {
+                console.error('❌ ERROR: ROUTE_POLYLINE_PLACEHOLDER was not replaced in HTML!');
+                routePolyline = null;
+            } else if (routePolylineStr && routePolylineStr !== 'null' && routePolylineStr !== null) {
+                // The value from Flutter is JSON-encoded (e.g., "\"abc\"" becomes the string "\"abc\"" in JS)
+                // When inserted into JS: const x = "\"abc\""; results in x being the string "abc" (with quotes)
+                // So we need to parse it as JSON to get the actual string value
+                if (typeof routePolylineStr === 'string') {
+                    const trimmed = routePolylineStr.trim();
+                    if (trimmed !== '' && trimmed.length > 0) {
+                        try {
+                            // Try parsing as JSON first - this handles the case where jsonEncode was used
+                            // If the string looks like a JSON string (starts/ends with quotes), parse it
+                            if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || 
+                                (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+                                routePolyline = JSON.parse(trimmed);
+                                console.log('✅ Route polyline parsed from JSON string, length:', routePolyline.length);
+                            } else {
+                                // If it doesn't look like JSON, use it directly as the polyline
+                                routePolyline = trimmed;
+                                console.log('✅ Route polyline used directly (not JSON format), length:', routePolyline.length);
+                            }
+                            console.log('🗺️ Route polyline type:', typeof routePolyline);
+                            console.log('🗺️ Route polyline preview:', routePolyline ? routePolyline.substring(0, Math.min(50, routePolyline.length)) + '...' : 'null');
+                        } catch (parseError) {
+                            // If JSON.parse fails, the string might already be the polyline value
+                            // This can happen if the JSON encoding was interpreted by JS parser
+                            console.log('⚠️ JSON parse failed, trying direct use. Error:', parseError.message);
+                            console.log('⚠️ Attempted to parse:', trimmed.substring(0, Math.min(100, trimmed.length)));
+                            // Use it directly - it might already be the decoded value
+                            routePolyline = trimmed;
+                            console.log('✅ Route polyline used directly after parse error, length:', routePolyline.length);
+                        }
+                    } else {
+                        console.log('⚠️ Route polyline string is empty after trimming');
+                        routePolyline = null;
+                    }
+                } else {
+                    // If it's not a string, try to use it directly
+                    routePolyline = routePolylineStr;
+                    console.log('✅ Route polyline used directly (not a string), type:', typeof routePolyline);
+                }
+            } else {
+                console.log('⚠️ No route polyline provided (null or empty string)');
+                console.log('   Value was:', routePolylineStr);
+                routePolyline = null;
+            }
+        } catch (e) {
+            console.error('❌ Error parsing route polyline:', e);
+            routePolyline = null;
+        }
+        
+        let userLocation = null;
+        try {
+            const userLocationStr = USER_LOCATION_PLACEHOLDER;
+            console.log('User location string from Flutter:', userLocationStr, 'Type:', typeof userLocationStr);
+            if (userLocationStr !== 'null' && userLocationStr !== null && userLocationStr.trim() !== '') {
+                userLocation = JSON.parse(userLocationStr);
+                console.log(' Parsed user location successfully:', userLocation);
+            } else {
+                console.log(' User location is null or invalid');
+            }
+        } catch (e) {
+            console.error(' Error parsing user location:', e);
+            userLocation = null;
+        }
+        
+        // User name from Flutter (retrieved from local storage)
+        const userName = USER_NAME_PLACEHOLDER;
+        console.log('User name from Flutter:', userName);
+        
+        function getNearbyLocations(centerLat, centerLng) {
+            if (agentsData && Array.isArray(agentsData) && agentsData.length > 0) {
+                return agentsData;
+            }
+            return [];
+        }
+
+        function getAgentMarkerIcon(status, isScheduled) {
+            if (isScheduled) {
+                return {
+                    path: 'M248 24a56 56 0 1 0 -112 0 56 56 0 1 0 112 0zm24 212.7l46.3 62.4c10.5 14.2 30.6 17.2 44.8 6.6s17.2-30.6 6.6-44.8l-70.5-95C274 132 234.3 112 192 112s-82 20-107.2 53.9l-70.5 95c-10.5 14.2-7.6 34.2 6.6 44.8s34.2 7.6 44.8-6.6L112 236.7 112 512c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160c0-8.8 7.2-16 16-16s16 7.2 16 16l0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-275.3z',
+                    fillColor: '#03ab36',
+                    fillOpacity: 1,
+                    strokeColor: '#FFFFFF',
+                    strokeWeight: 0.50,
+                    scale: 0.06,
+                    anchor: new google.maps.Point(192, 512)
+                };
+            }
+            let fillColor = '#2196F3';
+            if (status === 'C') {
+                fillColor = '#F44336';
+            } else if (status === 'S') {
+                fillColor = '#FF9800';
+            }
+            return {
+                path: 'M248 24a56 56 0 1 0 -112 0 56 56 0 1 0 112 0zm24 212.7l46.3 62.4c10.5 14.2 30.6 17.2 44.8 6.6s17.2-30.6 6.6-44.8l-70.5-95C274 132 234.3 112 192 112s-82 20-107.2 53.9l-70.5 95c-10.5 14.2-7.6 34.2 6.6 44.8s34.2 7.6 44.8-6.6L112 236.7 112 512c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160c0-8.8 7.2-16 16-16s16 7.2 16 16l0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-275.3z',
+                fillColor: fillColor,
+                fillOpacity: 1,
+                strokeColor: '#FFFFFF',
+                strokeWeight: 0.50,
+                scale: 0.06,
+                anchor: new google.maps.Point(192, 512)
+            };
+        }
+
+        function initMap() {
+            const center = defaultCenter;
+            
+            // Determine map type from placeholder (will be replaced with 'roadmap' or 'satellite')
+            let mapTypeId = google.maps.MapTypeId.ROADMAP;
+            const mapTypeStr = 'MAP_TYPE_PLACEHOLDER';
+            if (mapTypeStr === 'satellite') {
+                mapTypeId = google.maps.MapTypeId.SATELLITE;
+            } else {
+                mapTypeId = google.maps.MapTypeId.ROADMAP;
+            }
+            
+            map = new google.maps.Map(document.getElementById("map"), {
+                zoom: defaultZoom,
+                center: center,
+                mapTypeId: mapTypeId,
+                zoomControl: false,
+                mapTypeControl: false,
+                scaleControl: false,
+                streetViewControl: false,
+                rotateControl: false,
+                fullscreenControl: false,
+                keyboardShortcuts: false,
+                styles: [
+                    {
+                        featureType: 'all',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    },
+                    {
+                        featureType: 'all',
+                        elementType: 'labels.text',
+                        stylers: [{ visibility: 'off' }]
+                    },
+                    {
+                        featureType: 'all',
+                        elementType: 'labels.icon',
+                        stylers: [{ visibility: 'off' }]
+                    },
+                    {
+                        featureType: 'poi',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    },
+                    {
+                        featureType: 'transit',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    },
+                    {
+                        featureType: 'water',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    },
+                    {
+                        featureType: 'administrative',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    },
+                    {
+                        featureType: 'administrative.locality',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    },
+                    {
+                        featureType: 'administrative.locality',
+                        elementType: 'labels.text',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'administrative.province',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'administrative.province',
+                        elementType: 'labels.text',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    /* Re-enable street / road names after global label hide (order matters) */
+                    {
+                        featureType: 'road',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'road',
+                        elementType: 'labels.text',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'road.highway',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'road.highway',
+                        elementType: 'labels.text',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'road.arterial',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'road.arterial',
+                        elementType: 'labels.text',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'road.local',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'on' }]
+                    },
+                    {
+                        featureType: 'road.local',
+                        elementType: 'labels.text',
+                        stylers: [{ visibility: 'on' }]
+                    }
+                ]
+            });
+            
+            // Function to draw route polyline (called after map is initialized)
+            function drawRoutePolyline() {
+                let routePath = null;
+                let routeBounds = null;
+                
+                if (routePolyline && typeof routePolyline === 'string' && routePolyline.trim() !== '') {
+                    try {
+                        console.log('🗺️ Drawing route polyline on map, encoded length:', routePolyline.length);
+                        console.log('🗺️ Route polyline preview:', routePolyline.substring(0, 50) + '...');
+                        
+                        // Check if geometry library is loaded - retry if not ready
+                        if (typeof google === 'undefined' || typeof google.maps === 'undefined') {
+                            console.error('❌ Google Maps API not loaded yet!');
+                            window.routeDrawn = false;
+                            window.routeError = 'Google Maps API not loaded';
+                            return null;
+                        }
+                        
+                        if (typeof google.maps.geometry === 'undefined' || typeof google.maps.geometry.encoding === 'undefined') {
+                            console.error('❌ Google Maps geometry library not loaded! Retrying in 500ms...');
+                            // Retry after a short delay
+                            setTimeout(function() {
+                                if (typeof google.maps.geometry !== 'undefined' && typeof google.maps.geometry.encoding !== 'undefined') {
+                                    console.log('🗺️ Geometry library now available, retrying route drawing...');
+                                    drawRoutePolyline();
+                                } else {
+                                    console.error('❌ Geometry library still not available after retry');
+                                    window.routeDrawn = false;
+                                    window.routeError = 'Geometry library not loaded after retry';
+                                }
+                            }, 500);
+                            return null;
+                        }
+                        
+                        const decodedPath = google.maps.geometry.encoding.decodePath(routePolyline);
+                        console.log('🗺️ Decoded path has', decodedPath.length, 'points');
+                        
+                        if (decodedPath.length === 0) {
+                            console.warn('⚠️ Decoded path is empty');
+                            return null;
+                        }
+                        
+                        routePath = new google.maps.Polyline({
+                            path: decodedPath,
+                            geodesic: true,
+                            strokeColor: '#4285F4', // Google Blue
+                            strokeOpacity: 1.0, // Full opacity to ensure visibility
+                            strokeWeight: 6, // Slightly thicker for better visibility
+                            map: map,
+                            zIndex: 100, // Higher z-index to ensure it's visible
+                            visible: true // Explicitly set visibility
+                        });
+                        
+                        // Verify the polyline was created and is visible
+                        console.log('🗺️ Polyline created, visible:', routePath.getVisible());
+                        console.log('🗺️ Polyline path length:', routePath.getPath().getLength());
+                        console.log('🗺️ Polyline map:', routePath.getMap() ? 'Attached' : 'Not attached');
+                        
+                        // Store route path globally for debugging and verification
+                        window.routePolylinePath = routePath;
+                        window.routePath = routePath;
+                        window.routeDrawn = true;
+                        window.routeError = null;
+                        
+                        // Log success to a global variable that Flutter can read
+                        console.log('✅ Route polyline drawn successfully with', decodedPath.length, 'points');
+                        
+                        // Create bounds for the route
+                        routeBounds = new google.maps.LatLngBounds();
+                        decodedPath.forEach(function(point) {
+                            routeBounds.extend(point);
+                        });
+                        
+                        console.log('✅ Route polyline drawn successfully with', decodedPath.length, 'points');
+                        return routeBounds;
+                    } catch (e) {
+                        console.error('❌ Error drawing route polyline:', e);
+                        console.error('Route polyline value:', routePolyline);
+                        console.error('Error details:', e.message);
+                        if (e.stack) console.error('Stack:', e.stack);
+                        
+                        // Store error globally for Flutter to read
+                        window.routeDrawn = false;
+                        window.routeError = e.message || 'Unknown error';
+                        
+                        return null;
+                    }
+                } else {
+                    console.log('⚠️ No route polyline provided. Value:', routePolyline, 'Type:', typeof routePolyline);
+                    window.routeDrawn = false;
+                    window.routeError = 'No route polyline provided';
+                    return null;
+                }
+            }
+            
+            // Initialize route status variables
+            window.routeDrawn = false;
+            window.routeError = null;
+            window.routeDebugLogs = [];
+            
+            // Override console.log to capture logs
+            const originalLog = console.log;
+            const originalError = console.error;
+            const originalWarn = console.warn;
+            
+            console.log = function(...args) {
+                originalLog.apply(console, args);
+                const message = args.map(arg => String(arg)).join(' ');
+                if (message.includes('route') || message.includes('Route') || message.includes('polyline') || message.includes('Polyline')) {
+                    window.routeDebugLogs.push({ type: 'log', message: message, time: Date.now() });
+                }
+            };
+            
+            console.error = function(...args) {
+                originalError.apply(console, args);
+                const message = args.map(arg => String(arg)).join(' ');
+                if (message.includes('route') || message.includes('Route') || message.includes('polyline') || message.includes('Polyline')) {
+                    window.routeDebugLogs.push({ type: 'error', message: message, time: Date.now() });
+                }
+            };
+            
+            console.warn = function(...args) {
+                originalWarn.apply(console, args);
+                const message = args.map(arg => String(arg)).join(' ');
+                if (message.includes('route') || message.includes('Route') || message.includes('polyline') || message.includes('Polyline')) {
+                    window.routeDebugLogs.push({ type: 'warn', message: message, time: Date.now() });
+                }
+            };
+
+            window.agentMarkers = {};
+            window.agentInfoWindows = {};
+            const nearbyLocations = getNearbyLocations(center.lat, center.lng);
+            
+            console.log('Checking user location for marker:', userLocation);
+            if (userLocation && userLocation.lat != null && userLocation.lng != null) {
+                console.log('Creating user location marker at:', userLocation.lat, userLocation.lng);
+                
+                const userMarkerIcon = {
+                    path: 'M248 24a56 56 0 1 0 -112 0 56 56 0 1 0 112 0zm24 212.7l46.3 62.4c10.5 14.2 30.6 17.2 44.8 6.6s17.2-30.6 6.6-44.8l-70.5-95C274 132 234.3 112 192 112s-82 20-107.2 53.9l-70.5 95c-10.5 14.2-7.6 34.2 6.6 44.8s34.2 7.6 44.8-6.6L112 236.7 112 512c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160c0-8.8 7.2-16 16-16s16 7.2 16 16l0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-275.3z',
+                    fillColor: '#000080', // Navy blue for current user location
+                    fillOpacity: 1,
+                    strokeColor: '#FFFFFF',
+                    strokeWeight: 0.50,
+                    scale: 0.06, // Same scale as agent markers
+                    anchor: new google.maps.Point(192, 512) // Same anchor as agent markers
+                };
+                
+                const userMarker = new google.maps.Marker({
+                    position: { lat: parseFloat(userLocation.lat), lng: parseFloat(userLocation.lng) },
+                    map: map,
+                    title: 'Your Location',
+                    icon: userMarkerIcon,
+                    zIndex: 1000, // Ensure user marker appears on top
+                    optimized: false, // Ensure marker is always visible
+                });
+                
+                console.log(' User location marker created successfully at:', userLocation.lat, userLocation.lng);
+                
+                // Create info window content for user location (same style as agent info windows)
+                let userInfoContent = '<div style="padding: 2px 2px 2px 2px; line-height: 1; text-align: left; width: auto; height: auto; max-width: 350px; word-wrap: break-word; overflow-wrap: break-word; box-sizing: border-box; display: flex; flex-direction: column; min-height: fit-content;">';
+                userInfoContent += '<div style="flex: 0 1 auto;">';
+                userInfoContent += '<strong style="font-size: 12px; font-weight: 600; color: #333; display: block; line-height: 1; word-wrap: break-word; margin: 0; padding-left: 0px; padding-top: 3px;">' + (userName || 'You') + '</strong>';
+                userInfoContent += '</div>';
+                userInfoContent += '</div>';
+                
+                const userInfoWindow = new google.maps.InfoWindow({
+                    content: userInfoContent,
+                    pixelOffset: new google.maps.Size(0, -10)
+                });
+                
+                userMarker.addListener('click', function() {
+                    console.log('User location marker clicked!');
+                    
+                    // Clear any pending map click timeout
+                    if (clickTimeout) {
+                        clearTimeout(clickTimeout);
+                        clickTimeout = null;
+                    }
+                    
+                    // Close any previously open info window
+                    if (currentInfoWindow) {
+                        currentInfoWindow.close();
+                    }
+                    // Open the user location info window
+                    userInfoWindow.open(map, userMarker);
+                    // Update the current info window reference
+                    currentInfoWindow = userInfoWindow;
+                });
+            } else {
+                console.warn(' Cannot create user location marker - invalid location data:', userLocation);
+            }
+            
+            window.agentStatusMap = {};
+            // Add markers for agents/nearby locations
+            nearbyLocations.forEach(function(location) {
+                const agentNumber = location.agent_number || '';
+                window.agentStatusMap[agentNumber] = location.status || '';
+                const isScheduled = scheduledAgentNumbersSet.has(agentNumber);
+                const markerIcon = getAgentMarkerIcon(location.status || '', isScheduled);
+                
+                const marker = new google.maps.Marker({
+                    position: { lat: location.lat, lng: location.lng },
+                    map: map,
+                    title: location.name || 'Agent Location',
+                    icon: markerIcon, // Use color-coded pin icon based on status
+                    animation: google.maps.Animation.DROP,
+                    optimized: false
+                });
+                
+               
+                let infoContent = '<div style="padding: 2px 2px 2px 2px; line-height: 1; text-align: left; width: auto; height: auto; max-width: 350px; word-wrap: break-word; overflow-wrap: break-word; box-sizing: border-box; display: flex; flex-direction: column; min-height: fit-content;">';
+                // Content wrapper for text
+                infoContent += '<div style="flex: 0 1 auto;">';
+                infoContent += '<strong style="font-size: 12px; font-weight: 600; color: #333; display: block; line-height: 1; word-wrap: break-word; margin: 0; padding-left: 0px; padding-top: 3px;">' + (location.name || 'Agent') + '</strong>';
+                if (location.address) {
+                    infoContent += '<div style="padding-top: 4px;">';
+                    infoContent += '<span style="font-size: 10px; color: #666; display: block; line-height: 1; word-wrap: break-word;">' + location.address + '</span>';
+                    infoContent += '</div>';
+                }
+                infoContent += '</div>';
+                // Add action icons container at bottom right (only if enabled)
+                if (showInfoWindowIcons === 'true' || showInfoWindowIcons === true) {
+                    infoContent += '<div class="info-window-icons">';
+                    if (addOnlyMode) {
+                    const agentNumber = (location.agent_number || '');
+                    infoContent += '<div class="info-window-icon" onclick="handleAddAgent(\'' + agentNumber + '\'); event.stopPropagation(); return false;" title="Add Agent">';
+                    infoContent += '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">';
+                    infoContent += '<circle cx="12" cy="12" r="9" stroke="#0B5D9A" stroke-width="1.5" fill="none"/>';
+                    infoContent += '<path d="M12 7V17" stroke="#0B5D9A" stroke-width="1.5" stroke-linecap="round"/>';
+                    infoContent += '<path d="M7 12H17" stroke="#0B5D9A" stroke-width="1.5" stroke-linecap="round"/>';
+                    infoContent += '</svg>';
+                    infoContent += '</div>';
+                } else {
+                    // Declare escaped variables once for reuse
+                    const nameEscaped = (location.name || 'Agent').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    const addressEscaped = ((location.address || '') + ', ' + (location.city || '') + ', ' + (location.state || '')).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    const agentNumberEscaped = (location.agent_number || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    
+                    // SMS icon (speech bubble with dots) - with onclick handler
+                    infoContent += '<div class="info-window-icon" onclick="handleSmsClick(\'' + nameEscaped + '\', \'' + addressEscaped + '\', \'' + agentNumberEscaped + '\'); event.stopPropagation(); return false;" title="Send SMS">';
+                    infoContent += '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">';
+                    infoContent += '<rect x="3" y="3" width="16" height="12" rx="2" ry="2" stroke="#4285F4" stroke-width="1.5" fill="none"/>';
+                    infoContent += '<path d="M6 15L3 18V15H6Z" stroke="#4285F4" stroke-width="1.5" fill="none" stroke-linejoin="round"/>';
+                    infoContent += '<circle cx="7" cy="10" r="0.8" fill="#4285F4"/>';
+                    infoContent += '<circle cx="12" cy="10" r="0.8" fill="#4285F4"/>';
+                    infoContent += '<circle cx="17" cy="10" r="0.8" fill="#4285F4"/>';
+                    infoContent += '</svg>';
+                    infoContent += '</div>';
+                    // Email icon
+                    infoContent += '<div class="info-window-icon" onclick="handleEmailClick(\'' + nameEscaped + '\', \'' + agentNumberEscaped + '\'); event.stopPropagation(); return false;" title="Send Email">';
+                    infoContent += '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">';
+                    infoContent += '<rect x="3" y="5" width="18" height="14" rx="2" ry="2" stroke="#4285F4" stroke-width="1.5" fill="none"/>';
+                    infoContent += '<path d="M3 7L12 13L21 7" stroke="#4285F4" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+                    infoContent += '</svg>';
+                    infoContent += '</div>';
+                    // Redirect/Share icon (three interconnected circles)
+                    infoContent += '<div class="info-window-icon" onclick="handleRedirectClick(' + location.lat + ', ' + location.lng + ', \'' + nameEscaped + '\'); event.stopPropagation(); return false;" title="Get Directions">';
+                    infoContent += '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">';
+                    infoContent += '<circle cx="8" cy="8" r="3" stroke="#4285F4" stroke-width="1.5" fill="none"/>';
+                    infoContent += '<circle cx="16" cy="8" r="3" stroke="#4285F4" stroke-width="1.5" fill="none"/>';
+                    infoContent += '<circle cx="12" cy="16" r="3" stroke="#4285F4" stroke-width="1.5" fill="none"/>';
+                    infoContent += '<path d="M8 8L12 16" stroke="#4285F4" stroke-width="1.5" stroke-linecap="round"/>';
+                    infoContent += '<path d="M16 8L12 16" stroke="#4285F4" stroke-width="1.5" stroke-linecap="round"/>';
+                    infoContent += '</svg>';
+                    infoContent += '</div>';
+                    }
+                    infoContent += '</div>';
+                }
+                infoContent += '</div>';
+                
+                // Add info window
+                const infoWindow = new google.maps.InfoWindow({
+                    content: infoContent,
+                    pixelOffset: new google.maps.Size(0, -10) // Slight offset for better positioning
+                });
+                if (location.agent_number) {
+                    window.agentMarkers[location.agent_number] = marker;
+                    window.agentInfoWindows[location.agent_number] = infoWindow;
+                }
+                
+                marker.addListener('click', function() {
+                    // Clear any pending map click timeout (prevents closing when marker is clicked)
+                    if (clickTimeout) {
+                        clearTimeout(clickTimeout);
+                        clickTimeout = null;
+                    }
+                    
+                    // Close any previously open info window
+                    if (currentInfoWindow) {
+                        currentInfoWindow.close();
+                    }
+                    // Open the clicked marker's info window
+                    infoWindow.open(map, marker);
+                    // Update the current info window reference
+                    currentInfoWindow = infoWindow;
+                });
+            });
+            
+            // Draw route polyline after markers are added
+            console.log('🗺️ About to draw route polyline');
+            console.log('🗺️ routePolyline variable:', routePolyline, 'Type:', typeof routePolyline);
+            console.log('🗺️ Google Maps geometry library available:', typeof google.maps.geometry !== 'undefined');
+            const routeBounds = drawRoutePolyline();
+            console.log('🗺️ Route drawing completed, bounds:', routeBounds ? 'Valid' : 'null');
+            
+            // Fit map bounds to show route and all markers
+            const bounds = new google.maps.LatLngBounds();
+            let hasBounds = false;
+            
+            // Add route bounds if available
+            if (routeBounds) {
+                const routeSouthWest = routeBounds.getSouthWest();
+                const routeNorthEast = routeBounds.getNorthEast();
+                bounds.extend(routeSouthWest);
+                bounds.extend(routeNorthEast);
+                hasBounds = true;
+                console.log('🗺️ Route bounds added to map bounds');
+            }
+            
+            // Add all agent markers to bounds
+            nearbyLocations.forEach(function(location) {
+                bounds.extend(new google.maps.LatLng(location.lat, location.lng));
+                hasBounds = true;
+            });
+            
+            // Add user location to bounds if available (only if it's close to agents)
+            if (userLocation && userLocation.lat != null && userLocation.lng != null) {
+                // Only add user location if there are agents (to avoid showing India when agents are in US)
+                if (nearbyLocations.length > 0) {
+                    const userLat = parseFloat(userLocation.lat);
+                    const userLng = parseFloat(userLocation.lng);
+                    // Check if user is reasonably close to agents (within 1000km)
+                    const firstAgent = nearbyLocations[0];
+                    const distance = Math.sqrt(
+                        Math.pow(userLat - firstAgent.lat, 2) + 
+                        Math.pow(userLng - firstAgent.lng, 2)
+                    ) * 111; // Rough km conversion
+                    
+                    if (distance < 1000) {
+                        bounds.extend(new google.maps.LatLng(userLat, userLng));
+                        hasBounds = true;
+                        console.log('🗺️ User location added to bounds (distance:', distance.toFixed(1), 'km)');
+                    } else {
+                        console.log('🗺️ User location too far from agents (', distance.toFixed(1), 'km), not adding to bounds');
+                    }
+                }
+            }
+            
+            // Fit bounds with padding if we have any bounds and fitBounds is enabled
+            const shouldFitBounds = FIT_BOUNDS_PLACEHOLDER === 'true' || FIT_BOUNDS_PLACEHOLDER === true;
+            if (hasBounds && shouldFitBounds) {
+                map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+                console.log('🗺️ Map bounds adjusted to fit route and markers');
+            } else {
+                if (hasBounds && !shouldFitBounds) {
+                    console.log('🗺️ Bounds available but fitBounds disabled - using default center and zoom');
+                } else {
+                    console.log('⚠️ No bounds to fit - using default center and zoom');
+                }
+            }
+            
+            // Close info window when clicking anywhere else on the map
+            map.addListener('click', function(event) {
+                clickTimeout = setTimeout(function() {
+                    if (currentInfoWindow) {
+                        currentInfoWindow.close();
+                        currentInfoWindow = null;
+                    }
+                }, 100);
+            });
+            
+            const mapTypeControl = document.getElementById('customMapTypeControl');
+            if (mapTypeControl) {
+                mapTypeControl.addEventListener('click', function() {
+                    if (!map) {
+                        console.error('Map not initialized yet');
+                        return;
+                    }
+                    
+                    if (currentMapType === 'roadmap') {
+                        map.setMapTypeId(google.maps.MapTypeId.SATELLITE);
+                        currentMapType = 'satellite';
+                        console.log('Map type changed to SATELLITE');
+                    } else {
+                        map.setMapTypeId(google.maps.MapTypeId.ROADMAP);
+                        currentMapType = 'roadmap';
+                        console.log('Map type changed to ROADMAP');
+                    }
+                });
+                console.log('Map type control button initialized');
+            } else {
+                console.error('Map type control element not found');
+            }
+        }
+        
+        window.addEventListener('resize', () => {
+            if (map) {
+                google.maps.event.trigger(map, 'resize');
+            }
+        });
+        
+        function navigateToLocation(lat, lng, locationName, zoomLevel) {
+            if (map) {
+                const newPosition = { lat: parseFloat(lat), lng: parseFloat(lng) };
+                map.setCenter(newPosition);
+                map.setZoom(zoomLevel ? parseInt(zoomLevel) : 15);
+            }
+        }
+
+        function focusAgent(agentNumber, zoomLevel) {
+            if (!map || !agentNumber || !window.agentMarkers) {
+                return;
+            }
+            const marker = window.agentMarkers[agentNumber];
+            const infoWindow = window.agentInfoWindows ? window.agentInfoWindows[agentNumber] : null;
+            if (!marker) {
+                return;
+            }
+            if (currentInfoWindow) {
+                currentInfoWindow.close();
+            }
+            map.setCenter(marker.getPosition());
+            if (zoomLevel) {
+                map.setZoom(parseInt(zoomLevel));
+            }
+            if (infoWindow) {
+                infoWindow.open(map, marker);
+                currentInfoWindow = infoWindow;
+            }
+        }
+        
+        // Global variable to store URL to open externally
+        window.externalUrlToOpen = null;
+        window.agentToAdd = null;
+        window.smsToSend = null;
+        window.emailToSend = null;
+        
+        // Function to handle redirect/directions click
+        function handleRedirectClick(lat, lng, locationName) {
+            console.log('Redirect clicked for:', locationName, 'Location:', lat, lng);
+            // Create Google Maps directions URL
+            const googleMapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
+            // Store URL in global variable for Flutter to read
+            window.externalUrlToOpen = googleMapsUrl;
+            console.log('URL stored for external opening:', googleMapsUrl);
+        }
+
+        function handleAddAgent(agentNumber) {
+            window.agentToAdd = {
+                agent_number: agentNumber
+            };
+        }
+
+        function handleSmsClick(agentName, agentAddress, agentNumber) {
+            console.log('SMS clicked for:', agentName, 'Address:', agentAddress, 'Number:', agentNumber);
+            // Store SMS data in global variable for Flutter to read
+            window.smsToSend = {
+                agentName: agentName,
+                agentAddress: agentAddress,
+                agentNumber: agentNumber
+            };
+            console.log('SMS data stored for sending:', window.smsToSend);
+        }
+
+        function handleEmailClick(agentName, agentNumber) {
+            console.log('Email clicked for:', agentName, 'Number:', agentNumber);
+            window.emailToSend = {
+                agentName: agentName,
+                agentNumber: agentNumber
+            };
+            console.log('Email data stored for draft:', window.emailToSend);
+        }
+
+        // Function to show a marker by agent number
+        function showMarker(agentNumber) {
+            if (window.agentMarkers && window.agentMarkers[agentNumber]) {
+                const marker = window.agentMarkers[agentNumber];
+                marker.setMap(map);
+                
+                // Close any open info window for this marker to prevent auto-opening
+                if (window.agentInfoWindows && window.agentInfoWindows[agentNumber]) {
+                    window.agentInfoWindows[agentNumber].close();
+                }
+                
+                // Also close currentInfoWindow if it's for this agent
+                if (currentInfoWindow && window.agentInfoWindows && window.agentInfoWindows[agentNumber] === currentInfoWindow) {
+                    currentInfoWindow.close();
+                    currentInfoWindow = null;
+                }
+                
+                console.log('Marker shown for agent:', agentNumber);
+            } else {
+                console.warn('Marker not found for agent:', agentNumber);
+            }
+        }
+
+        // Function to hide a marker by agent number
+        function hideMarker(agentNumber) {
+            if (window.agentMarkers && window.agentMarkers[agentNumber]) {
+                const marker = window.agentMarkers[agentNumber];
+                
+                // Close info window if it's open for this marker
+                if (window.agentInfoWindows && window.agentInfoWindows[agentNumber]) {
+                    window.agentInfoWindows[agentNumber].close();
+                }
+                
+                // Also close currentInfoWindow if it's for this agent
+                if (currentInfoWindow && window.agentInfoWindows && window.agentInfoWindows[agentNumber] === currentInfoWindow) {
+                    currentInfoWindow.close();
+                    currentInfoWindow = null;
+                }
+                
+                marker.setMap(null);
+                console.log('Marker hidden for agent:', agentNumber);
+            } else {
+                console.warn('Marker not found for agent:', agentNumber);
+            }
+        }
+
+        // Function to show/hide multiple markers at once
+        function updateMarkerVisibility(agentNumbersToShow) {
+            if (!window.agentMarkers) return;
+            
+            // Close all open info windows first
+            if (currentInfoWindow) {
+                currentInfoWindow.close();
+                currentInfoWindow = null;
+            }
+            
+            // Convert to Set for faster lookup
+            const showSet = new Set(agentNumbersToShow);
+            
+            // Hide all markers first and close their info windows
+            for (const agentNumber in window.agentMarkers) {
+                if (window.agentMarkers.hasOwnProperty(agentNumber)) {
+                    const marker = window.agentMarkers[agentNumber];
+                    marker.setMap(null);
+                    
+                    // Close info window if it exists
+                    if (window.agentInfoWindows && window.agentInfoWindows[agentNumber]) {
+                        window.agentInfoWindows[agentNumber].close();
+                    }
+                }
+            }
+            
+            // Show only the markers in the showSet (without opening info windows)
+            showSet.forEach(function(agentNumber) {
+                if (window.agentMarkers[agentNumber]) {
+                    window.agentMarkers[agentNumber].setMap(map);
+                }
+            });
+            
+            console.log('Updated marker visibility. Showing', showSet.size, 'markers');
+        }
+
+        // Update marker colors: scheduled = green, others = by status (active/suspended/cancelled)
+        function updateMarkerColors(scheduledAgentNumbers) {
+            if (!window.agentMarkers || !window.agentStatusMap) return;
+            const scheduledSet = new Set(scheduledAgentNumbers || []);
+            for (const agentNumber in window.agentMarkers) {
+                if (window.agentMarkers.hasOwnProperty(agentNumber)) {
+                    const marker = window.agentMarkers[agentNumber];
+                    const status = window.agentStatusMap[agentNumber] || '';
+                    const isScheduled = scheduledSet.has(agentNumber);
+                    const icon = getAgentMarkerIcon(status, isScheduled);
+                    marker.setIcon(icon);
+                }
+            }
+            console.log('Updated marker colors. Scheduled:', scheduledSet.size);
+        }
+
+    </script>
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key=API_KEY_PLACEHOLDER&libraries=geometry&callback=initMap">
+    </script>
+</body>
+</html>
