@@ -36,12 +36,12 @@ class ApiEndpoints {
   /// Basic Auth username for Texas
   static const String _basicAuthUsernameTX = 'osis';
   /// Basic Auth password for Texas
-  static const String _basicAuthPasswordTX = 'Exc3LjA54b1234';
+  static const String _basicAuthPasswordTX = 'REDACTED';
 
     /// Basic Auth username for Florida
   static const String _basicAuthUsernameFL = 'osis';
   /// Basic Auth password for Florida
-  static const String _basicAuthPasswordFL = 'NDJ0Nmt+SZdQit0v';
+  static const String _basicAuthPasswordFL = 'REDACTED';
   
   /// Get Basic Authentication header value
   /// Constructs "Basic base64(username:password)" header based on current server state
