@@ -58,13 +58,24 @@
 <!-- Format: - NEVER [behavior] (affirmed [date]) -->
 <!-- Example: - NEVER throw exceptions across service layer boundaries (affirmed 2026-05-17) -->
 
+- NEVER store passwords or API keys in code or in AI-DLC documents. (affirmed 2026-12-10)
+
+- NEVER send data to the Texas or Florida servers during development or testing, and never create call plans with the test account. Only login and reading calls are allowed with the test account; calls that create or change call plans, notes, contacts, prospects, check-ins or SMS are never made. The Flutter call to updateUserCheckInStatus runs on a timer and can auto check-out, so it must be disabled in the port. (affirmed 2026-12-10)
+
+- NEVER modify the Flutter source under reference/flutter-windows/Amwins Dash App; it is read-only. (affirmed 2026-12-10)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
 <!-- Format: - ALWAYS [behavior] (affirmed [date]) -->
 <!-- Example: - ALWAYS use Result<T,E> for fallible operations in service layer (affirmed 2026-05-17) -->
 
+- ALWAYS use the existing src/ layout (config, core, data, domain, presentation). (affirmed 2026-12-10)
+
+- ALWAYS use mock server responses in automated tests and block calls that create or change data in development builds. (affirmed 2026-12-10)
+
 ## Corrections
 
 <!-- Project-specific corrections from human feedback. -->
 <!-- Format: NEVER/ALWAYS [behavior] (learned [date]) -->
+- ALWAYS limit real-server calls during development and testing to check-in, check-out and the automatic check-out on both the Texas and Florida servers, and revert that data through the Web App. NEVER send notes or any other data-changing call to the real servers. This narrows the earlier rule that no data is ever sent to the servers. (learned 2026-12-10) <!-- cid:261209-connectmg-rn-rewrite:requirements-analysis:5b6ceaefee872ba0f56382039f11ddcee3d643ca3a1c5503737c65e87a4cd2df -->

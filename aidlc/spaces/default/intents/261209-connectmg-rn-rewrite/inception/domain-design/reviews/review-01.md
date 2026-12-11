@@ -1,0 +1,31 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-12-10T12:50:58Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/inception/domain-design/components.md > component Session > entity UserSession (attributes checkedInAgent, checkedInVisitId, lastCheckedOutAgent) versus component CheckIn > entity CheckInSession | The checked-in state is described twice. CheckIn "owns the checked-in state" (and ADR-003 says so), but Session's UserSession also holds checkedInAgent, checkedInVisitId and lastCheckedOutAgent. A developer cannot tell which one is the source of truth. Session has no dependency on CheckIn, and CheckIn only reads Session, so neither side has a declared way to keep the two copies in step. The single-checked-in-agent rule and the automatic check-out could then read different values. | Choose one owner. Either move these three attributes into CheckIn (CheckInSession plus a last-checked-out field) and drop them from UserSession, or state that UserSession keeps only the saved login record and that CheckIn writes these fields through a declared interaction. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/inception/domain-design/decisions.md > ADR-006 Decision; components.md > Session behaviour and WriteGuard behaviour | ADR-006 removes the Session/WriteGuard cycle by having "callers pass the selected server and its logins to the guard with each call". Agents, CallPlan, CheckIn and Metrics would then each handle the server logins, which are the credentials. That conflicts with WriteGuard being the single gateway and with the rule that credentials stay out of code and logs (US1.7, US2.3). Every feature gets a way to log or mishandle the Authorization material. The consequence listed ("keep the call helpers small and shared") does not remove this. | Keep the acyclic graph but let the guard receive the server context from one place, for example a server-context provider that Session supplies to the guard at start-up or on a server switch, with callers passing only the server code. Record the choice in ADR-006 and update the dependency lists to match. | New |
+| R-03 | Minor | decisions.md > ADR-002 to ADR-006 Alternatives Rejected | Only ADR-001 shows two options side by side in components.md. Each of ADR-002 to ADR-006 names a single rejected alternative. The inception rule asks for at least two alternatives considered. ADR-004 has no per-agent or persisted-cache option. ADR-002 has no shared HTTP interceptor option. | Add a second considered alternative to each ADR, or state that none other was realistic. | New |
+| R-04 | Minor | components.md > component WriteGuard (behaviour and responsibilities) | WriteGuard carries three jobs: the write-blocking policy, the mock answers and the timeout and failure mapping. The last is transport infrastructure, and the document admits it "widens its role" in the assumptions. Mock answers for blocked writes also sit in a production component. Changes to timeouts and to the safety allowed list then touch the same component. | Either split the transport (timeouts, failure mapping) into the data layer outside the component catalogue, or record the combined role as an explicit decision. Say where the mock answers live. | New |
+| R-05 | Minor | components.md > Assumptions & Open Questions; component Metrics > entity Goal; decisions.md > Assumptions | Home, Summary, the header search and the profile button have no component owner. The Goal entity has a placeholder identifier and no known data source, but US3 still depends on it. CheckIn's behaviour also refers to "Summary" as a consumer that is not in the catalogue. Units Generation will have to give each of these a Unit without a design to build from. | Name the owning component for the header search and profile button. Mark Goal as deferred in traceability, or ask for the target source before Units Generation. | New |
+| R-06 | Minor | components.md > component CallPlan > entity CallPlanVisit; traceability.json > US4.8 | US4.8 (visited ticks, saved on the tablet only) maps to CallPlanVisit, whose attributes are visitId, weekStart, day, order and status. That entity looks like the server-side visit. The local tick has no attribute or entity of its own, so server state and local state are mixed. | Add a visited flag or a separate local-tick entity under CallPlan, and say which fields are only on the tablet. | New |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| aidlc engine sensor-traceability --stage domain-design | Not run: the command was blocked by a permission rule for this reviewer | I did the checks by hand instead. All 39 story IDs listed in traceability.json match the stories (US1.1 to US7.5). US1.1 is `N/A` with a reason. Every non-N/A target names a component or entity that exists in components.md. `reverse` is empty. |
+| Component catalogue well-formedness (manual) | PASS | Component names are unique. Every named component exists, and none depends on itself. depends_on and dependents match in both directions for all 9 components. The graph is acyclic: WriteGuard, Location, Theme and Prospects are leaves, then Session, then Agents, then CallPlan, CheckIn and Metrics. Each of the 20 entities has one owner and an identifier. Every references.entity (Agent, ProspectFile) is declared under its owned_by component. |
+| Infrastructure not a component (manual) | PASS, with the WriteGuard note above | External services are listed under external_dependencies. WriteGuard's transport duties are noted as Minor. |
+| ADR sections (manual) | PASS | ADR-001 to ADR-006 each have Context, Decision, Consequences and Alternatives Rejected. |
+
+### Summary
+
+The catalogue is structurally sound: acyclic, symmetric and fully owned, and the traceability targets resolve. Two Major items should be weighed before approval. The checked-in state has two owners, and ADR-006 spreads the server logins across every caller. The Minor items concern ADR alternatives, WriteGuard scope, unowned screens and the local-tick entity.

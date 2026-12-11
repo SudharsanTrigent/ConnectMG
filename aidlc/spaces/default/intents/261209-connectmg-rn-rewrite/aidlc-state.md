@@ -1,0 +1,139 @@
+# AI-DLC State Tracking
+
+## Project Information
+- **Project**: Build the ConnectMG app in React Native (this project, TypeScript) for Android tablets and iPads, with light and dark mode. The app is a rewrite of an existing Flutter Windows app called DASH (Digital Agent Sales Helper, for insurance marketing reps). The Flutter source is the reference for logic and API flow and is in reference/flutter-windows/Amwins Dash App (read-only; do not change it). The new UI comes from the Figma exports in aidlc/spaces/default/knowledge/documents/figma (light and dark folders), with colors and theme in knowledge/documents/design, and images in assets/. The backend is unchanged. Use knowledge/documents/api/DASH-API-Reference-from-Flutter.pdf as the API reference. It was built from the Flutter code, so treat the Flutter code as the source of truth over the old api-documentation.pdf, which describes an older app. Screens: login, home, call plan (set region, search list and map, optimize routes), prospects, summary (edit, notes, rater, competitors, edit contact). Both Texas and Florida servers are supported. Never store passwords or API keys in code or in the AI-DLC documents. Use the src/ folder layout already created (config, core, data, domain, presentation). Based on the new FIGMA flow we need rewrite the new reactnative application which support Android tablet and ios iPad devices.
+- **Project Description Source**: project-description.json
+- **Project Type**: Brownfield
+- **Project Type Source**: you
+- **Scope**: feature
+- **Start Date**: 2026-12-09T12:20:57Z
+- **Question Id**: 158827bd
+- **State Version**: 8
+- **Active Agent**: aidlc-architect-agent
+- **Worktree Path**:
+- **Bolt Refs**:
+- **Practices Affirmed Timestamp**: 2026-12-10T11:05:00Z
+
+## Scope Configuration
+- **Stages to Execute**: 0.1 (workspace-scaffold), 0.2 (workspace-detection), 0.3 (state-init), 1.1 (intent-capture), 1.2 (market-research), 1.3 (feasibility), 1.4 (scope-definition), 1.5 (team-formation), 1.6 (rough-mockups), 1.7 (approval-handoff), 2.1 (reverse-engineering), 2.2 (practices-discovery), 2.3 (requirements-analysis), 2.4 (user-stories), 2.5 (refined-mockups), 2.6 (domain-design), 2.7 (units-generation), 2.8 (contract-design), 2.9 (delivery-planning), 3.1 (functional-design), 3.2 (nfr-requirements), 3.3 (nfr-design), 3.4 (infrastructure-design), 3.5 (code-generation), 3.6 (build-and-test), 3.7 (ci-pipeline), 4.1 (deployment-pipeline), 4.2 (environment-provisioning), 4.3 (deployment-execution), 4.4 (observability-setup), 4.5 (incident-response), 4.6 (performance-validation), 4.7 (feedback-optimization)
+- **Stages to Skip**: none
+- **Depth**: Standard
+- **Test Strategy**: Standard
+- **Review Override**: 
+- **Guard Policy**: off (from scope feature)
+- **Sensors**: on (from scope feature)
+- **Learnings**: on (from scope feature)
+- **Summary Confirmation**: on (from scope feature)
+- **Plan Approval**: on (from scope feature)
+- **Collaborators**: off (from scope feature)
+
+## Workspace State
+- **Project Root**: .
+- **Languages**: JavaScript, TypeScript
+- **Frameworks**: React
+- **Build System**: npm (package.json)
+
+## Execution Plan Summary
+- **Total Stages**: 33
+- **Completed**: 16
+- **In Progress**: functional-design
+
+## Runtime State
+- **Revision Count**: 0
+- **Construction Checkpoints**: enabled
+- **Construction Iteration**: unit-major
+- **Construction Execution**: serial
+
+- **Construction Verification Command**: npm run lint && npx tsc --noEmit && npx jest --coverage --watchAll=false
+
+- **Unit Ownership**: team
+
+- **Skeleton Stance**: on
+
+
+
+
+- **Active Unit**: u1-app-skeleton
+
+- **Unit Stage**: nfr-requirements
+
+- **Unit State**: in-progress
+
+## Phase Progress
+<!-- Status values: Pending, Active, Verified, Skipped -->
+
+- **Initialization**: Verified
+- **Ideation**: Verified
+- **Inception**: Verified
+- **Construction**: Active
+- **Operation**: Pending
+
+## Stage Progress
+<!-- Checkbox states: [ ] not started, [-] in progress, [?] awaiting approval (gate open), [R] revising (user rejected gate), [x] completed, [S] skipped via --stage/--phase jump -->
+
+### INITIALIZATION PHASE
+- [x] workspace-scaffold — EXECUTE
+- [x] workspace-detection — EXECUTE
+- [x] state-init — EXECUTE
+
+### IDEATION PHASE
+- [x] intent-capture — EXECUTE
+- [S] market-research — EXECUTE
+- [x] feasibility — EXECUTE
+- [x] scope-definition — EXECUTE
+- [S] team-formation — EXECUTE
+- [S] rough-mockups — EXECUTE
+- [x] approval-handoff — EXECUTE
+
+### INCEPTION PHASE
+- [x] reverse-engineering — EXECUTE
+- [x] practices-discovery — EXECUTE
+- [x] requirements-analysis — EXECUTE
+- [x] user-stories — EXECUTE
+- [x] refined-mockups — EXECUTE
+- [x] domain-design — EXECUTE
+- [x] units-generation — EXECUTE
+- [x] contract-design — EXECUTE
+- [x] delivery-planning — EXECUTE
+
+### CONSTRUCTION PHASE
+- [-] functional-design — EXECUTE
+- [ ] nfr-requirements — EXECUTE
+- [ ] nfr-design — EXECUTE
+- [ ] infrastructure-design — EXECUTE
+- [ ] code-generation — EXECUTE
+- [ ] build-and-test — EXECUTE
+- [ ] ci-pipeline — EXECUTE
+
+### OPERATION PHASE
+- [ ] deployment-pipeline — EXECUTE
+- [ ] environment-provisioning — EXECUTE
+- [ ] deployment-execution — EXECUTE
+- [ ] observability-setup — EXECUTE
+- [ ] incident-response — EXECUTE
+- [ ] performance-validation — EXECUTE
+- [ ] feedback-optimization — EXECUTE
+
+## Unit Progress
+<!-- Derived, engine-owned projection; routing ignores hand edits. -->
+| unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| u1-app-skeleton | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
+| u2-home-and-agents | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u3-prospects | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u4-callplan-search-and-schedule | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+
+## Current Status
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Stage**: functional-design
+- **Next Stage**: nfr-requirements
+- **Status**: Running
+- **Last Updated**: 2026-12-10T14:44:37Z
+
+## Session Resume Point
+- **Last Completed Stage**: delivery-planning
+- **Next Action**: Execute Functional Design
+- **Pending Artifacts**: none
