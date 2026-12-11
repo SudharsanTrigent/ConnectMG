@@ -33,6 +33,9 @@ type Result<T> = { ok: true; value: T } | { ok: false; failure: Failure };
 
 type Failure =
   | { kind: 'network' }                                  // no connection or timeout
+  | { kind: 'rejected'; message: string }                // login answered, sign-in is wrong (added by U1)
+  | { kind: 'blocked' }                                  // listed in the U1 functional spec; the gateway returns blockedByGuard
+  | { kind: 'config'; missing: string[] }                // a build-time setting is missing, named never valued (added by U1)
   | { kind: 'server'; status: number; message: string }  // server answered with an error
   | { kind: 'blockedByGuard'; actionKey: string }        // write blocked in a development build
   | { kind: 'notAllowed'; reason: string }               // rule refused it, with a plain reason
@@ -50,10 +53,12 @@ interface SessionContext {
   switchServer(next: ServerCode): Promise<Result<void>>;
   onServerChanged(listener: (next: ServerCode) => void): () => void; // returns unsubscribe
   signOut(): Promise<Result<void>>;
+  signIn(username: string, password: string): Promise<Result<void>>;  // added by U1 Functional Design; Session is the only caller that holds the password
+  restore(): Promise<SessionPhase>;               // added by U1: the app-start check; SessionPhase is 'starting' | 'configStop' | 'checking' | 'signedOut' | 'signingIn' | 'signedIn' | 'switchingServer'
 }
 ```
 
-- Error behavior: `switchServer` fails with `invalid` for an unknown code. `signOut` clears user data and credentials and keeps prospect files.
+- Error behavior: `switchServer` fails with `invalid` for an unknown code. `signOut` clears user data and credentials and keeps prospect files. `signIn` fails with `invalid` (field `username` or `password`) for a missing field, with `rejected`, `network` or `server` from the gateway, and with `notAllowed` when the sign-in cannot be saved on the tablet. `restore` never fails: it ends in `configStop`, `signedOut` or `signedIn`.
 - Owner: U1 (Session).
 
 ## C2 Server Gateway (U1)
@@ -72,8 +77,12 @@ interface ServerCall {
 interface ServerGateway {
   send<T>(call: ServerCall, parse: (body: unknown) => T): Promise<Result<T>>;
   classify(call: ServerCall): CallKind;   // by action or table, not by HTTP method
+  // added by U1 Functional Design: the one exception to "the form never carries credentials".
+  // The password is a separate argument, goes into the form body only inside the gateway, and is never logged, stored or echoed.
+  login(serverCode: ServerCode, username: string, password: string): Promise<Result<UserRecord>>;
 }
 ```
+- `login` failures: `rejected` (the server says the sign-in is wrong, even on HTTP 200; the message has technical prefixes and the trailing code removed), `network`, `server`, `config`. All other calls keep the rule: no credentials in the form. The Basic Authorization header on every call, login included, uses the build-time server login for the selected server.
 
 - Behavior: in development and test builds, `send` lets reads and the three check-in family calls (`checkIn`, `checkOut`, and the automatic check-out) through to the real server, and answers every other write with a mock and a `blockedByGuard` failure. Applies a timeout to every call. Never logs credentials or the Authorization header.
 - Error behavior: timeouts and lost connections give `network`; 4xx and 5xx give `server` with the server's message.

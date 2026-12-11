@@ -1,0 +1,24 @@
+{
+  "stage": "nfr-design",
+  "unit": "u1-app-skeleton",
+  "upstream_ids": ["NFR7.1","NFR7.2","NFR2.1","NFR2.2","NFR2.3","NFR1.1","NFR1.2","NFR1.3","NFR1.4","NFR1.5","NFR1.6","NFR1.7","NFR1.8","NFR1.9","NFR1.10","NFR1.11","NFR6.1"],
+  "coverage": [
+    { "id": "NFR7.1", "status": "OK", "target": "Splash and Session check run together; nothing heavy at start (performance-design.md)" },
+    { "id": "NFR7.2", "status": "OK", "target": "In-memory context state, saved after the change (performance-design.md)" },
+    { "id": "NFR2.1", "status": "OK", "target": "One 30-second axios timeout in the gateway (performance-design.md)" },
+    { "id": "NFR2.2", "status": "OK", "target": "Splash routes by failure kind after the timeout (performance-design.md)" },
+    { "id": "NFR2.3", "status": "OK", "target": "useRemoteData keeps loaded data on later failure (performance-design.md)" },
+    { "id": "NFR1.1", "status": "OK", "target": "Keychain with unlocked-only, this-device-only access (security-design.md)" },
+    { "id": "NFR1.2", "status": "OK", "target": "Password only in the input and the gateway.login argument (security-design.md)" },
+    { "id": "NFR1.3", "status": "OK", "target": "Keychain save before signed-in; failure keeps nothing (security-design.md)" },
+    { "id": "NFR1.4", "status": "OK", "target": "Credentials removed last at sign-out (security-design.md)" },
+    { "id": "NFR1.5", "status": "OK", "target": "Config module, .env per build kind, .env.example (security-design.md)" },
+    { "id": "NFR1.6", "status": "OK", "target": "Config failure naming the missing setting (security-design.md)" },
+    { "id": "NFR1.7", "status": "OK", "target": "Pre-merge search recorded in the pull request (security-design.md)" },
+    { "id": "NFR1.8", "status": "OK", "target": "One logger module with a fixed field list (security-design.md)" },
+    { "id": "NFR1.9", "status": "OK", "target": "Allow-list, fail closed (security-design.md)" },
+    { "id": "NFR1.10", "status": "OK", "target": "Build-kind behavior and mock transport in tests (security-design.md)" },
+    { "id": "NFR1.11", "status": "OK", "target": "Selected server in Session; exactly-once signal (security-design.md)" },
+    { "id": "NFR6.1", "status": "OK", "target": "No prospect data stored or sent (security-design.md)" }
+  ]
+}

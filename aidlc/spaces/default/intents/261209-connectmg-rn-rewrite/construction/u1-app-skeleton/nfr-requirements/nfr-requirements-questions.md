@@ -11,7 +11,7 @@ Why this is asked: the splash stays at least 2 seconds (Functional Design Q1), s
 - C. No target; measure it and decide later
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q2. [Product owner] How fast should a tap respond?
 
@@ -22,7 +22,7 @@ Why this is asked: the moon button, the server button and the tab bar change the
 - C. No target; measure it and decide later
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: B
 
 ## Q3. [Product owner] Which operating system versions must the app support?
 
@@ -33,7 +33,7 @@ Why this is asked: the requirements say the OS versions the project's React Nati
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q4. [Product owner] How should the server logins and the map key reach the build?
 
@@ -44,7 +44,7 @@ Why this is asked: they must not be in code or documents (NFR1). A build-time fi
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: A
 
 ## Q5. [Architect] Which libraries should this Unit add?
 
@@ -55,4 +55,14 @@ Why this is asked: no navigation, storage or networking library is installed yet
 - C. Not yet defined
 - X. Other (please specify)
 
-[Answer]:
+[Answer]: B
+
+## Consolidated Summary Confirmation
+
+Does this all look correct before I generate the artifact?
+
+- Looks correct
+- Request changes
+
+[Answer]: Looks correct
+
