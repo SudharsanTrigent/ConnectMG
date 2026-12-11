@@ -203,6 +203,17 @@ export function createGateway(
       parse: (body: unknown) => T,
     ): Promise<Result<T>> {
       const key = callKey(call);
+      // The guard key must match what the server receives: a form that names
+      // another action or table than the declared one is blocked.
+      const formAction = call.form.action;
+      const formTable = call.form.table;
+      if (
+        (formAction !== undefined && formAction !== call.action) ||
+        (formTable !== undefined && formTable !== call.table)
+      ) {
+        log('warn', 'gateway.blocked', 'blockedByGuard', call.serverCode);
+        return fail({ kind: 'blockedByGuard', actionKey: key || 'unknown' });
+      }
       const sent = await execute(call, key, call.form);
       if (!sent.ok) {
         return fail(sent.failure);

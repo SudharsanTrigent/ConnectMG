@@ -34,7 +34,6 @@ type Result<T> = { ok: true; value: T } | { ok: false; failure: Failure };
 type Failure =
   | { kind: 'network' }                                  // no connection or timeout
   | { kind: 'rejected'; message: string }                // login answered, sign-in is wrong (added by U1)
-  | { kind: 'blocked' }                                  // listed in the U1 functional spec; the gateway returns blockedByGuard
   | { kind: 'config'; missing: string[] }                // a build-time setting is missing, named never valued (added by U1)
   | { kind: 'server'; status: number; message: string }  // server answered with an error
   | { kind: 'blockedByGuard'; actionKey: string }        // write blocked in a development build
@@ -84,7 +83,7 @@ interface ServerGateway {
 ```
 - `login` failures: `rejected` (the server says the sign-in is wrong, even on HTTP 200; the message has technical prefixes and the trailing code removed), `network`, `server`, `config`. All other calls keep the rule: no credentials in the form. The Basic Authorization header on every call, login included, uses the build-time server login for the selected server.
 
-- Behavior: in development and test builds, `send` lets reads and the three check-in family calls (`checkIn`, `checkOut`, and the automatic check-out) through to the real server, and answers every other write with a mock and a `blockedByGuard` failure. Applies a timeout to every call. Never logs credentials or the Authorization header.
+- Behavior: in development and test builds, `send` lets reads and the three check-in family calls (`checkIn`, `checkOut`, and the automatic check-out) through to the real server, and answers every other write with a `blockedByGuard` failure (no mock is called). Applies a timeout to every call. Never logs credentials or the Authorization header.
 - Error behavior: timeouts and lost connections give `network`; 4xx and 5xx give `server` with the server's message.
 - Owner: U1 (WriteGuard). Callers pass only `serverCode`; the base address and logins come from build-time configuration inside the data layer.
 

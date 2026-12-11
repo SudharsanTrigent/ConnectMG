@@ -56,13 +56,13 @@
     "coverage":  [
                      {
                          "id":  "AC1.1.1",
-                         "status":  "OK",
-                         "target":  "App.tsx"
+                         "status":  "Deferred",
+                         "target":  "Not yet run on an Android tablet; the owner runs the app on a tablet and confirms (App.tsx is the shell)"
                      },
                      {
                          "id":  "AC1.1.2",
-                         "status":  "OK",
-                         "target":  "App.tsx"
+                         "status":  "Deferred",
+                         "target":  "iOS is not wired (pod install and react-native-config build-kind wiring need macOS) and nothing was run on an iPad; owner is the macOS developer"
                      },
                      {
                          "id":  "AC1.2.1",
@@ -76,8 +76,8 @@
                      },
                      {
                          "id":  "AC1.3.1",
-                         "status":  "OK",
-                         "target":  "src/presentation/providers/useThemedStyles.ts"
+                         "status":  "Deferred",
+                         "target":  "Manual comparison of Light and Dark screens with the Figma frames by the designer; code is in src/presentation/providers/useThemedStyles.ts"
                      },
                      {
                          "id":  "AC1.3.2",
@@ -221,13 +221,13 @@
                      },
                      {
                          "id":  "NFR7.1",
-                         "status":  "OK",
-                         "target":  "src/presentation/hooks/useStartCheck.ts"
+                         "status":  "Deferred",
+                         "target":  "Manual 4-second start check on a release build on one tablet of each kind; not yet run (src/presentation/hooks/useStartCheck.ts)"
                      },
                      {
                          "id":  "NFR7.2",
-                         "status":  "OK",
-                         "target":  "src/presentation/providers/ThemeProvider.tsx"
+                         "status":  "Deferred",
+                         "target":  "Manual tap-response check on a release build on one tablet of each kind; not yet run (src/presentation/providers/ThemeProvider.tsx)"
                      },
                      {
                          "id":  "NFR2.1",
@@ -266,8 +266,8 @@
                      },
                      {
                          "id":  "NFR1.5",
-                         "status":  "OK",
-                         "target":  ".env.example"
+                         "status":  "Deferred",
+                         "target":  "Android reads .env.development and .env.release by build kind; the iOS side is not wired yet (needs macOS). Settings names are in .env.example"
                      },
                      {
                          "id":  "NFR1.6",

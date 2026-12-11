@@ -96,6 +96,38 @@ describe('gateway write guard', () => {
     expect(http).not.toHaveBeenCalled();
   });
 
+  it('blocks a call whose form action or table differs from the declared one', async () => {
+    const http = okTransport();
+    const guarded = makeGateway('development', http);
+    const action = await guarded.send(
+      call('getCallPlan', { form: { action: 'createCallPlan' } }),
+      parseAny,
+    );
+    const table = await guarded.send(
+      {
+        serverCode: 'TX',
+        path: '/reports/',
+        table: 'mobile_mktg_rep',
+        form: { table: 'mobile_mktg_other' },
+      },
+      parseAny,
+    );
+    expect(action).toEqual({
+      ok: false,
+      failure: { kind: 'blockedByGuard', actionKey: 'getCallPlan' },
+    });
+    expect(table.ok).toBe(false);
+    expect(http).not.toHaveBeenCalled();
+  });
+  it('lets a call through when the form action matches the declared one', async () => {
+    const http = okTransport();
+    const result = await makeGateway('development', http).send(
+      call('getCallPlan', { form: { action: 'getCallPlan' } }),
+      parseAny,
+    );
+    expect(result.ok).toBe(true);
+    expect(http).toHaveBeenCalledTimes(1);
+  });
   it.each([...ALLOWED_READS, ...ALLOWED_WRITES])(
     'lets %s reach the selected server in a development build',
     async key => {

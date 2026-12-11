@@ -13,7 +13,7 @@ Built from the approved `code-generation-plan.md` (13 steps, all ticked) and the
 | domain | `src/domain/session.ts`, `theme.ts` |
 | presentation | providers (`ThemeProvider`, `SessionProvider`, `useThemedStyles`), hooks (`useRemoteData`, `useStartCheck`), components (`AppHeader`, `StateBlocks`), screens (`Splash`, `ConfigProblemScreen`, `LoginScreen`, `PlaceholderScreen`, `SwitchDistrictScreen`, `ThemeChangeScreen`, `LogoutConfirm`), navigation (`MainTabs`, `RootNavigator`, `types`) |
 | Tests (created) | `__tests__/u1-app-skeleton/`: `setup.ts`, `fixtures.ts`, `mocks/`, and tests under `core`, `config`, `data`, `domain`, `presentation` |
-| Contract (modified) | `contract-summary.md`: C1 gains `signIn` and `restore`, C2 gains `gateway.login`, C0 gains the `rejected`, `blocked` and `config` failure kinds |
+| Contract (modified) | `contract-summary.md`: C1 gains `signIn` and `restore`, C2 gains `gateway.login`, C0 gains the `rejected` and `config` failure kinds |
 
 Installed versions: async-storage ^3.1.1, react-navigation native ^7.5.3, bottom-tabs ^7.22.1, native-stack ^7.21.2, axios ^1.22.0, react-native-config ^1.7.2, gesture-handler ^3.5.1, keychain ^11.0.0, screens ^4.31.0.
 
@@ -46,15 +46,12 @@ The test count is above the planned 60 because `it.each` expands the allow-list 
 
 - **iOS is not wired.** Pod install and the iOS build-kind wiring for react-native-config need macOS. Only Android reads the two `.env` files by build kind. This leaves AC1.1.2 (iPad) and the iOS side of NFR1.5 unverified.
 - **Setting names and mock mode.** Functional-spec W8.3 says mock mode needs no real logins, but all seven settings are required in every build kind. Decision for the person: make some optional in development builds.
-- **Failure kinds.** The gateway returns `blockedByGuard` (C0, security-design); the plan's `blocked` kind is in the type but unused. Local storage failures use `notAllowed` with a plain reason.
+- **Failure kinds.** The gateway returns `blockedByGuard` (C0, security-design); the plan's unused `blocked` kind was removed. Local storage failures use `notAllowed` with a plain reason.
 - **Login look.** The Login backdrop is a solid brand color token, and icons are text glyphs, because the plan names no gradient or icon library.
-- **Contract change not asked for.** The C0 failure kinds `rejected`, `blocked` and `config` were added to `contract-summary.md` because C2 depends on them.
+- **Contract change not asked for.** The C0 failure kinds `rejected` and `config` were added to `contract-summary.md` because C2 depends on them.
 - `NFR1.7` (credential search) is a process check, so its traceability row is N/A.
 
 ## Pre-merge Credential Search (NFR1.7)
 
-Run from the workspace root before each merge. It must print nothing. It skips `reference/` because the read-only Flutter source holds real values, and it needs the real `.env.development` and `.env.release` files to be present on the developer's machine.
+Run `node scripts/credential-search.js` from the workspace root before each merge, on macOS, Linux or Windows. It must print nothing and exit 0. It skips `reference/`, `node_modules`, `.git` and build folders, prints only file paths and line numbers (never a value), and needs the real `.env.development` and `.env.release` files on the developer's machine (without them it exits 2 with a message).
 
-```
-$values = Get-Content .env.development,.env.release | Where-Object { $_ -match '=.+' } | ForEach-Object { ($_ -split '=',2)[1].Trim() } | Where-Object { $_.Length -ge 4 }; Get-ChildItem -Recurse -File -Force | Where-Object { $_.FullName -notmatch '\\(node_modules|\.git|reference|android\\build|ios\\Pods)\\' -and $_.Name -notin '.env.development','.env.release' } | Select-String -SimpleMatch $values | Select-Object Path,LineNumber
-```

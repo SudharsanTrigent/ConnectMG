@@ -15,7 +15,6 @@ export type Failure =
   | { kind: 'network' }
   | { kind: 'rejected'; message: string }
   | { kind: 'server'; status: number; message: string }
-  | { kind: 'blocked' }
   | { kind: 'config'; missing: string[] }
   | { kind: 'blockedByGuard'; actionKey: string }
   | { kind: 'notAllowed'; reason: string }
@@ -44,7 +43,6 @@ export function failureMessage(failure: Failure): string {
       return failure.message;
     case 'server':
       return failure.message;
-    case 'blocked':
     case 'blockedByGuard':
       return 'This change is not sent from a development build.';
     case 'config':

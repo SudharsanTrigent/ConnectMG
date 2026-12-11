@@ -39,7 +39,6 @@ describe('result helpers', () => {
     expect(
       failureMessage({ kind: 'server', status: 500, message: 'Down' }),
     ).toBe('Down');
-    expect(failureMessage({ kind: 'blocked' })).toMatch(/development/);
     expect(failureMessage({ kind: 'blockedByGuard', actionKey: 'x' })).toMatch(
       /development/,
     );

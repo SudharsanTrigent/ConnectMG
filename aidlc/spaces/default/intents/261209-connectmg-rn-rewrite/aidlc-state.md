@@ -121,7 +121,7 @@
 <!-- Derived, engine-owned projection; routing ignores hand edits. -->
 | unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| u1-app-skeleton | - | [x] | [x] | [x] | [x] | [?] | [?] |
+| u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] |
 | u2-home-and-agents | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u3-prospects | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u4-callplan-search-and-schedule | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
@@ -134,7 +134,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-11T07:07:00Z
+- **Last Updated**: 2026-12-11T10:18:51Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning
