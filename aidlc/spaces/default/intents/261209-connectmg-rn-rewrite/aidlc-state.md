@@ -104,7 +104,7 @@
 - [-] nfr-requirements — EXECUTE
 - [-] nfr-design — EXECUTE
 - [-] infrastructure-design — EXECUTE
-- [ ] code-generation — EXECUTE
+- [-] code-generation — EXECUTE
 - [ ] build-and-test — EXECUTE
 - [ ] ci-pipeline — EXECUTE
 
@@ -121,7 +121,7 @@
 <!-- Derived, engine-owned projection; routing ignores hand edits. -->
 | unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| u1-app-skeleton | - | [x] | [x] | [x] | [x] | [ ] | [-] |
+| u1-app-skeleton | - | [x] | [x] | [x] | [x] | [?] | [?] |
 | u2-home-and-agents | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u3-prospects | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u4-callplan-search-and-schedule | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
