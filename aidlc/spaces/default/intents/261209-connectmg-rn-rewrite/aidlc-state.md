@@ -62,6 +62,9 @@
 
 
 
+
+
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -122,7 +125,7 @@
 | unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] |
-| u2-home-and-agents | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u2-home-and-agents | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
 | u3-prospects | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u4-callplan-search-and-schedule | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
@@ -134,7 +137,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-11T10:18:51Z
+- **Last Updated**: 2026-12-11T15:16:06Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning
