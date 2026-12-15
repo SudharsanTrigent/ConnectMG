@@ -44,6 +44,10 @@ export interface SessionContext {
   currentUser(): { username: string; fullName: string; email: string } | null;
   switchServer(next: ServerCode): Promise<Result<void>>;
   onServerChanged(listener: (next: ServerCode) => void): () => void;
+  /** Published once after a successful sign-out (contract C1, added by U2). */
+  onSignedOut(listener: () => void): () => void;
+  /** Rises by one each time `signedOut` is published. */
+  epoch(): number;
   signOut(): Promise<Result<void>>;
 }
 
@@ -93,6 +97,8 @@ export function createSession(overrides: Partial<SessionDeps> = {}): Session {
   };
   const stateListeners = new Set<() => void>();
   const serverListeners = new Set<(next: ServerCode) => void>();
+  const signedOutListeners = new Set<() => void>();
+  let signOutEpoch = 0;
 
   const set = (patch: Partial<SessionState>): void => {
     state = { ...state, ...patch };
@@ -238,6 +244,8 @@ export function createSession(overrides: Partial<SessionDeps> = {}): Session {
       return fail({ kind: 'notAllowed', reason: MSG_SIGN_OUT_FAILED });
     }
     set(signedOutPatch(null));
+    signOutEpoch += 1;
+    Array.from(signedOutListeners).forEach(listener => listener());
     return ok(undefined);
   }
 
@@ -333,6 +341,13 @@ export function createSession(overrides: Partial<SessionDeps> = {}): Session {
         serverListeners.delete(listener);
       };
     },
+    onSignedOut(listener) {
+      signedOutListeners.add(listener);
+      return () => {
+        signedOutListeners.delete(listener);
+      };
+    },
+    epoch: () => signOutEpoch,
   };
 }
 

@@ -22,6 +22,8 @@ export interface ServerCall {
   table?: string;
   /** Form fields, never credentials. */
   form: Record<string, string>;
+  /** When it aborts, the call ends with the ordinary network failure and no log line. */
+  signal?: AbortSignal;
 }
 
 export interface ServerGateway {
@@ -119,16 +121,29 @@ function statusFailure(response: TransportResponse): Failure {
 
 class TimedOut extends Error {}
 
-function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+function withTimeout<T>(
+  work: Promise<T>,
+  ms: number,
+  signal?: AbortSignal,
+): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new TimedOut()), ms);
+    const finish = (): void => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    };
+    const onAbort = (): void => {
+      finish();
+      reject(new TimedOut());
+    };
+    const timer = setTimeout(onAbort, ms);
+    signal?.addEventListener('abort', onAbort);
     work.then(
       value => {
-        clearTimeout(timer);
+        finish();
         resolve(value);
       },
       () => {
-        clearTimeout(timer);
+        finish();
         reject(new TimedOut());
       },
     );
@@ -169,6 +184,10 @@ export function createGateway(
       log('warn', 'gateway.blocked', 'blockedByGuard', call.serverCode);
       return fail({ kind: 'blockedByGuard', actionKey: key || 'unknown' });
     }
+    if (call.signal?.aborted) {
+      // An abort is the caller's own choice: no warning line (R-01).
+      return fail({ kind: 'network' });
+    }
     const server = config.value.servers[call.serverCode];
     const transport = kind === 'test' ? deps.mockTransport : deps.httpTransport;
     try {
@@ -184,12 +203,17 @@ export function createGateway(
           },
           form,
           timeoutMs: CALL_TIMEOUT_MS,
+          signal: call.signal,
         }),
         CALL_TIMEOUT_MS,
+        call.signal,
       );
       return ok(response);
     } catch {
       // The original error can carry the Authorization header: it is dropped here.
+      if (call.signal?.aborted) {
+        return fail({ kind: 'network' });
+      }
       log('warn', 'gateway.failure', 'network', call.serverCode);
       return fail({ kind: 'network' });
     }

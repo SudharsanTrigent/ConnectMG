@@ -6,7 +6,7 @@ import { RootNavigator } from '../../../src/presentation/navigation/RootNavigato
 import { FAKE_PASSWORD, FAKE_USERNAME } from '../fixtures';
 import { configMock } from '../mocks/config';
 import { seedCredentials } from '../mocks/keychain';
-import { find, has, press, renderWithProviders, screenText } from './helpers';
+import { find, has, press, renderWithProviders } from './helpers';
 
 const RECORD = {
   fullName: 'Fake Rep',
@@ -67,7 +67,8 @@ describe('App shell', () => {
     ['tab-home', 'tab-prospects', 'tab-call-plan', 'tab-summary'].forEach(id =>
       expect(has(renderer, id)).toBe(true),
     );
-    expect(screenText(renderer)).toContain('Built in a later step');
+    // Home is the real screen since U2; the other tabs are still placeholders.
+    expect(has(renderer, 'home-screen')).toBe(true);
     ['header-search', 'header-moon', 'header-server', 'header-profile'].forEach(
       id => expect(has(renderer, id)).toBe(true),
     );
@@ -76,11 +77,11 @@ describe('App shell', () => {
     );
   });
 
-  it('keeps the search button visible and switched off', async () => {
+  it('has the search button switched on (U2 switched it on)', async () => {
     const { renderer } = await signedInShell();
     const search = find(renderer, 'header-search');
-    expect(search?.props.accessibilityLabel).toBe('Search, not available yet');
-    expect(search?.props.accessibilityState).toMatchObject({ disabled: true });
+    expect(search?.props.accessibilityLabel).toBe('Search producers');
+    expect(search?.props.disabled).not.toBe(true);
   });
 
   it('moves between tabs', async () => {

@@ -13,5 +13,5 @@ export type TabParamList = {
   Home: undefined;
   Prospects: undefined;
   CallPlan: undefined;
-  Summary: undefined;
+  Summary: { agentNumber: string; name: string } | undefined;
 };

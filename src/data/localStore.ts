@@ -55,6 +55,25 @@ async function writeItem(key: string, value: string): Promise<Result<void>> {
   }
 }
 
+/** Reads one saved text; a missing or unreadable value is null (used by the U2 recent store). */
+export function readText(key: string): Promise<string | null> {
+  return readItem(key);
+}
+
+/** Saves one text (used by the U2 recent store). */
+export function writeText(key: string, value: string): Promise<Result<void>> {
+  return writeItem(key, value);
+}
+
+/** Removes saved texts; a failure is logged and ignored (used by the U2 recent store). */
+export async function removeTexts(keys: string[]): Promise<void> {
+  try {
+    await AsyncStorage.removeMany(keys);
+  } catch {
+    log('warn', 'store.failure');
+  }
+}
+
 export async function loadUserRecord(): Promise<UserRecord | null> {
   const text = await readItem(KEY_USER_RECORD);
   return text === null ? null : readSavedUserRecord(text);

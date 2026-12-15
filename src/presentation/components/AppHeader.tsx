@@ -4,6 +4,7 @@ import type { ThemeTokens } from '../../domain/theme';
 import { useSession } from '../providers/SessionProvider';
 import { useTheme } from '../providers/ThemeProvider';
 import { useThemedStyles } from '../providers/useThemedStyles';
+import { HeaderSearch } from './HeaderSearch';
 
 const makeStyles = (t: ThemeTokens) => ({
   bar: {
@@ -86,6 +87,7 @@ export function AppHeader({
   const { toggleMoon } = useTheme();
   const { state } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const initial = state.user?.fullName.trim().charAt(0).toUpperCase() || '?';
 
   const choose = (action: () => void) => () => {
@@ -116,12 +118,12 @@ export function AppHeader({
           <Pressable
             testID="header-search"
             accessibilityRole="button"
-            accessibilityLabel="Search, not available yet"
-            accessibilityState={{ disabled: true }}
-            disabled
-            style={[styles.round, styles.roundOff]}
+            accessibilityLabel="Search producers"
+            accessibilityState={{ expanded: searchOpen }}
+            onPress={() => setSearchOpen(open => !open)}
+            style={styles.round}
           >
-            <Text style={[styles.roundText, styles.roundTextOff]}>⌕</Text>
+            <Text style={styles.roundText}>⌕</Text>
           </Pressable>
           <Pressable
             testID="header-moon"
@@ -153,6 +155,7 @@ export function AppHeader({
           </Pressable>
         </View>
       </View>
+      {searchOpen ? <HeaderSearch /> : null}
       {menuOpen ? (
         <View testID="profile-menu" style={styles.menu}>
           <Pressable

@@ -1,0 +1,188 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-home-and-agents",
+  "upstream_ids": [
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC3.3.1",
+    "AC3.3.2",
+    "AC3.3.3",
+    "NFR7.1",
+    "NFR7.2",
+    "NFR7.3",
+    "NFR7.4",
+    "NFR2.1",
+    "NFR2.2",
+    "NFR2.3",
+    "NFR1.1",
+    "NFR1.2",
+    "NFR1.3",
+    "NFR1.4",
+    "NFR1.5",
+    "NFR1.6",
+    "NFR1.7",
+    "NFR1.8",
+    "NFR1.9",
+    "NFR1.10",
+    "NFR1.11",
+    "NFR3.1",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR5.1",
+    "NFR6.1"
+  ],
+  "coverage": [
+    {
+      "id": "AC3.1.1",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/domain/metricsProvider.test.ts"
+    },
+    {
+      "id": "AC3.1.2",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/presentation/home.test.tsx"
+    },
+    {
+      "id": "AC3.2.1",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/domain/agentDirectory.test.ts"
+    },
+    {
+      "id": "AC3.2.2",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/presentation/home.test.tsx"
+    },
+    {
+      "id": "AC3.3.1",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/data/locationSource.test.ts"
+    },
+    {
+      "id": "AC3.3.2",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/domain/agentDirectory.test.ts"
+    },
+    {
+      "id": "AC3.3.3",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/presentation/home.test.tsx"
+    },
+    {
+      "id": "NFR7.1",
+      "status": "Deferred",
+      "target": "Hand measurement of Home block times on one Android tablet and one iPad, recorded in code-summary.md and the Build and Test results; owner: the developer who runs the device check"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/presentation/search.test.tsx"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/presentation/search.test.tsx"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "Deferred",
+      "target": "Hand check that a tap responds within 1 second on one Android tablet and one iPad; the period switch making no call is tested in __tests__/u2-home-and-agents/presentation/home.test.tsx; owner: the developer who runs the device check"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/core/gatewayAbort.test.ts"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/presentation/home.test.tsx"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/domain/metricsProvider.test.ts"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/domain/location.test.ts"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/data/agentsSource.test.ts"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "Deferred",
+      "target": "Hand check of the permission prompt and one position read on one Android tablet and one iPad; manifest and Info.plist entries are in android/app/src/main/AndroidManifest.xml and ios/ConnectMG/Info.plist; owner: the developer who runs the device check"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/data/locationSource.test.ts"
+    },
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/domain/agentDirectory.test.ts"
+    },
+    {
+      "id": "NFR1.6",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/data/recentStore.test.ts"
+    },
+    {
+      "id": "NFR1.7",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/data/agentsSource.test.ts"
+    },
+    {
+      "id": "NFR1.8",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/domain/sessionSignal.test.ts"
+    },
+    {
+      "id": "NFR1.9",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/data/recentStore.test.ts"
+    },
+    {
+      "id": "NFR1.10",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/domain/agentDirectory.test.ts"
+    },
+    {
+      "id": "NFR1.11",
+      "status": "OK",
+      "target": "__tests__/u2-home-and-agents/fixtures.ts"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "jest.config.js"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "package.json"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "package.json"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "package.json"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "N/A",
+      "target": "this Unit reads, stores and sends no prospect data; prospects are built in U3"
+    }
+  ]
+}
