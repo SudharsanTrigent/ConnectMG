@@ -1,0 +1,22 @@
+{
+  "stage": "functional-design",
+  "unit": "u2-home-and-agents",
+  "upstream_ids": [
+    "AC3.1.1",
+    "AC3.1.2",
+    "AC3.2.1",
+    "AC3.2.2",
+    "AC3.3.1",
+    "AC3.3.2",
+    "AC3.3.3"
+  ],
+  "coverage": [
+    { "id": "AC3.1.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.1.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.2.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.2.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.3.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.3.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC3.3.3", "status": "OK", "target": "functional-spec.md" }
+  ]
+}

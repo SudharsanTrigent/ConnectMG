@@ -1,0 +1,26 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u2-home-and-agents",
+  "upstream_ids": ["NFR7.1", "NFR2.2", "NFR2.3", "NFR7.2", "NFR7.3", "NFR7.4", "NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8", "NFR1.10", "NFR1.9", "NFR6.1", "NFR1.11", "NFR2.1"],
+  "coverage": [
+    { "id": "NFR7.1", "status": "OK", "target": "monitoring-design.md Metrics and KPIs: Home block time measured by hand and recorded in the Build and Test results" },
+    { "id": "NFR2.2", "status": "N/A", "target": "Block isolation is code behavior (logical-components.md); no infrastructure is needed" },
+    { "id": "NFR2.3", "status": "OK", "target": "monitoring-design.md Metrics and KPIs: a Jest test counts gateway calls on Home load" },
+    { "id": "NFR7.2", "status": "OK", "target": "infrastructure-specification.md Settings files: the 400 ms search wait is a named app setting" },
+    { "id": "NFR7.3", "status": "N/A", "target": "Dropping non-current answers is code behavior (security-design.md); no infrastructure is needed" },
+    { "id": "NFR7.4", "status": "N/A", "target": "The period switch and row tap are code behavior; measured by hand as in monitoring-design.md" },
+    { "id": "NFR1.1", "status": "OK", "target": "infrastructure-specification.md Storage strategy: the position is in memory only and never stored" },
+    { "id": "NFR1.2", "status": "N/A", "target": "The location value is built in one data-source function (logical-components.md); no infrastructure is needed" },
+    { "id": "NFR1.3", "status": "OK", "target": "infrastructure-specification.md Native setup: foreground location permission and the iOS usage text" },
+    { "id": "NFR1.4", "status": "N/A", "target": "A refusal is handled in code with no retry loop (security-design.md); no infrastructure is needed" },
+    { "id": "NFR1.5", "status": "OK", "target": "infrastructure-specification.md Networking: all U2 calls are reads through the U1 gateway" },
+    { "id": "NFR1.6", "status": "OK", "target": "monitoring-design.md Logs and Tracing: the logger carries call kind and server code only" },
+    { "id": "NFR1.7", "status": "N/A", "target": "Plain-text rendering of server text is code behavior; no infrastructure is needed" },
+    { "id": "NFR1.8", "status": "N/A", "target": "Dropping answers for another server is code behavior (security-design.md); no infrastructure is needed" },
+    { "id": "NFR1.10", "status": "N/A", "target": "In-memory caches cleared on a switch and at sign-out are code behavior; no infrastructure is needed" },
+    { "id": "NFR1.9", "status": "OK", "target": "infrastructure-specification.md Infrastructure Services: AsyncStorage holds the two recently viewed keys" },
+    { "id": "NFR6.1", "status": "N/A", "target": "No prospect data is read or stored by this Unit; no infrastructure is needed" },
+    { "id": "NFR1.11", "status": "OK", "target": "cicd-pipeline.md Local Checks: check:credentials runs the credential search before each merge" },
+    { "id": "NFR2.1", "status": "OK", "target": "infrastructure-specification.md Resource sizing and monitoring-design.md: the 30 second call timeout is inherited from the U1 gateway" }
+  ]
+}
