@@ -1,0 +1,24 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u1-app-skeleton",
+  "upstream_ids": ["NFR7.1","NFR2.2","NFR7.2","NFR2.1","NFR2.3","NFR1.1","NFR1.3","NFR1.4","NFR1.2","NFR1.5","NFR1.6","NFR1.7","NFR1.9","NFR1.10","NFR1.8","NFR1.11","NFR6.1"],
+  "coverage": [
+    { "id": "NFR7.1", "status": "OK", "target": "Release build measured against a local mock server (monitoring-design.md, cicd-pipeline.md build stages)" },
+    { "id": "NFR7.2", "status": "N/A", "target": "Code behavior only (in-memory state); checked by manual timing listed in monitoring-design.md, no resource needed" },
+    { "id": "NFR2.1", "status": "N/A", "target": "Code behavior in the gateway; checked by a Jest test listed in monitoring-design.md, no resource needed" },
+    { "id": "NFR2.2", "status": "N/A", "target": "Code behavior at start; no resource needed" },
+    { "id": "NFR2.3", "status": "N/A", "target": "Code behavior in the shared screen state; no resource needed" },
+    { "id": "NFR1.1", "status": "OK", "target": "Device keychain or keystore service (infrastructure-specification.md)" },
+    { "id": "NFR1.2", "status": "N/A", "target": "Code behavior in the gateway; no resource needed" },
+    { "id": "NFR1.3", "status": "OK", "target": "Device keychain or keystore service (infrastructure-specification.md)" },
+    { "id": "NFR1.4", "status": "OK", "target": "Device keychain and AsyncStorage clear order (infrastructure-specification.md)" },
+    { "id": "NFR1.5", "status": "OK", "target": ".env per build kind, .gitignore, .env.example (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR1.6", "status": "N/A", "target": "Code behavior at start; no resource needed" },
+    { "id": "NFR1.7", "status": "OK", "target": "Credential search as local check 5 (cicd-pipeline.md)" },
+    { "id": "NFR1.8", "status": "OK", "target": "Logger with warnings and errors only in release, no log shipping (monitoring-design.md)" },
+    { "id": "NFR1.9", "status": "N/A", "target": "Code behavior in the gateway allow-list; no resource needed" },
+    { "id": "NFR1.10", "status": "OK", "target": "Two build kinds plus a mock-only Jest run (infrastructure-specification.md, cicd-pipeline.md)" },
+    { "id": "NFR1.11", "status": "N/A", "target": "Code behavior in Session; no resource needed" },
+    { "id": "NFR6.1", "status": "OK", "target": "On-tablet storage only, nothing sent off the device (infrastructure-specification.md, monitoring-design.md)" }
+  ]
+}
