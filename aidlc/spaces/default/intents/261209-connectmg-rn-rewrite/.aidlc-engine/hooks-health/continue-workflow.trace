@@ -1,0 +1,17 @@
+2026-12-11T06:05:05Z	allowing stop at the exact intent switch boundary
+2026-12-11T06:14:53Z	active stage nfr-requirements has an unanswered question; allowing the stop (pending-question carve-out)
+2026-12-11T06:20:47Z	active stage nfr-requirements has an unanswered question; allowing the stop (pending-question carve-out)
+2026-12-11T06:25:46Z	active stage nfr-requirements has an unanswered question; allowing the stop (pending-question carve-out)
+2026-12-11T06:35:58Z	current stage functional-design is awaiting approval or being revised; allowing the stop (human-wait carve-out)
+2026-12-11T06:39:06Z	active stage nfr-design has an unanswered question; allowing the stop (pending-question carve-out)
+2026-12-11T06:45:52Z	active stage nfr-design has an unanswered question; allowing the stop (pending-question carve-out)
+2026-12-11T06:47:51Z	active stage nfr-design has an unanswered question; allowing the stop (pending-question carve-out)
+2026-12-11T06:54:13Z	current stage functional-design is awaiting approval or being revised; allowing the stop (human-wait carve-out)
+2026-12-11T06:56:38Z	active stage infrastructure-design has an unanswered question; allowing the stop (pending-question carve-out)
+2026-12-11T07:00:22Z	active stage infrastructure-design has an unanswered question; allowing the stop (pending-question carve-out)
+2026-12-11T07:06:36Z	current stage functional-design is awaiting approval or being revised; allowing the stop (human-wait carve-out)
+2026-12-11T07:11:07Z	the engine's last step ended the turn; allowing the stop before the next probe
+2026-12-11T09:31:40Z	the engine's last step ended the turn; allowing the stop before the next probe
+2026-12-14T06:09:40Z	active guard-recovery question is waiting on the human; allowing the stop before the shared next probe
+2026-12-16T07:02:54Z	the engine's last step ended the turn; allowing the stop before the next probe
+2026-12-16T07:21:15Z	the engine's last step ended the turn; allowing the stop before the next probe

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "targetId": "unit:u1-app-skeleton",
+  "intentId": "01a25abf-f00a-716e-a026-c82fc548703c",
+  "runFloor": "WORKFLOW_STARTED:2026-12-09T12:20:58Z#1",
+  "fingerprint": "sha256:v3:6bb2bc0b6fcb694b475880223e226d7af171051f4194db3216e2d1dde209fd9b",
+  "questionsFile": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/code-generation/code-generation-questions.md",
+  "promptSha256": "6ebb4e0f27a0f2b5c143dc8742202a74580a21a377dc296644dc14e8b5a2c7a1",
+  "directiveEpoch": "sha256:aa61563e91a5f4683ec6edc6cf9cc5bfc5844d42b1b3a1728d4eec81f1a115a3",
+  "sourceFloor": "5fd86b2c49594ca32015812eb01a72fd7e09cab751f6a70eeb45c8864002465d",
+  "markerRevision": 11,
+  "plannedSourceSha256": "5fd86b2c49594ca32015812eb01a72fd7e09cab751f6a70eeb45c8864002465d",
+  "session": "sess_bbffcc3f-7308-4126-8c06-5a6d9b986d87",
+  "challengeId": "3269960a1e88ee477904ab75ab99f278",
+  "choice": "Approve Plan",
+  "questionsSha256": "04cf5421deed5e41c4e45c259e40fed396669c57ca1b3cf8425dfaa14b2b489f",
+  "certifiedSourceSha256": "5fd86b2c49594ca32015812eb01a72fd7e09cab751f6a70eeb45c8864002465d",
+  "status": "generation"
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "2879d2296fcfc4d81f4ae09cae37a4ed891c701697e964f393d6849e26de9cc9",
+  "stage": "nfr-design",
+  "unit": "u1-app-skeleton",
+  "workflow": null,
+  "attempt": "WORKFLOW_STARTED:2026-12-09T12:20:58Z:D:\\ConnectMga rn\\ConnectMG\\aidlc\\spaces\\default\\intents\\261209-connectmg-rn-rewrite\\audit\\tslc1915-b05661e81226.md:0",
+  "questions_file": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/nfr-design/nfr-design-questions.md",
+  "questions_sha256": "e21fbfc6b4709a56bc45be0c3da60a2b8ed72699a2adc6038babca7ffe9e2d31",
+  "choice": "Looks correct",
+  "recorded_at": "2026-12-11T06:48:04Z"
+}

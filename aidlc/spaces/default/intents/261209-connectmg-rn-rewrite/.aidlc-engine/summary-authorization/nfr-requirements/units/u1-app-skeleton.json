@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "4d5e4c8f34658a10f40b78ad2d03304533b9df8bc0c62e3880529b97365cb068",
+  "stage": "nfr-requirements",
+  "unit": "u1-app-skeleton",
+  "workflow": null,
+  "attempt": "WORKFLOW_STARTED:2026-12-09T12:20:58Z:D:\\ConnectMga rn\\ConnectMG\\aidlc\\spaces\\default\\intents\\261209-connectmg-rn-rewrite\\audit\\tslc1915-b05661e81226.md:0",
+  "questions_file": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/nfr-requirements/nfr-requirements-questions.md",
+  "questions_sha256": "467022186892ec32e2dc7f3545505084c785cbd0556d987660a1cab74549c969",
+  "choice": "Looks correct",
+  "recorded_at": "2026-12-11T06:27:08Z"
+}

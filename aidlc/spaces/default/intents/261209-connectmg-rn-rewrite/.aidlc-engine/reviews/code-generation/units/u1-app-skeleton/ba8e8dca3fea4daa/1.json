@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "stage": "code-generation",
+  "unit": "u1-app-skeleton",
+  "workflow": null,
+  "attempt": "ba8e8dca3fea4daa",
+  "iteration": 1,
+  "reviewer": "aidlc-architecture-reviewer-agent",
+  "verdict": "READY",
+  "request_id": "review:84b3d30743a93bf125f97d769cc11ad6",
+  "request_challenge": null,
+  "artifact_fingerprint": "sha256:ac97789dbe9fd1c367ad8322a570d6e1f942e6c6c926061bc5c6ad8e09b58e8c",
+  "source_fingerprint": "d60f9c22bca1c9c29eb37c22ee43bcacccc713c0137f163bad787f7d95413d64",
+  "unit_source_fingerprint": "sha256:c99233b2a8a9aaf325c8726b723d3aaf75592cedc0ddc1560c3241adf32ed698",
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/code-generation/traceability.json > coverage rows AC1.1.1 and AC1.1.2 (target App.tsx)",
+      "finding": "Both rows say OK, but nothing was run on an Android tablet or an iPad, and the diff changes nothing under ios/. The Android build reads its settings by build kind, while iOS has no such wiring. code-summary.md admits AC1.2 on iPad and the iOS side of NFR1.5 are unverified. Because all seven settings are required in every build kind, an iPad build with no settings would stop on the Configuration Problem screen. App.tsx is the shell only and does not show that the app installs and starts.",
+      "required_action": "Change AC1.1.2 (and the iOS part of NFR1.5) to a status that shows it is not yet verified, for example Deferred with the owner and the macOS step. Mark AC1.1.1 as unverified on a device until someone has run it on an Android tablet.",
+      "status": "New"
+    },
+    {
+      "id": "R-02",
+      "severity": "Minor",
+      "location": "src/data/gateway.ts > execute and classifyCall",
+      "finding": "The allow-list checks only the action or table value. The path is never checked. A call with a path such as /contacts/ and action getCallPlan would be classed as an allowed read and sent to the real server in a development build. Every current caller is internal and the missing-key case does fail closed, so nothing is exploitable today.",
+      "required_action": "Later Units add the real calls, so either check the action together with its expected path in the allow-list, or record that callers must pair them correctly.",
+      "status": "New"
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "src/data/gateway.ts > withTimeout",
+      "finding": "The 30-second timer only stops waiting. It does not cancel the request, and the transport reports `network` even if the server later applies a check-in or check-out. The axios timeout is also set, which covers most cases.",
+      "required_action": "Note this for the check-in Unit. A timed-out write should be re-read from the server before the rep retries.",
+      "status": "New"
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/code-generation/code-summary.md > Deviations, Setting names and mock mode",
+      "finding": "Functional-spec W8.3 says mock mode needs no real logins, but src/config/config.ts requires all seven settings in every build kind. In practice a development build also sends login to the real server, so it does need real values. The Jest tests mock the settings, so they are not affected.",
+      "required_action": "Settle the point with the person and align W8.3 and config.ts. Either update W8.3 to say development builds need the values, or make the settings optional for the test build kind.",
+      "status": "New"
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "src/domain/session.ts > signOut and src/data/localStore.ts > clearForSignOut",
+      "finding": "Sign-out removes the user record before the credentials. If the keychain removal fails, the record is already gone while the saved password remains. The rep stays signed in on screen and Retry works, but if the app is closed first, the next start goes to Login with the old password still in the keychain.",
+      "required_action": "Optional. Keep the record until the credentials are removed, or remove the credentials again at the next start when there is no record.",
+      "status": "New"
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "jest.config.js > setupFilesAfterEnv, and contract-summary.md edits",
+      "finding": "The global Jest setup points into the u1-app-skeleton test folder, so later Units depend on this Unit's folder. The contract-summary.md edits (C1 signIn and restore, C2 login, C0 rejected, blocked, config) match the code. The `blocked` kind is declared but the gateway only returns `blockedByGuard`, and the contract says a mock answer is given while the code returns the failure directly. contract-summary.md is not in source-manifest.json, though code-summary.md names it.",
+      "required_action": "Move the shared setup to a neutral path when the second Unit is built. Reword the C2 behavior line to say no mock is called.",
+      "status": "New"
+    }
+  ],
+  "derived_findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/code-generation/traceability.json > coverage rows AC1.1.1 and AC1.1.2 (target App.tsx)",
+      "finding": "Both rows say OK, but nothing was run on an Android tablet or an iPad, and the diff changes nothing under ios/. The Android build reads its settings by build kind, while iOS has no such wiring. code-summary.md admits AC1.2 on iPad and the iOS side of NFR1.5 are unverified. Because all seven settings are required in every build kind, an iPad build with no settings would stop on the Configuration Problem screen. App.tsx is the shell only and does not show that the app installs and starts.",
+      "required_action": "Change AC1.1.2 (and the iOS part of NFR1.5) to a status that shows it is not yet verified, for example Deferred with the owner and the macOS step. Mark AC1.1.1 as unverified on a device until someone has run it on an Android tablet.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-02",
+      "severity": "Minor",
+      "location": "src/data/gateway.ts > execute and classifyCall",
+      "finding": "The allow-list checks only the action or table value. The path is never checked. A call with a path such as /contacts/ and action getCallPlan would be classed as an allowed read and sent to the real server in a development build. Every current caller is internal and the missing-key case does fail closed, so nothing is exploitable today.",
+      "required_action": "Later Units add the real calls, so either check the action together with its expected path in the allow-list, or record that callers must pair them correctly.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "src/data/gateway.ts > withTimeout",
+      "finding": "The 30-second timer only stops waiting. It does not cancel the request, and the transport reports `network` even if the server later applies a check-in or check-out. The axios timeout is also set, which covers most cases.",
+      "required_action": "Note this for the check-in Unit. A timed-out write should be re-read from the server before the rep retries.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/code-generation/code-summary.md > Deviations, Setting names and mock mode",
+      "finding": "Functional-spec W8.3 says mock mode needs no real logins, but src/config/config.ts requires all seven settings in every build kind. In practice a development build also sends login to the real server, so it does need real values. The Jest tests mock the settings, so they are not affected.",
+      "required_action": "Settle the point with the person and align W8.3 and config.ts. Either update W8.3 to say development builds need the values, or make the settings optional for the test build kind.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "src/domain/session.ts > signOut and src/data/localStore.ts > clearForSignOut",
+      "finding": "Sign-out removes the user record before the credentials. If the keychain removal fails, the record is already gone while the saved password remains. The rep stays signed in on screen and Retry works, but if the app is closed first, the next start goes to Login with the old password still in the keychain.",
+      "required_action": "Optional. Keep the record until the credentials are removed, or remove the credentials again at the next start when there is no record.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "jest.config.js > setupFilesAfterEnv, and contract-summary.md edits",
+      "finding": "The global Jest setup points into the u1-app-skeleton test folder, so later Units depend on this Unit's folder. The contract-summary.md edits (C1 signIn and restore, C2 login, C0 rejected, blocked, config) match the code. The `blocked` kind is declared but the gateway only returns `blockedByGuard`, and the contract says a mock answer is given while the code returns the failure directly. contract-summary.md is not in source-manifest.json, though code-summary.md names it.",
+      "required_action": "Move the shared setup to a neutral path when the second Unit is built. Reword the C2 behavior line to say no mock is called.",
+      "status": "New",
+      "introduced_in_review": true
+    }
+  ],
+  "body": "## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-11T09:21:39Z\n**Iteration:** 1\n**Verdict Dictated:** no\n\n### Findings\n\n**Prior findings**\n\n| ID | Now | Severity | Note |\n|---|---|---|---|\n\n**New findings**\n\n| Severity | Location | Finding | Required action |\n|---|---|---|---|\n| Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/code-generation/traceability.json > coverage rows AC1.1.1 and AC1.1.2 (target App.tsx) | Both rows say OK, but nothing was run on an Android tablet or an iPad, and the diff changes nothing under ios/. The Android build reads its settings by build kind, while iOS has no such wiring. code-summary.md admits AC1.2 on iPad and the iOS side of NFR1.5 are unverified. Because all seven settings are required in every build kind, an iPad build with no settings would stop on the Configuration Problem screen. App.tsx is the shell only and does not show that the app installs and starts. | Change AC1.1.2 (and the iOS part of NFR1.5) to a status that shows it is not yet verified, for example Deferred with the owner and the macOS step. Mark AC1.1.1 as unverified on a device until someone has run it on an Android tablet. |\n| Minor | src/data/gateway.ts > execute and classifyCall | The allow-list checks only the action or table value. The path is never checked. A call with a path such as /contacts/ and action getCallPlan would be classed as an allowed read and sent to the real server in a development build. Every current caller is internal and the missing-key case does fail closed, so nothing is exploitable today. | Later Units add the real calls, so either check the action together with its expected path in the allow-list, or record that callers must pair them correctly. |\n| Minor | src/data/gateway.ts > withTimeout | The 30-second timer only stops waiting. It does not cancel the request, and the transport reports `network` even if the server later applies a check-in or check-out. The axios timeout is also set, which covers most cases. | Note this for the check-in Unit. A timed-out write should be re-read from the server before the rep retries. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u1-app-skeleton/code-generation/code-summary.md > Deviations, Setting names and mock mode | Functional-spec W8.3 says mock mode needs no real logins, but src/config/config.ts requires all seven settings in every build kind. In practice a development build also sends login to the real server, so it does need real values. The Jest tests mock the settings, so they are not affected. | Settle the point with the person and align W8.3 and config.ts. Either update W8.3 to say development builds need the values, or make the settings optional for the test build kind. |\n| Minor | src/domain/session.ts > signOut and src/data/localStore.ts > clearForSignOut | Sign-out removes the user record before the credentials. If the keychain removal fails, the record is already gone while the saved password remains. The rep stays signed in on screen and Retry works, but if the app is closed first, the next start goes to Login with the old password still in the keychain. | Optional. Keep the record until the credentials are removed, or remove the credentials again at the next start when there is no record. |\n| Minor | jest.config.js > setupFilesAfterEnv, and contract-summary.md edits | The global Jest setup points into the u1-app-skeleton test folder, so later Units depend on this Unit's folder. The contract-summary.md edits (C1 signIn and restore, C2 login, C0 rejected, blocked, config) match the code. The `blocked` kind is declared but the gateway only returns `blockedByGuard`, and the contract says a mock answer is given while the code returns the failure directly. contract-summary.md is not in source-manifest.json, though code-summary.md names it. | Move the shared setup to a neutral path when the second Unit is built. Reword the C2 behavior line to say no mock is called. |\n\n### Validation Tool Results\n\n| Tool | Result | Interpretation |\n|---|---|---|\n| npx jest --coverage=false --runInBand __tests__/u1-app-skeleton | PASS: 13 suites, 156 tests, exit 0 | Matches code-summary.md (13 suites, 156 tests). The network is closed in setup.ts, so no real server was reached. |\n| npm run typecheck | PASS: tsc --noEmit, exit 0 | Strict TypeScript compiles. |\n| npm run lint | PASS: eslint ., exit 0 | No lint errors. |\n| npm run test:coverage (extra) | PASS: 14 suites, 157 tests, 97.42% lines, 80% threshold met | Matches code-summary.md. jest.config.js sets the 80% line threshold and adds nothing lower. |\n\n### Summary\n\nThe code matches workflows W1 to W9. The write guard fails closed on a missing or unknown key. Every transport error becomes a typed failure, and the logger takes no headers, form body or free text. The password is held only as a call argument and cleared on the Login screen. Sign-out keeps the listed keys and removes credentials last, and the server-changed signal fires once per switch, with a second one only on a rejected rollback as the spec says. The one Major item is that AC1.1.1 and AC1.1.2 are marked OK without a device run or iOS wiring. It is a status correction and not a code defect, so with one Major the verdict is READY.\n",
+  "recorded_at": "2026-12-11T09:29:17Z"
+}
