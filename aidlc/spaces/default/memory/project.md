@@ -74,6 +74,8 @@
 
 - ALWAYS use mock server responses in automated tests and block calls that create or change data in development builds. (affirmed 2026-12-10)
 
+- ALWAYS stop after each Unit's code-generation stage and ask the person to test that Unit's screens on an Android tablet emulator or iPad simulator (run /aidlc-unit-device-check), and wait for their Pass or Fail before starting the next Unit. (learned 2026-12-13) <!-- cid:261209-connectmg-rn-rewrite:functional-design:d985671aa2489f5669f10c93d43e0dfef28f7cca2fa3381e70a89dcc9bc64f78 -->
+
 ## Corrections
 
 <!-- Project-specific corrections from human feedback. -->

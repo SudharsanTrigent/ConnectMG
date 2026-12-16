@@ -25,10 +25,10 @@ export function Splash() {
   return (
     <View
       testID="splash"
-      accessibilityLabel="Loading DASH"
+      accessibilityLabel="Loading ConnectMGA"
       style={styles.screen}
     >
-      <Text style={styles.wordmark}>DASH</Text>
+      <Text style={styles.wordmark}>ConnectMGA</Text>
       <ActivityIndicator testID="splash-spinner" color={tokens.textOnPrimary} />
     </View>
   );

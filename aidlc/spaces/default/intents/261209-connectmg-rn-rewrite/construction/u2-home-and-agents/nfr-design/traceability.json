@@ -1,0 +1,26 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-home-and-agents",
+  "upstream_ids": ["NFR7.1", "NFR2.1", "NFR7.2", "NFR7.3", "NFR7.4", "NFR2.2", "NFR2.3", "NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8", "NFR1.9", "NFR1.10", "NFR1.11", "NFR6.1"],
+  "coverage": [
+    { "id": "NFR7.1", "status": "OK", "target": "performance-design.md Home Load: the three loads start together and the call budget is 4" },
+    { "id": "NFR2.1", "status": "OK", "target": "performance-design.md Header Search: 30 second timeout kept with the abort signal added to the gateway" },
+    { "id": "NFR7.2", "status": "OK", "target": "performance-design.md Header Search: 400 ms wait, 3-character start, 50-row limit" },
+    { "id": "NFR7.3", "status": "OK", "target": "performance-design.md Header Search and security-design.md Server Switch: abort plus drop of non-current answers" },
+    { "id": "NFR7.4", "status": "OK", "target": "performance-design.md Number Formatting and Tiles: period switch without a call" },
+    { "id": "NFR2.2", "status": "OK", "target": "performance-design.md Home Load: block isolation; logical-components.md Failure Domains" },
+    { "id": "NFR2.3", "status": "OK", "target": "performance-design.md Home Load: call budget of 4 and one reports call for three periods" },
+    { "id": "NFR1.1", "status": "OK", "target": "security-design.md Position: memory only, cleared at sign-out" },
+    { "id": "NFR1.2", "status": "OK", "target": "security-design.md Position: the location value is built in one function for two calls" },
+    { "id": "NFR1.3", "status": "OK", "target": "security-design.md Position: foreground permission only" },
+    { "id": "NFR1.4", "status": "OK", "target": "security-design.md Position: a refusal is never retried in a loop" },
+    { "id": "NFR1.5", "status": "OK", "target": "security-design.md Search Input and Server Text: read-only calls through the guarded gateway" },
+    { "id": "NFR1.6", "status": "OK", "target": "security-design.md Position: logger takes no coordinate or search text" },
+    { "id": "NFR1.7", "status": "OK", "target": "security-design.md Search Input and Server Text: plain-text rendering, 60-character cap" },
+    { "id": "NFR1.8", "status": "OK", "target": "security-design.md Server Switch and Stale Data: server code on every call, drop on mismatch" },
+    { "id": "NFR1.9", "status": "OK", "target": "security-design.md Stored Data: recently viewed list in AsyncStorage" },
+    { "id": "NFR1.10", "status": "OK", "target": "security-design.md Server Switch and Stale Data: caches and results cleared on a switch and at sign-out" },
+    { "id": "NFR1.11", "status": "OK", "target": "security-design.md Test Data: invented fixtures and the credential search script" },
+    { "id": "NFR6.1", "status": "OK", "target": "security-design.md Stored Data: no prospect data" }
+  ]
+}

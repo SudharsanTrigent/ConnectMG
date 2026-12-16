@@ -51,6 +51,8 @@ interface SessionContext {
   currentUser(): { username: string; fullName: string; email: string } | null;
   switchServer(next: ServerCode): Promise<Result<void>>;
   onServerChanged(listener: (next: ServerCode) => void): () => void; // returns unsubscribe
+  onSignedOut(listener: () => void): () => void;  // added by U2 NFR Design: published once after a successful sign-out; holders of in-memory data clear it
+  epoch(): number;                                // added by U2 Code Generation: rises by one at each signedOut, so a late answer from before a sign-out and sign-in on the same server is dropped
   signOut(): Promise<Result<void>>;
   signIn(username: string, password: string): Promise<Result<void>>;  // added by U1 Functional Design; Session is the only caller that holds the password
   restore(): Promise<SessionPhase>;               // added by U1: the app-start check; SessionPhase is 'starting' | 'configStop' | 'checking' | 'signedOut' | 'signingIn' | 'signedIn' | 'switchingServer'
@@ -71,6 +73,7 @@ interface ServerCall {
   action?: string;                    // the form's action value, for example 'getCallPlan'
   table?: string;                     // the reports table, for example 'mobile_mktg_rep'
   form: Record<string, string>;       // form fields, never credentials
+  signal?: AbortSignal;               // added by U2 NFR Design: an aborted call returns the ordinary network failure with no warning log
 }
 
 interface ServerGateway {
@@ -118,6 +121,8 @@ interface LocationProvider {
   currentPosition(): Promise<Result<{ latitude: number; longitude: number; updatedAt: string }>>;
   permission(): Promise<PermissionState>;
   requestPermission(background: boolean): Promise<PermissionState>;
+  clear(): void;                      // added by U2 NFR Design: drops the held position; called when Session publishes signedOut
+  lastFix(): { latitude: number; longitude: number; updatedAt: string } | null;  // added by U2 Code Generation: the last position read, memory only
 }
 ```
 
@@ -132,6 +137,7 @@ interface AgentSummary {
   status: 'A' | 'S' | 'C'; latitude: number | null; longitude: number | null; visitId?: string;
 }
 
+interface RecentAgent { agentNumber: string; name: string; city: string; state: string; status: 'A' | 'S' | 'C'; viewedAt: string; }  // added by U2
 interface AgentSearchFilter {
   centre: { latitude: number; longitude: number };
   radius: number;                       // 10 to 1000; unit to be confirmed by the API owner
@@ -144,9 +150,13 @@ interface AgentDirectory {
   nearby(position: { latitude: number; longitude: number }): Promise<Result<AgentSummary[]>>;     // 250 m, up to 8
   withinCheckOutRange(position: { latitude: number; longitude: number }): Promise<Result<AgentSummary[]>>; // about 1.2 km
   search(filter: AgentSearchFilter): Promise<Result<AgentSummary[]>>;
-  searchByNameOrNumber(text: string): Promise<Result<AgentSummary[]>>;
+  searchByNameOrNumber(text: string, options?: { signal?: AbortSignal }): Promise<Result<AgentSummary[]>>;  // options added by U2 NFR Design
   record(agentNumber: string, forceRefresh?: boolean): Promise<Result<AgentRecord>>;
-  recentlyViewed(): AgentSummary[];                                                              // per server
+  recentlyViewed(): RecentAgent[];                                                              // per server, from memory, newest first
+  loadRecent(): Promise<RecentAgent[]>;                                                         // added by U2 Code Generation: reads the selected server's list from storage
+  addRecentlyViewed(agent: AgentSummary): Promise<void>;                                        // added by U2 Code Generation
+  setLastViewed(agentNumber: string): Promise<void>;                                            // added by U2 Code Generation
+  lastViewed(): Promise<string | null>;                                                         // added by U2 Code Generation
   update(agentNumber: string, change: AgentChange): Promise<Result<AgentRecord>>;               // a write; blocked in development
 }
 ```
@@ -162,14 +172,15 @@ interface AgentDirectory {
 type Period = 'monthly' | 'ytd' | 'itd';
 
 interface MetricsProvider {
-  repStats(period: Period): Promise<Result<RepStats>>;
-  visitCounts(): Promise<Result<{ week: number; month: number }>>;
+  repStats(): Promise<Result<RepStats | null>>;               // one call, all three periods (changed by U2); null is the empty answer {"success": []}
+  visitCounts(): Promise<{ week: Result<number>; month: Result<number> }>;  // two results, never rejects (changed by U2)
   agentProduction(agentNumber: string, period: Period): Promise<Result<AgentProduction>>;
-  goals(): Promise<Result<Goal[]>>;      // source of the targets is not known
+  goals(): Goal[];                                            // fixed targets from settings, no call (changed by U2)
 }
 ```
 
 - Error behavior: a failed read returns a failure and the caller keeps the previous value. Owner: U2 (Metrics).
+- Changed by U2 Functional Design: only Home calls `repStats`, `visitCounts` and `goals`; U6 uses only `agentProduction`, which is unchanged.
 
 ## C7 Call Plan Lookup for Check-in (U4)
 

@@ -18,7 +18,14 @@ const makeStyles = (t: ThemeTokens) => ({
 });
 
 /** Replaced by the real screen when its Unit is built. */
-export function PlaceholderScreen({ name }: { name: string }) {
+export function PlaceholderScreen({
+  name,
+  detail,
+}: {
+  name: string;
+  /** An opened agent's name and number, shown until the real screen is built. */
+  detail?: string;
+}) {
   const styles = useThemedStyles(makeStyles);
   const { state, session } = useSession();
   return (
@@ -32,6 +39,11 @@ export function PlaceholderScreen({ name }: { name: string }) {
         />
       ) : null}
       <Text style={styles.name}>{name}</Text>
+      {detail ? (
+        <Text testID="placeholder-detail" style={styles.note}>
+          {detail}
+        </Text>
+      ) : null}
       <Text style={styles.note}>Built in a later step</Text>
     </View>
   );

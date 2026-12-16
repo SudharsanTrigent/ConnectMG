@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  ImageBackground,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,8 +17,12 @@ import { useSession } from '../providers/SessionProvider';
 import { useTheme } from '../providers/ThemeProvider';
 import { useThemedStyles } from '../providers/useThemedStyles';
 
+// Figma login background (assets/images/welcome-backdrop@1x/2x/3x.png).
+const BACKDROP = require('../../../assets/images/welcome-backdrop.png');
+
 const makeStyles = (t: ThemeTokens) => ({
   screen: { flex: 1, backgroundColor: t.brandPrimaryDeep },
+  flex: { flex: 1 },
   scroll: {
     flexGrow: 1,
     alignItems: 'center' as const,
@@ -161,135 +166,142 @@ export function LoginScreen() {
     (failure.kind === 'network' || failure.kind === 'server');
 
   return (
-    <KeyboardAvoidingView
+    <ImageBackground
+      testID="login-backdrop"
+      source={BACKDROP}
+      resizeMode="cover"
       style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        keyboardShouldPersistTaps="handled"
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Text style={styles.badge}>DASH</Text>
-        {state.notice ? (
-          <View testID="login-notice" style={styles.notice}>
-            <Text style={styles.noticeText}>{state.notice}</Text>
-          </View>
-        ) : null}
-        <View style={styles.card}>
-          <Text style={styles.welcome}>Hey, Welcome</Text>
-          <Text accessibilityRole="header" style={styles.heading}>
-            Login
-          </Text>
-
-          <Text style={styles.label}>Username</Text>
-          <View
-            style={[styles.field, fieldErrors.username && styles.fieldError]}
-          >
-            <Text style={styles.icon} importantForAccessibility="no">
-              👤
-            </Text>
-            <TextInput
-              testID="login-username"
-              accessibilityLabel="Username"
-              style={styles.input}
-              value={username}
-              onChangeText={setUsername}
-              autoCapitalize="none"
-              autoCorrect={false}
-              autoFocus
-              editable={!loading}
-              placeholder="Username"
-              placeholderTextColor={tokens.textLight}
-              returnKeyType="next"
-            />
-          </View>
-          {fieldErrors.username ? (
-            <Text testID="login-error-username" style={styles.errorText}>
-              {fieldErrors.username}
-            </Text>
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Text style={styles.badge}>ConnectMGA</Text>
+          {state.notice ? (
+            <View testID="login-notice" style={styles.notice}>
+              <Text style={styles.noticeText}>{state.notice}</Text>
+            </View>
           ) : null}
-
-          <View style={styles.gap} />
-          <Text style={styles.label}>Password</Text>
-          <View
-            style={[styles.field, fieldErrors.password && styles.fieldError]}
-          >
-            <Text style={styles.icon} importantForAccessibility="no">
-              🔒
+          <View style={styles.card}>
+            <Text style={styles.welcome}>Hey, Welcome</Text>
+            <Text accessibilityRole="header" style={styles.heading}>
+              Login
             </Text>
-            <TextInput
-              testID="login-password"
-              accessibilityLabel="Password"
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!loading}
-              placeholder="Password"
-              placeholderTextColor={tokens.textLight}
-              returnKeyType="go"
-              onSubmitEditing={submit}
-            />
-            <Pressable
-              testID="login-toggle-password"
-              accessibilityRole="button"
-              accessibilityLabel={
-                showPassword ? 'Hide password' : 'Show password'
-              }
-              accessibilityState={{ checked: showPassword }}
-              onPress={() => setShowPassword(shown => !shown)}
-              style={styles.eye}
+
+            <Text style={styles.label}>Username</Text>
+            <View
+              style={[styles.field, fieldErrors.username && styles.fieldError]}
             >
-              <Text style={styles.eyeText}>
-                {showPassword ? 'Hide' : 'Show'}
+              <Text style={styles.icon} importantForAccessibility="no">
+                👤
               </Text>
-            </Pressable>
-          </View>
-          {fieldErrors.password ? (
-            <Text testID="login-error-password" style={styles.errorText}>
-              {fieldErrors.password}
-            </Text>
-          ) : null}
-
-          <Pressable
-            testID="login-submit"
-            accessibilityRole="button"
-            accessibilityLabel="Login"
-            accessibilityState={{ disabled: loading, busy: loading }}
-            disabled={loading}
-            onPress={submit}
-            style={[styles.button, loading && styles.buttonOff]}
-          >
-            {loading ? (
-              <ActivityIndicator
-                testID="login-spinner"
-                color={tokens.textOnPrimary}
+              <TextInput
+                testID="login-username"
+                accessibilityLabel="Username"
+                style={styles.input}
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoFocus
+                editable={!loading}
+                placeholder="Username"
+                placeholderTextColor={tokens.textLight}
+                returnKeyType="next"
               />
-            ) : (
-              <Text style={styles.buttonText}>Login</Text>
-            )}
-          </Pressable>
+            </View>
+            {fieldErrors.username ? (
+              <Text testID="login-error-username" style={styles.errorText}>
+                {fieldErrors.username}
+              </Text>
+            ) : null}
 
-          {failure ? (
-            <Text testID="login-error-message" style={styles.message}>
-              {failureMessage(failure)}
-            </Text>
-          ) : null}
-          {canRetry ? (
-            <Pressable
-              testID="login-retry"
-              accessibilityRole="button"
-              accessibilityLabel="Retry"
-              onPress={submit}
-              style={styles.retry}
+            <View style={styles.gap} />
+            <Text style={styles.label}>Password</Text>
+            <View
+              style={[styles.field, fieldErrors.password && styles.fieldError]}
             >
-              <Text style={styles.retryText}>Retry</Text>
+              <Text style={styles.icon} importantForAccessibility="no">
+                🔒
+              </Text>
+              <TextInput
+                testID="login-password"
+                accessibilityLabel="Password"
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!loading}
+                placeholder="Password"
+                placeholderTextColor={tokens.textLight}
+                returnKeyType="go"
+                onSubmitEditing={submit}
+              />
+              <Pressable
+                testID="login-toggle-password"
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showPassword ? 'Hide password' : 'Show password'
+                }
+                accessibilityState={{ checked: showPassword }}
+                onPress={() => setShowPassword(shown => !shown)}
+                style={styles.eye}
+              >
+                <Text style={styles.eyeText}>
+                  {showPassword ? 'Hide' : 'Show'}
+                </Text>
+              </Pressable>
+            </View>
+            {fieldErrors.password ? (
+              <Text testID="login-error-password" style={styles.errorText}>
+                {fieldErrors.password}
+              </Text>
+            ) : null}
+
+            <Pressable
+              testID="login-submit"
+              accessibilityRole="button"
+              accessibilityLabel="Login"
+              accessibilityState={{ disabled: loading, busy: loading }}
+              disabled={loading}
+              onPress={submit}
+              style={[styles.button, loading && styles.buttonOff]}
+            >
+              {loading ? (
+                <ActivityIndicator
+                  testID="login-spinner"
+                  color={tokens.textOnPrimary}
+                />
+              ) : (
+                <Text style={styles.buttonText}>Login</Text>
+              )}
             </Pressable>
-          ) : null}
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+
+            {failure ? (
+              <Text testID="login-error-message" style={styles.message}>
+                {failureMessage(failure)}
+              </Text>
+            ) : null}
+            {canRetry ? (
+              <Pressable
+                testID="login-retry"
+                accessibilityRole="button"
+                accessibilityLabel="Retry"
+                onPress={submit}
+                style={styles.retry}
+              >
+                <Text style={styles.retryText}>Retry</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </ImageBackground>
   );
 }

@@ -1,9 +1,10 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
-import type { NavigationProp } from '@react-navigation/native';
+import type { NavigationProp, RouteProp } from '@react-navigation/native';
 import { AppHeader } from '../components/AppHeader';
 import { useTheme } from '../providers/ThemeProvider';
+import { HomeScreen } from '../screens/HomeScreen';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import type { RootStackParamList, TabParamList } from './types';
 
@@ -26,10 +27,22 @@ const ProspectsHeader = () => <TabHeader title="Prospects" />;
 const CallPlanHeader = () => <TabHeader title="Call Plan" />;
 const SummaryHeader = () => <TabHeader title="Summary" />;
 
-const HomeTab = () => <PlaceholderScreen name="Home" />;
 const ProspectsTab = () => <PlaceholderScreen name="Prospects" />;
 const CallPlanTab = () => <PlaceholderScreen name="Call Plan" />;
-const SummaryTab = () => <PlaceholderScreen name="Summary" />;
+const SummaryTab = ({
+  route,
+}: {
+  route: RouteProp<TabParamList, 'Summary'>;
+}) => (
+  <PlaceholderScreen
+    name="Summary"
+    detail={
+      route.params
+        ? `${route.params.name} (${route.params.agentNumber})`
+        : undefined
+    }
+  />
+);
 
 export function MainTabs() {
   const { tokens } = useTheme();
@@ -48,7 +61,7 @@ export function MainTabs() {
     >
       <Tab.Screen
         name="Home"
-        component={HomeTab}
+        component={HomeScreen}
         options={{
           title: 'Home',
           tabBarButtonTestID: 'tab-home',

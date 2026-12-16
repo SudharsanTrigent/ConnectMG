@@ -11,6 +11,8 @@ export interface TransportRequest {
   headers: Record<string, string>;
   form: Record<string, string>;
   timeoutMs: number;
+  /** When it aborts, the request is cancelled (NFR7.3). */
+  signal?: AbortSignal;
 }
 
 export interface TransportResponse {
@@ -42,6 +44,7 @@ export const httpTransport: Transport = async request => {
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     timeout: request.timeoutMs,
+    signal: request.signal,
     validateStatus: () => true,
   });
   return { status: response.status, body: response.data };
