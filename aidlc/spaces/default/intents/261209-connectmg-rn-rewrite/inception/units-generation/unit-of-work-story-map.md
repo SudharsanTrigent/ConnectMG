@@ -55,17 +55,17 @@ Each screen, control and command in `mockups.md` and `interaction-spec.md` belon
 | Screen, control or command | Unit |
 |----------------------------|------|
 | Login, Logout, Switch District, Theme Change, header buttons (search shell, theme, server, profile), bottom tabs | U1 |
-| Home hero, Performance Metrics, Goals, View Call Plan, nearby and recent agents, header search behavior | U2 |
+| Home hero, Performance Metrics, Goals rings, nearby and recent agents, header search behavior | U2 |
 | Prospects table, file picker, Browse Files, Delete, Columns, row detail sheet | U3 |
-| Call Plan home, Set Region, Search Results (list and map), add, remove, reorder | U4 |
+| Call Plan home, Set Region, Search Results (list and map), add, remove, reorder, the View Call Plan button and the Goals visits overlay on Home | U4 |
 | Optimize Routes, Create Call Plan, Edit and Work views | U5 |
 | Summary agent card, refresh, Edit, Notes, Rater, Competitors, Edit contact, Performance Metrics, Codes, E and O or License | U6 |
 | Check In switch, confirmation dialogs, automatic check-out notice | U7 |
 
 ## Implementation Order Within Each Unit
 
-- U1: tokens and Theme, WriteGuard with mock fixtures, Session and secure storage, shell and tabs, Login and Logout, server switch.
-- U2: Location, Agents (search, record, cache), Metrics, Home screen.
+- U1: tokens and Theme, WriteGuard with mock fixtures, Session and secure storage, shell and tabs, Login and Logout, server switch, then the shared foundation: Location, Agents read side (search, record, cache), the services wiring and the server check.
+- U2: Metrics, the recently viewed store, Home screen and its agent lists, the header search.
 - U3: file import and validation, storage, table, detail sheet.
 - U4: Call Plan home, Set Region, Search Results, scheduler.
 - U5: routes, Create Call Plan, Edit, Work.
@@ -81,3 +81,4 @@ Each screen, control and command in `mockups.md` and `interaction-spec.md` belon
 ## Assumptions & Open Questions
 
 - The header search and the Goals targets are named in U2 but their behavior and data source are not defined. [assumption]
+- The Story to Unit Map is unchanged by Q4 and Q5: moving the shared foundation into U1 changes which Unit owns those files, not which Unit builds each story. [assumption]

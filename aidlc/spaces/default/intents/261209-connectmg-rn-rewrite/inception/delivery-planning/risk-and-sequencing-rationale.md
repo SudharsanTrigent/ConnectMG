@@ -9,9 +9,9 @@ Walking-skeleton-first (Cockburn), then value-first. No formal scoring model (su
 ## Why This Order
 
 - **B1 first**: the team practice requires a thin end-to-end slice before the other screens, and every later Unit needs the shell, theme, session and write guard. Source: `team-practices.md`.
-- **B2 next**: Home and the agent directory are the rep's start of day and are read by Call Plan, Summary and Check-in, so most other Units wait on them.
+- **B2 next**: Home is the rep's start of day, and Summary builds on its Metrics. The agent directory and Location now belong to U1 (`unit-of-work.md`), so Call Plan no longer waits on B2.
 - **B3 anytime**: Prospects depends only on B1 and makes no server call, so it fills time whenever a developer is free.
-- **B4 then B5**: Call Plan is the largest area (about 110-150 estimated hours) and the core of the reps' week.
+- **B4 then B5**: Call Plan is the largest area (about 110-150 estimated hours) and the core of the reps' week. B4 depends on B1 only and can run alongside B2 and B3.
 - **B6 then B7**: Summary shows the agent and hosts the Check In switch; check-in builds on it.
 - Deviation from topological order: none.
 
@@ -24,6 +24,7 @@ Walking-skeleton-first (Cockburn), then value-first. No formal scoring model (su
 | The 247-second background job is limited by iOS and Android | Medium | High | Isolate it in the CheckIn building block (B7), test with a fake clock, and report limits to the rep | `components.md` |
 | Contract mistakes found in the Contract Design review (U6 and U7 direction, edit provider, sign-in path, U7 to U4 edge) | Medium | Medium | Settled at the start of B2, B6 and B7 when each Unit's design is detailed | `contract-summary.md` |
 | Parallel Bolts collide on a shared contract | Medium | Medium | A contract change needs both developers' review in the same pull request | `contract-summary.md` |
+| B2 breaks B4: U4 uses U2's Metrics (`visitCounts`, `Goal`) and shares `HomeScreen.tsx` and `GoalsCard.tsx`, but the Units plan records no U4 to U2 edge (accepted when the Units plan was approved) | Medium | Medium | B2's Definition of Done requires U4's View Call Plan button, Goals visits overlay and tests to keep working; a change to `visitCounts` or `Goal` needs both developers' review | `unit-of-work-dependency.md`, `contract-summary.md` |
 | Some Figma frames and the Goals targets are not settled | Medium | Medium | Settled while the Units are built (Q6); the affected Units are B1, B2 and B6 | Q6 |
 
 ## Assumptions & Open Questions

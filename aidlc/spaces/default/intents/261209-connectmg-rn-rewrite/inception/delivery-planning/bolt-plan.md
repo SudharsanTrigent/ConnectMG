@@ -9,12 +9,14 @@ Order is value-first after the walking skeleton (Q1). One Unit per Bolt, so 7 Bo
 | Bolt | Unit | Starts after | Can run alongside | Walking skeleton |
 |------|------|--------------|-------------------|------------------|
 | B1 | U1 u1-app-skeleton | none | none | Yes |
-| B2 | U2 u2-home-and-agents | B1 | B3 | No |
+| B2 | U2 u2-home-and-agents | B1 | B3, B4 | No |
 | B3 | U3 u3-prospects | B1 | B2, B4, B6 | No |
-| B4 | U4 u4-callplan-search-and-schedule | B2 | B3, B6 | No |
+| B4 | U4 u4-callplan-search-and-schedule | B1 | B2, B3, B6 | No |
 | B5 | U5 u5-callplan-routes-and-plans | B4 | B6, B7 | No |
 | B6 | U6 u6-summary | B2 | B3, B4, B5 | No |
 | B7 | U7 u7-checkin | B6 and, per C7 in `contract-summary.md`, B4 | B5 | No |
+
+B4 starts after B1 because `unit-of-work-dependency.md` now has U4 depending on U1 only. B4 is already built; it still uses U2's Metrics code and shares the Home screen files with B2, as it stands in the project (see `risk-and-sequencing-rationale.md`).
 
 B7 also needs B4 for today's call plan lookup, an edge that `unit-of-work-dependency.md` does not list. This plan treats B7 as starting after B4 as well as B6, which is the safe order and costs nothing here since B4 precedes B6 in value order. Deviation from topological order: none.
 
@@ -28,8 +30,8 @@ B7 also needs B4 for today's call plan lookup, an edge that `unit-of-work-depend
 - **Expected demo**: sign in, switch theme and server, sign out, and show a blocked write answered by a mock.
 
 ### B2 Home and agents (U2)
-- **Definition of Done**: Home shows the hero, Performance Metrics, Goals, nearby and recently viewed agents from mock responses; the agent search, record and per-server cache work; the 3 stories of U2 pass (US3.1, US3.2, US3.3).
-- **Confidence hypothesis**: "The agent directory and location contract hold, so Call Plan and Summary can read agents."
+- **Definition of Done**: Home shows the hero, Performance Metrics, Goals, nearby and recently viewed agents from mock responses, using U1's agent search, record and per-server cache; the 3 stories of U2 pass (US3.1, US3.2, US3.3); U4's View Call Plan button and Goals visits overlay on Home still work, and U4's tests stay green.
+- **Confidence hypothesis**: "The Metrics contract and the Home screen hold, so Summary can build on Metrics and U4's Home changes keep working."
 - **Expected demo**: Home with metrics and agent lists, then a server switch that clears the lists.
 
 ### B3 Prospects (U3)

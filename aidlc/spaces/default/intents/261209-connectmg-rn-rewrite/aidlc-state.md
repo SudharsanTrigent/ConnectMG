@@ -154,9 +154,9 @@
 | u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] |
 | u2-home-and-agents | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
 | u3-prospects | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u4-callplan-search-and-schedule | joefreddy23-code | [x] | [x] | [x] | [x] | [x] | [x] |
-| u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] |
 | u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Current Status
@@ -164,7 +164,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-21T06:14:43Z
+- **Last Updated**: 2026-12-21T14:43:36Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning
