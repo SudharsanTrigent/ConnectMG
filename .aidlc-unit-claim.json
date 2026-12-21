@@ -8,12 +8,12 @@
   "unit": "u4-callplan-search-and-schedule",
   "generation": 1,
   "nonce": "f8181c50-855b-44d7-94e2-bd271d015c56",
-  "base_oid": "57a2e4ca55a2cc9fc535226d3fd262c604241624",
+  "base_oid": "80e46879d12826d84b67c636bfa36b9a12a36ae5",
   "integration_ref": "refs/remotes/origin/develop",
   "claim_ref": "refs/heads/claim/c548703c/u4-callplan-search-and-schedule",
-  "predecessor_oid": "5528e314e7772940b67b84c99e372752c3d49236",
+  "predecessor_oid": "c3b9717a8c6d3fb7c61b7402d512b861b3551a35",
   "gate_rhythm": "per-stage",
   "audit_shard": "tslc2283-bc8c1b322390.md",
-  "candidate_tree_oid": "1fe9fa4990c92748176261ee56e79b6227185108",
-  "candidate_head_oid": "541d37eab33b31b92327dd0779d620fa431c7c0b"
+  "candidate_tree_oid": "2e9fc99aef6bb8755fb3145fc275ed33f08becdd",
+  "candidate_head_oid": "80e46879d12826d84b67c636bfa36b9a12a36ae5"
 }
