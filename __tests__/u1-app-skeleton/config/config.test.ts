@@ -15,12 +15,24 @@ describe('config', () => {
     }
   });
 
-  it.each(SETTING_NAMES)('names the setting %s when it is missing', name => {
-    delete configMock[name];
+  it.each(SETTING_NAMES.filter(name => name !== 'GOOGLE_MAPS_KEY'))(
+    'names the setting %s when it is missing',
+    name => {
+      delete configMock[name];
+      const result = readConfig();
+      expect(result.ok).toBe(false);
+      if (!result.ok && result.failure.kind === 'config') {
+        expect(result.failure.missing).toEqual([name]);
+      }
+    },
+  );
+
+  it('runs without the map key and reports it as null (U4)', () => {
+    delete configMock.GOOGLE_MAPS_KEY;
     const result = readConfig();
-    expect(result.ok).toBe(false);
-    if (!result.ok && result.failure.kind === 'config') {
-      expect(result.failure.missing).toEqual([name]);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.mapsKey).toBeNull();
     }
   });
 

@@ -15,3 +15,9 @@ export type TabParamList = {
   CallPlan: undefined;
   Summary: { agentNumber: string; name: string } | undefined;
 };
+
+export type CallPlanStackParamList = {
+  CallPlanHome: undefined;
+  SetRegion: { weekStart: string; mode: 'create' | 'edit' };
+  SearchResults: { weekStart: string; mode: 'create' | 'edit' };
+};

@@ -3,11 +3,13 @@ import { RefreshControl, ScrollView, View } from 'react-native';
 import { NavigationContext } from '@react-navigation/native';
 import type { ThemeTokens } from '../../domain/theme';
 import { GoalsCard } from '../components/GoalsCard';
+import { GoalsOverlay } from '../components/GoalsOverlay';
 import { HeroBanner } from '../components/HeroBanner';
 import { NearbyAgentsCard } from '../components/NearbyAgentsCard';
 import { PerformanceMetricsCard } from '../components/PerformanceMetricsCard';
 import { RecentlyViewedCard } from '../components/RecentlyViewedCard';
 import { ErrorState } from '../components/StateBlocks';
+import type { GoalsPeriod } from '../hooks/useGoalsVisits';
 import { useNearbyAgents } from '../hooks/useNearbyAgents';
 import { useOpenAgent } from '../hooks/useOpenAgent';
 import { useRecentAgents } from '../hooks/useRecentAgents';
@@ -38,6 +40,7 @@ export function HomeScreen() {
   const nearby = useNearbyAgents();
   const recent = useRecentAgents();
   const [refreshing, setRefreshing] = useState(false);
+  const [overlay, setOverlay] = useState<GoalsPeriod | null>(null);
 
   // Home reloads every time it comes back into view; a block already loading is not started twice.
   const reloadAll = useCallback(() => {
@@ -57,39 +60,49 @@ export function HomeScreen() {
   const goals = metrics.goals();
 
   return (
-    <ScrollView
-      testID="home-screen"
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={tokens.iconPrimary}
-        />
-      }
-    >
-      {state.retryMessage ? (
-        <ErrorState
-          message={state.retryMessage}
-          onRetry={() => {
-            session.restore();
-          }}
-        />
+    <>
+      <ScrollView
+        testID="home-screen"
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={tokens.iconPrimary}
+          />
+        }
+      >
+        {state.retryMessage ? (
+          <ErrorState
+            message={state.retryMessage}
+            onRetry={() => {
+              session.restore();
+            }}
+          />
+        ) : null}
+        <HeroBanner state={stats.state} onRetry={stats.retry} />
+        <View style={styles.row}>
+          <PerformanceMetricsCard
+            state={stats.state}
+            onRetry={stats.retry}
+            onViewCallPlan={() => navigation?.navigate('CallPlan')}
+          />
+          <GoalsCard
+            goals={goals}
+            counts={visits.state}
+            onRetry={visits.retry}
+            onRingPress={setOverlay}
+          />
+        </View>
+        <View style={styles.row}>
+          <NearbyAgentsCard nearby={nearby} onOpenAgent={openAgent} />
+          <RecentlyViewedCard agents={recent.agents} onOpenAgent={openAgent} />
+        </View>
+      </ScrollView>
+      {overlay ? (
+        <GoalsOverlay period={overlay} onClose={() => setOverlay(null)} />
       ) : null}
-      <HeroBanner state={stats.state} onRetry={stats.retry} />
-      <View style={styles.row}>
-        <PerformanceMetricsCard
-          state={stats.state}
-          onRetry={stats.retry}
-          onViewCallPlan={() => navigation?.navigate('CallPlan')}
-        />
-        <GoalsCard goals={goals} counts={visits.state} onRetry={visits.retry} />
-      </View>
-      <View style={styles.row}>
-        <NearbyAgentsCard nearby={nearby} onOpenAgent={openAgent} />
-        <RecentlyViewedCard agents={recent.agents} onOpenAgent={openAgent} />
-      </View>
-    </ScrollView>
+    </>
   );
 }

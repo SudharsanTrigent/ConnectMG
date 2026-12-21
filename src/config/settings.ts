@@ -32,3 +32,19 @@ export const CHECKOUT_COUNT = 50;
 export const CHECKOUT_RADIUS = 0.7456454;
 /** A whole number above this value is an agent number search. */
 export const AGENT_NUMBER_MIN = 99999;
+
+// Settings of the Call Plan Unit (U4). None is a secret.
+/** The fixed address the map page is loaded under. It is not a real site. */
+export const MAP_BASE_URL = 'https://connectmg.local/map/';
+/** Time allowed for one Google geocoding call. */
+export const GEOCODE_TIMEOUT_MS = 20000;
+/** A Home focus refresh is skipped when the call plan copy loaded less than this ago. */
+export const HOME_REFRESH_SKIP_MS = 60000;
+/** Smallest and largest search radius, and the default. */
+export const RADIUS_MIN = 10;
+export const RADIUS_MAX = 1000;
+export const RADIUS_DEFAULT = 400;
+/** Most agents asked for by the region search. */
+export const MAX_AGENTS = 200;
+/** The call plan is read from the current Monday to this many months ahead. */
+export const PLAN_RANGE_MONTHS = 2;

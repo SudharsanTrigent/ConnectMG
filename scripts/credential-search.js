@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const ENV_FILES = ['.env.development', '.env.release'];
+const ENV_FILES = ['.env', '.env.development', '.env.release'];
 const SKIP_DIRS = new Set([
   'node_modules',
   '.git',
@@ -21,6 +21,7 @@ const MIN_LENGTH = 4;
 
 function readValues() {
   const values = new Set();
+  let keyValues = 0;
   for (const name of ENV_FILES) {
     const file = path.join(root, name);
     if (!fs.existsSync(file)) {
@@ -34,10 +35,13 @@ function readValues() {
       const value = line.slice(index + 1).trim();
       if (value.length >= MIN_LENGTH) {
         values.add(value);
+        if (line.slice(0, index).trim() === 'GOOGLE_MAPS_KEY') {
+          keyValues += 1;
+        }
       }
     }
   }
-  return [...values];
+  return { values: [...values], keyValues };
 }
 
 function* walk(dir) {
@@ -52,10 +56,14 @@ function* walk(dir) {
   }
 }
 
-const values = readValues();
+const { values, keyValues } = readValues();
+if (keyValues === 0) {
+  // The map key is optional, so a missing value is said, never a clean pass.
+  console.log('no key value to search');
+}
 if (values.length === 0) {
   console.error(
-    'No values found in .env.development or .env.release: the search needs the real files on this machine.',
+    'No values found in .env, .env.development or .env.release: the search needs the real files on this machine.',
   );
   process.exit(2);
 }
