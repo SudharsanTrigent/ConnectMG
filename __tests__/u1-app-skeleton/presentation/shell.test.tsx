@@ -99,7 +99,7 @@ describe('App shell', () => {
     expect(theme.getState().mode).toBe('light');
   });
 
-  it('opens Switch District from the server button and Theme Change and Logout from the profile menu', async () => {
+  it('opens Switch District from the server button and shows the user, Logout and the version in the profile menu', async () => {
     const { renderer } = await signedInShell();
     await press(renderer, 'header-server');
     expect(has(renderer, 'switch-district')).toBe(true);
@@ -108,11 +108,9 @@ describe('App shell', () => {
 
     await press(renderer, 'header-profile');
     expect(has(renderer, 'profile-menu')).toBe(true);
-    await press(renderer, 'profile-menu-theme');
-    expect(has(renderer, 'theme-change')).toBe(true);
-    await press(renderer, 'theme-close');
-
-    await press(renderer, 'header-profile');
+    expect(has(renderer, 'profile-menu-user')).toBe(true);
+    expect(has(renderer, 'profile-menu-theme')).toBe(false);
+    expect(has(renderer, 'profile-menu-version')).toBe(true);
     await press(renderer, 'profile-menu-logout');
     expect(has(renderer, 'logout-confirm')).toBe(true);
     await press(renderer, 'logout-cancel');

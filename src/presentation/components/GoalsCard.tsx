@@ -10,11 +10,7 @@ import { Card } from './Card';
 import { GoalRing } from './GoalRing';
 
 const makeStyles = (_t: ThemeTokens) => ({
-  row: {
-    flexDirection: 'row' as const,
-    justifyContent: 'space-around' as const,
-  },
-  ring: { flex: 1 },
+  card: { flexGrow: 1, flexBasis: 240 },
 });
 
 interface Props {
@@ -23,33 +19,31 @@ interface Props {
   onRetry: () => void;
 }
 
-/** The two visit goal rings. Each count loads, fails and retries on its own (W3). */
+/** The two visit goals, stacked. Each count loads, fails and retries on its own (W3). */
 export function GoalsCard({ goals, counts, onRetry }: Props) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <Card testID="goals-card" title="Goals">
-      <View style={styles.row}>
-        {goals.map(goal => {
-          const state: BlockState<number> = counts[goal.id];
-          return (
-            <View key={goal.id} testID={`goal-${goal.id}`} style={styles.ring}>
-              <BlockBody
-                state={state}
-                emptyMessage="No visits yet"
-                partName={goal.title}
-                onRetry={onRetry}
-                render={current => (
-                  <GoalRing
-                    testID={`goal-ring-${goal.id}`}
-                    goal={goal}
-                    current={current}
-                  />
-                )}
-              />
-            </View>
-          );
-        })}
-      </View>
+    <Card testID="goals-card" title="Goals" style={styles.card}>
+      {goals.map(goal => {
+        const state: BlockState<number> = counts[goal.id];
+        return (
+          <View key={goal.id} testID={`goal-${goal.id}`}>
+            <BlockBody
+              state={state}
+              emptyMessage="No visits yet"
+              partName={goal.title}
+              onRetry={onRetry}
+              render={current => (
+                <GoalRing
+                  testID={`goal-ring-${goal.id}`}
+                  goal={goal}
+                  current={current}
+                />
+              )}
+            />
+          </View>
+        );
+      })}
     </Card>
   );
 }

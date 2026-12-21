@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
+import { LogOut, Moon, Search, Server } from 'lucide-react-native';
+import { APP_VERSION } from '../../config/settings';
 import type { ThemeTokens } from '../../domain/theme';
 import { useSession } from '../providers/SessionProvider';
 import { useTheme } from '../providers/ThemeProvider';
@@ -25,13 +28,22 @@ const makeStyles = (t: ThemeTokens) => ({
     backgroundColor: t.tintBlue,
   },
   backText: { fontSize: 14, fontWeight: '600' as const, color: t.textLink },
+  // Fills the bar below the status bar so the title sits centred on the
+  // screen, whatever the widths of the wordmark and the buttons.
+  titleLayer: {
+    position: 'absolute' as const,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  },
   title: {
-    flex: 1,
-    marginHorizontal: 16,
     fontSize: 20,
-    fontWeight: '700' as const,
+    fontWeight: '600' as const,
     color: t.textDark,
   },
+  spacer: { flex: 1 },
   buttons: { flexDirection: 'row' as const },
   round: {
     width: 44,
@@ -40,38 +52,79 @@ const makeStyles = (t: ThemeTokens) => ({
     marginLeft: 8,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    backgroundColor: t.tintBlue,
+    backgroundColor: t.tintNeutral,
   },
-  roundOff: { backgroundColor: t.tintNeutral },
-  roundText: { fontSize: 15, fontWeight: '700' as const, color: t.iconPrimary },
-  roundTextOff: { color: t.iconNeutral },
+  serverRound: {
+    backgroundColor: t.bgSurface,
+    borderWidth: 1,
+    borderColor: t.bgBorderStrong,
+  },
+  profileRound: { backgroundColor: t.tintBlue },
+  serverCode: {
+    fontSize: 10,
+    fontWeight: '600' as const,
+    color: t.iconPrimary,
+  },
+  roundText: { fontSize: 16, fontWeight: '600' as const, color: t.iconPrimary },
   menu: {
     position: 'absolute' as const,
-    top: 64,
     right: 16,
-    minWidth: 200,
-    borderRadius: 12,
+    width: 290,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: t.bgBorder,
     backgroundColor: t.bgSurface,
+    overflow: 'hidden' as const,
     zIndex: 10,
     elevation: 6,
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
   },
-  menuItem: {
-    minHeight: 48,
-    paddingHorizontal: 16,
+  user: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    padding: 16,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 2,
+    borderColor: t.brandPrimary,
+    alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
-  menuText: { fontSize: 16, color: t.textPrimary },
+  avatarText: { fontSize: 18, color: t.textLink },
+  userText: { flex: 1, marginLeft: 14 },
+  userName: {
+    fontSize: 16,
+    fontWeight: '600' as const,
+    color: t.textDark,
+  },
+  userEmail: { fontSize: 13, color: t.textLight, marginTop: 2 },
+  divider: { height: 1, backgroundColor: t.bgBorder },
+  menuItem: {
+    minHeight: 52,
+    paddingHorizontal: 18,
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+  },
+  menuText: { marginLeft: 12, fontSize: 16, color: t.textPrimary },
+  version: {
+    paddingVertical: 10,
+    alignItems: 'center' as const,
+    backgroundColor: t.tintNeutral,
+  },
+  versionText: { fontSize: 13, color: t.textSecondary },
 });
 
 interface Props {
   title: string;
-  /** When set, a back pill with this label replaces the DASH wordmark. */
+  /** When set, a back pill with this label replaces the ConnectMGA wordmark. */
   backLabel?: string;
   onBack?: () => void;
   onOpenSwitchDistrict: () => void;
-  onOpenThemeChange: () => void;
   onOpenLogout: () => void;
 }
 
@@ -80,15 +133,19 @@ export function AppHeader({
   backLabel,
   onBack,
   onOpenSwitchDistrict,
-  onOpenThemeChange,
   onOpenLogout,
 }: Props) {
   const styles = useThemedStyles(makeStyles);
-  const { toggleMoon } = useTheme();
+  const { tokens, toggleMoon } = useTheme();
   const { state } = useSession();
+  // The header is drawn edge to edge, so it starts below the status bar.
+  // Without a SafeAreaProvider (unit tests) the inset is 0.
+  const topInset = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const initial = state.user?.fullName.trim().charAt(0).toUpperCase() || '?';
+  const fullName = state.user?.fullName.trim() ?? '';
+  const email = state.user?.email.trim() ?? '';
+  const initial = fullName.charAt(0).toUpperCase() || '?';
 
   const choose = (action: () => void) => () => {
     setMenuOpen(false);
@@ -97,7 +154,7 @@ export function AppHeader({
 
   return (
     <View testID="app-header">
-      <View style={styles.bar}>
+      <View style={[styles.bar, { paddingTop: topInset + 12 }]}>
         {backLabel ? (
           <Pressable
             testID="header-back"
@@ -109,11 +166,17 @@ export function AppHeader({
             <Text style={styles.backText}>{`‹ ${backLabel}`}</Text>
           </Pressable>
         ) : (
-          <Text style={styles.wordmark}>DASH</Text>
+          <Text style={styles.wordmark}>ConnectMGA</Text>
         )}
-        <Text accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
+        <View
+          pointerEvents="none"
+          style={[styles.titleLayer, { top: topInset }]}
+        >
+          <Text accessibilityRole="header" style={styles.title}>
+            {title}
+          </Text>
+        </View>
+        <View style={styles.spacer} />
         <View style={styles.buttons}>
           <Pressable
             testID="header-search"
@@ -123,7 +186,7 @@ export function AppHeader({
             onPress={() => setSearchOpen(open => !open)}
             style={styles.round}
           >
-            <Text style={styles.roundText}>⌕</Text>
+            <Search size={20} color={tokens.iconDark} />
           </Pressable>
           <Pressable
             testID="header-moon"
@@ -132,16 +195,17 @@ export function AppHeader({
             onPress={toggleMoon}
             style={styles.round}
           >
-            <Text style={styles.roundText}>☾</Text>
+            <Moon size={20} color={tokens.iconDark} />
           </Pressable>
           <Pressable
             testID="header-server"
             accessibilityRole="button"
             accessibilityLabel={`Switch district, now ${state.serverCode}`}
             onPress={onOpenSwitchDistrict}
-            style={styles.round}
+            style={[styles.round, styles.serverRound]}
           >
-            <Text style={styles.roundText}>{state.serverCode}</Text>
+            <Server size={14} color={tokens.iconPrimary} />
+            <Text style={styles.serverCode}>{state.serverCode}</Text>
           </Pressable>
           <Pressable
             testID="header-profile"
@@ -149,7 +213,7 @@ export function AppHeader({
             accessibilityLabel="Profile menu"
             accessibilityState={{ expanded: menuOpen }}
             onPress={() => setMenuOpen(open => !open)}
-            style={styles.round}
+            style={[styles.round, styles.profileRound]}
           >
             <Text style={styles.roundText}>{initial}</Text>
           </Pressable>
@@ -157,16 +221,26 @@ export function AppHeader({
       </View>
       {searchOpen ? <HeaderSearch /> : null}
       {menuOpen ? (
-        <View testID="profile-menu" style={styles.menu}>
-          <Pressable
-            testID="profile-menu-theme"
-            accessibilityRole="menuitem"
-            accessibilityLabel="Theme Change"
-            onPress={choose(onOpenThemeChange)}
-            style={styles.menuItem}
-          >
-            <Text style={styles.menuText}>Theme Change</Text>
-          </Pressable>
+        <View
+          testID="profile-menu"
+          style={[styles.menu, { top: topInset + 72 }]}
+        >
+          <View testID="profile-menu-user" style={styles.user}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{initial}</Text>
+            </View>
+            <View style={styles.userText}>
+              <Text testID="profile-menu-name" style={styles.userName}>
+                {fullName.toUpperCase()}
+              </Text>
+              {email ? (
+                <Text testID="profile-menu-email" style={styles.userEmail}>
+                  {email}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+          <View style={styles.divider} />
           <Pressable
             testID="profile-menu-logout"
             accessibilityRole="menuitem"
@@ -174,8 +248,14 @@ export function AppHeader({
             onPress={choose(onOpenLogout)}
             style={styles.menuItem}
           >
+            <LogOut size={20} color={tokens.iconDark} />
             <Text style={styles.menuText}>Logout</Text>
           </Pressable>
+          <View style={styles.version}>
+            <Text testID="profile-menu-version" style={styles.versionText}>
+              {`Version ${APP_VERSION}`}
+            </Text>
+          </View>
         </View>
       ) : null}
     </View>

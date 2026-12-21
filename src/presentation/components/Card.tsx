@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import type { ThemeTokens } from '../../domain/theme';
 import { useThemedStyles } from '../providers/useThemedStyles';
 
@@ -20,7 +21,7 @@ const makeStyles = (t: ThemeTokens) => ({
     justifyContent: 'space-between' as const,
     marginBottom: 12,
   },
-  title: { fontSize: 18, fontWeight: '700' as const, color: t.textDark },
+  title: { fontSize: 20, fontWeight: '600' as const, color: t.textDark },
 });
 
 interface Props {
@@ -28,14 +29,16 @@ interface Props {
   title: string;
   /** Shown at the right of the title, for example a refresh button. */
   action?: React.ReactNode;
+  /** Overrides the size in a row, for example the wider metrics card. */
+  style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }
 
 /** A titled surface used by the Home cards. */
-export function Card({ testID, title, action, children }: Props) {
+export function Card({ testID, title, action, style, children }: Props) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <View testID={testID} style={styles.card}>
+    <View testID={testID} style={[styles.card, style]}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.title}>
           {title}

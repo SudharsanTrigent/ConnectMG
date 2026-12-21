@@ -32,3 +32,5 @@ export const CHECKOUT_COUNT = 50;
 export const CHECKOUT_RADIUS = 0.7456454;
 /** A whole number above this value is an agent number search. */
 export const AGENT_NUMBER_MIN = 99999;
+/** App version shown in the profile menu (same as the Flutter app, app_strings.dart). */
+export const APP_VERSION = '2.0.6';
