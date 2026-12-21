@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "stage": "nfr-requirements",
+  "unit": "u4-callplan-search-and-schedule",
+  "workflow": null,
+  "attempt": "ba8e8dca3fea4daa",
+  "iteration": 2,
+  "reviewer": "aidlc-architecture-reviewer-agent",
+  "verdict": "READY",
+  "request_id": "review:1c387a8bbeaac780d7b93789fbd654ab",
+  "request_challenge": null,
+  "artifact_fingerprint": "sha256:dfa00a0a18418b740c602df490904f98ac68c1e9d416861bc29c1aea4360c874",
+  "source_fingerprint": null,
+  "unit_source_fingerprint": null,
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "High",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/nfr-requirements/security-requirements.md > NFR1.4, NFR1.5",
+      "finding": "One Google key is used for both the Maps JavaScript page in the WebView and the Geocoding web call from fetch. NFR1.5 says it will later be restricted to the app's package and bundle id. That restriction type applies to native Android and iOS SDKs only. A Maps JavaScript key loaded in a WebView is restricted by web address (HTTP referrer), and a Geocoding web-service key by server address or by API list, so the planned restriction cannot be applied as written. One key also cannot carry both a referrer restriction and the web-service rule. The open item therefore cannot be completed, and the person's answer to Q5 leaves the risk until release.",
+      "required_action": "Rewrite NFR1.5 so the pre-release restriction is achievable: either two keys (a referrer-restricted key for the map page, an API-restricted key for geocoding) or one key restricted by API list only. State the page origin the WebView uses, so a referrer restriction can match it. Give the open item an owner and a release gate.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-02",
+      "severity": "High",
+      "location": "security-requirements.md > NFR1.6, NFR1.8; performance-requirements.md > NFR7.2",
+      "finding": "The Flutter map.html is a template filled by text replacement: placeholders such as AGENTS_DATA_PLACEHOLDER, SCHEDULED_AGENT_NUMBERS_PLACEHOLDER, LAT_PLACEHOLDER and ROUTE_POLYLINE_PLACEHOLDER are replaced with JavaScript literals (reference/flutter-windows/Amwins Dash App/assets/html/map.html lines 211 to 228). The requirements instead describe a page driven by messages (one message with all pins), with the key placed \"at runtime\". They do not say how the copied page changes from placeholder substitution to messages. Agent names inserted into a script literal by string replacement can break out of the literal, so NFR1.8's check on a markup-like name does not cover a quote or script-closing sequence in a name. The page also builds InfoWindow content for each agent and the requirements do not say it must use text and not markup.",
+      "required_action": "Add a requirement that the copied page takes its data only through one JSON-encoded message, with no placeholder text replacement of agent data. Require InfoWindow content built as text. Add a Jest test with names holding a quote, a backslash, a script-closing sequence and markup.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-03",
+      "severity": "Medium",
+      "location": "security-requirements.md > NFR1.13; map.html copy",
+      "finding": "The Flutter page writes many console.log lines, including the user location string, the user name and the route polyline (map.html around lines 231 to 270 and the \"User location string from Flutter\" and \"User name from Flutter\" logs). NFR1.13 only tests an app logging spy, which does not see logs inside the WebView. The copied page could therefore log the rep's position and name, against the in-memory-only position rule and the no-agent-data-in-logs rule.",
+      "required_action": "Require the copied page to carry no console output of agent data, the key, the position or the user name. Check it by a text search of the page file in the pull request or credential search script. Consider also stating that WebView console messages are not forwarded to app logs.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-04",
+      "severity": "Medium",
+      "location": "security-requirements.md > NFR1.7",
+      "finding": "\"File access is off\" and \"navigation to any other address is refused\" conflict with loading a bundled page. On Android a local page needs file or asset access, and on iOS read access to the page's folder. The same rule can also block Google's own script, tile and font requests if read as an address allow-list. The allowed origins, the page's own origin and the way the page is loaded are not stated, so the requirement cannot be implemented or tested as written.",
+      "required_action": "State how the page is loaded (HTML string with a base URL, or asset), which origins may load (the page, the Google Maps script and tile hosts), and that only top-level navigation away from them is refused. Test it with a navigation to a foreign address.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-05",
+      "severity": "Medium",
+      "location": "performance-requirements.md > NFR7.1",
+      "finding": "The 3 second target says the screen opens \"or Set Region shows the failure with Retry\" within 3 seconds. A timeout takes 30 seconds (NFR2.1), so a hung call cannot meet the target. The 1.5 second server assumption is a given of the measurement, but the 3 second budget is not split between server, parsing, saving the results and screen change. The Jest check only proves one call is sent and does not test timing.",
+      "required_action": "Limit the 3 second target to a successful answer, and say that failures follow NFR2.1. Give a budget for the client part (for example the time after the answer arrives until the list shows) that Jest can check with a 200-agent mock.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-06",
+      "severity": "Medium",
+      "location": "security-requirements.md > NFR1.9; performance-requirements.md > NFR7.3",
+      "finding": "The stored scheduler is keyed per server, user and week, but nothing removes old weeks, and the spec clears the copy on a server switch and the scheduler view too (functional-spec W7 step 2 and Error and Edge Cases). NFR1.9 only requires removal at sign-out. Past-week records of business data would stay in AsyncStorage unencrypted on a shared tablet, and a server switch would leave the other server's data stored. No size or age limit is stated.",
+      "required_action": "Add a retention rule (for example weeks before the current Monday are removed on load) and say whether a server switch removes or only hides the other server's records. Add a test for each.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-07",
+      "severity": "Low",
+      "location": "security-requirements.md > NFR1.1",
+      "finding": "The release-build path of updateVisits is not covered by an NFR. The functional spec disables remove controls while it runs, puts the agent back on failure, and re-reads the week on success. The NFRs test only the development block. A removed agent in release that cannot be reverted by the guard has no timing or failure target.",
+      "required_action": "Add a check for the release path: the controls are disabled during the call, a failure restores the agent, and a timeout gives a failure with Retry. Run it with a mock.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-08",
+      "severity": "Low",
+      "location": "security-requirements.md > NFR1.4, NFR6.1",
+      "finding": "The typed place text and the Google key are sent to Google in the geocoding request, as a key in the query string. The privacy section says no prospect data is sent but does not state that the typed place goes to a third party, or that the request address with the key must stay out of network debug logs and error messages.",
+      "required_action": "Add one line that the typed place is sent to Google and nothing else, and that the request address is never logged or shown in an error message.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-09",
+      "severity": "Low",
+      "location": "performance-requirements.md > NFR7.5",
+      "finding": "NFR7.5 counts reads only for Call Plan home open and an out-of-range week. The spec also reads on Home focus (the shell refresh), on the week switcher in the card, on Edit entry and after Refine Search, and in the Goals overlay. These can double reads on one open, with no limit stated.",
+      "required_action": "Extend the call-count check to these entry points, or state that the refresh on Home focus shares one in-flight read.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-10",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/nfr-requirements/security-requirements.md > NFR1.7 allowed page messages",
+      "finding": "The Flutter map.html also has info window actions (redirect to Google Maps directions, SMS, email, stored in window.smsToSend and window.emailToSend). NFR1.7 allows only map ready, pin tapped and centre moved. The page copy must either drop these actions or the requirement must name them.",
+      "required_action": "Add a line saying whether the info window action buttons are removed from the copy or kept with named messages that are checked the same way.",
+      "status": "New"
+    },
+    {
+      "id": "R-11",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/nfr-requirements/security-requirements.md > NFR1.7 and NFR1.5",
+      "finding": "The fixed base address is described but its value is not given. NFR1.5 relies on it for a possible web-address restriction.",
+      "required_action": "Record the base address value when it is chosen, before release.",
+      "status": "New"
+    }
+  ],
+  "derived_findings": [
+    {
+      "id": "R-01",
+      "severity": "High",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/nfr-requirements/security-requirements.md > NFR1.4, NFR1.5",
+      "finding": "One Google key is used for both the Maps JavaScript page in the WebView and the Geocoding web call from fetch. NFR1.5 says it will later be restricted to the app's package and bundle id. That restriction type applies to native Android and iOS SDKs only. A Maps JavaScript key loaded in a WebView is restricted by web address (HTTP referrer), and a Geocoding web-service key by server address or by API list, so the planned restriction cannot be applied as written. One key also cannot carry both a referrer restriction and the web-service rule. The open item therefore cannot be completed, and the person's answer to Q5 leaves the risk until release.",
+      "required_action": "Rewrite NFR1.5 so the pre-release restriction is achievable: either two keys (a referrer-restricted key for the map page, an API-restricted key for geocoding) or one key restricted by API list only. State the page origin the WebView uses, so a referrer restriction can match it. Give the open item an owner and a release gate.",
+      "status": "Resolved",
+      "reviewer_note": "NFR1.5 states what can be restricted: an API restriction on the one key, a web-address restriction on the page base address only with a second geocoding key, and app id restrictions do not apply. It is tracked as an open item to release, consistent with Q5.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-02",
+      "severity": "High",
+      "location": "security-requirements.md > NFR1.6, NFR1.8; performance-requirements.md > NFR7.2",
+      "finding": "The Flutter map.html is a template filled by text replacement: placeholders such as AGENTS_DATA_PLACEHOLDER, SCHEDULED_AGENT_NUMBERS_PLACEHOLDER, LAT_PLACEHOLDER and ROUTE_POLYLINE_PLACEHOLDER are replaced with JavaScript literals (reference/flutter-windows/Amwins Dash App/assets/html/map.html lines 211 to 228). The requirements instead describe a page driven by messages (one message with all pins), with the key placed \"at runtime\". They do not say how the copied page changes from placeholder substitution to messages. Agent names inserted into a script literal by string replacement can break out of the literal, so NFR1.8's check on a markup-like name does not cover a quote or script-closing sequence in a name. The page also builds InfoWindow content for each agent and the requirements do not say it must use text and not markup.",
+      "required_action": "Add a requirement that the copied page takes its data only through one JSON-encoded message, with no placeholder text replacement of agent data. Require InfoWindow content built as text. Add a Jest test with names holding a quote, a backslash, a script-closing sequence and markup.",
+      "status": "Resolved",
+      "reviewer_note": "NFR1.6 and NFR1.8 replace every data placeholder with one JSON message read by JSON.parse, build text nodes only, and require a Jest test with quote, script-closing and markup names. This matches the Flutter map.html, which fills AGENTS_DATA_PLACEHOLDER and USER_NAME_PLACEHOLDER by text substitution.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-03",
+      "severity": "Medium",
+      "location": "security-requirements.md > NFR1.13; map.html copy",
+      "finding": "The Flutter page writes many console.log lines, including the user location string, the user name and the route polyline (map.html around lines 231 to 270 and the \"User location string from Flutter\" and \"User name from Flutter\" logs). NFR1.13 only tests an app logging spy, which does not see logs inside the WebView. The copied page could therefore log the rep's position and name, against the in-memory-only position rule and the no-agent-data-in-logs rule.",
+      "required_action": "Require the copied page to carry no console output of agent data, the key, the position or the user name. Check it by a text search of the page file in the pull request or credential search script. Consider also stating that WebView console messages are not forwarded to app logs.",
+      "status": "Resolved",
+      "reviewer_note": "NFR1.15 removes console calls that carry data (the Flutter page has many, e.g. user location, user name, polyline), does not forward the WebView console, and adds a test that reads the page copy.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-04",
+      "severity": "Medium",
+      "location": "security-requirements.md > NFR1.7",
+      "finding": "\"File access is off\" and \"navigation to any other address is refused\" conflict with loading a bundled page. On Android a local page needs file or asset access, and on iOS read access to the page's folder. The same rule can also block Google's own script, tile and font requests if read as an address allow-list. The allowed origins, the page's own origin and the way the page is loaded are not stated, so the requirement cannot be implemented or tested as written.",
+      "required_action": "State how the page is loaded (HTML string with a base URL, or asset), which origins may load (the page, the Google Maps script and tile hosts), and that only top-level navigation away from them is refused. Test it with a navigation to a foreign address.",
+      "status": "Resolved",
+      "reviewer_note": "NFR1.7 states bundled text with a fixed base address, file access off, an allowed host list, refusal of all other navigation, and message shape checks.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-05",
+      "severity": "Medium",
+      "location": "performance-requirements.md > NFR7.1",
+      "finding": "The 3 second target says the screen opens \"or Set Region shows the failure with Retry\" within 3 seconds. A timeout takes 30 seconds (NFR2.1), so a hung call cannot meet the target. The 1.5 second server assumption is a given of the measurement, but the 3 second budget is not split between server, parsing, saving the results and screen change. The Jest check only proves one call is sent and does not test timing.",
+      "required_action": "Limit the 3 second target to a successful answer, and say that failures follow NFR2.1. Give a budget for the client part (for example the time after the answer arrives until the list shows) that Jest can check with a 200-agent mock.",
+      "status": "Resolved",
+      "reviewer_note": "NFR7.1 limits the 3 second target to a server answer within 1.5 seconds, gives the app a 1 second budget, and sends error answers and the 30 second timeout to separate cases.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-06",
+      "severity": "Medium",
+      "location": "security-requirements.md > NFR1.9; performance-requirements.md > NFR7.3",
+      "finding": "The stored scheduler is keyed per server, user and week, but nothing removes old weeks, and the spec clears the copy on a server switch and the scheduler view too (functional-spec W7 step 2 and Error and Edge Cases). NFR1.9 only requires removal at sign-out. Past-week records of business data would stay in AsyncStorage unencrypted on a shared tablet, and a server switch would leave the other server's data stored. No size or age limit is stated.",
+      "required_action": "Add a retention rule (for example weeks before the current Monday are removed on load) and say whether a server switch removes or only hides the other server's records. Add a test for each.",
+      "status": "Resolved",
+      "reviewer_note": "NFR1.14 removes past weeks on open and bounds the call plan copy. NFR1.9 says a server switch only changes which server's records are read.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-07",
+      "severity": "Low",
+      "location": "security-requirements.md > NFR1.1",
+      "finding": "The release-build path of updateVisits is not covered by an NFR. The functional spec disables remove controls while it runs, puts the agent back on failure, and re-reads the week on success. The NFRs test only the development block. A removed agent in release that cannot be reverted by the guard has no timing or failure target.",
+      "required_action": "Add a check for the release path: the controls are disabled during the call, a failure restores the agent, and a timeout gives a failure with Retry. Run it with a mock.",
+      "status": "Resolved",
+      "reviewer_note": "NFR2.3 covers the release-build updateVisits success, failure with restore and Retry, and the double tap.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-08",
+      "severity": "Low",
+      "location": "security-requirements.md > NFR1.4, NFR6.1",
+      "finding": "The typed place text and the Google key are sent to Google in the geocoding request, as a key in the query string. The privacy section says no prospect data is sent but does not state that the typed place goes to a third party, or that the request address with the key must stay out of network debug logs and error messages.",
+      "required_action": "Add one line that the typed place is sent to Google and nothing else, and that the request address is never logged or shown in an error message.",
+      "status": "Resolved",
+      "reviewer_note": "NFR1.16 states that the typed place goes to Google. NFR1.13 forbids logging the request address that holds the key.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-09",
+      "severity": "Low",
+      "location": "performance-requirements.md > NFR7.5",
+      "finding": "NFR7.5 counts reads only for Call Plan home open and an out-of-range week. The spec also reads on Home focus (the shell refresh), on the week switcher in the card, on Edit entry and after Refine Search, and in the Goals overlay. These can double reads on one open, with no limit stated.",
+      "required_action": "Extend the call-count check to these entry points, or state that the refresh on Home focus shares one in-flight read.",
+      "status": "Resolved",
+      "reviewer_note": "NFR7.5 lists a call bound for each entry point.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-10",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/nfr-requirements/security-requirements.md > NFR1.7 allowed page messages",
+      "finding": "The Flutter map.html also has info window actions (redirect to Google Maps directions, SMS, email, stored in window.smsToSend and window.emailToSend). NFR1.7 allows only map ready, pin tapped and centre moved. The page copy must either drop these actions or the requirement must name them.",
+      "required_action": "Add a line saying whether the info window action buttons are removed from the copy or kept with named messages that are checked the same way.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-11",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/nfr-requirements/security-requirements.md > NFR1.7 and NFR1.5",
+      "finding": "The fixed base address is described but its value is not given. NFR1.5 relies on it for a possible web-address restriction.",
+      "required_action": "Record the base address value when it is chosen, before release.",
+      "status": "New",
+      "introduced_in_review": true
+    }
+  ],
+  "body": "## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-17T07:28:38Z\n**Iteration:** 2\n**Verdict Dictated:** no\n\n### Findings\n\n**Prior findings**\n\n| ID | Now | Severity | Note |\n|---|---|---|---|\n| R-01 | Fixed | High | NFR1.5 states what can be restricted: an API restriction on the one key, a web-address restriction on the page base address only with a second geocoding key, and app id restrictions do not apply. It is tracked as an open item to release, consistent with Q5. |\n| R-02 | Fixed | High | NFR1.6 and NFR1.8 replace every data placeholder with one JSON message read by JSON.parse, build text nodes only, and require a Jest test with quote, script-closing and markup names. This matches the Flutter map.html, which fills AGENTS_DATA_PLACEHOLDER and USER_NAME_PLACEHOLDER by text substitution. |\n| R-03 | Fixed | Medium | NFR1.15 removes console calls that carry data (the Flutter page has many, e.g. user location, user name, polyline), does not forward the WebView console, and adds a test that reads the page copy. |\n| R-04 | Fixed | Medium | NFR1.7 states bundled text with a fixed base address, file access off, an allowed host list, refusal of all other navigation, and message shape checks. |\n| R-05 | Fixed | Medium | NFR7.1 limits the 3 second target to a server answer within 1.5 seconds, gives the app a 1 second budget, and sends error answers and the 30 second timeout to separate cases. |\n| R-06 | Fixed | Medium | NFR1.14 removes past weeks on open and bounds the call plan copy. NFR1.9 says a server switch only changes which server's records are read. |\n| R-07 | Fixed | Low | NFR2.3 covers the release-build updateVisits success, failure with restore and Retry, and the double tap. |\n| R-08 | Fixed | Low | NFR1.16 states that the typed place goes to Google. NFR1.13 forbids logging the request address that holds the key. |\n| R-09 | Fixed | Low | NFR7.5 lists a call bound for each entry point. |\n\n**New findings**\n\n| Severity | Location | Finding | Required action |\n|---|---|---|---|\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/nfr-requirements/security-requirements.md > NFR1.7 allowed page messages | The Flutter map.html also has info window actions (redirect to Google Maps directions, SMS, email, stored in window.smsToSend and window.emailToSend). NFR1.7 allows only map ready, pin tapped and centre moved. The page copy must either drop these actions or the requirement must name them. | Add a line saying whether the info window action buttons are removed from the copy or kept with named messages that are checked the same way. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/nfr-requirements/security-requirements.md > NFR1.7 and NFR1.5 | The fixed base address is described but its value is not given. NFR1.5 relies on it for a possible web-address restriction. | Record the base address value when it is chosen, before release. |\n\n### Validation Tool Results\n\n| Tool | Result | Interpretation |\n|---|---|---|\n| sensor-traceability (nfr-requirements) | Not run by me: my shell blocked the command by a permission rule. The conductor reported pass true with zero gaps, orphans and invalid targets. | Taken from the conductor, not verified here. |\n\n### Summary\n\nAll nine prior findings are addressed in the requirements. Two Minor items remain: the info window action buttons in the Flutter page are not covered by the allowed message list, and the base address value is not recorded.\n",
+  "recorded_at": "2026-12-17T07:32:40Z"
+}

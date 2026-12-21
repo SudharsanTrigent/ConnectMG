@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "stage": "infrastructure-design",
+  "unit": "u4-callplan-search-and-schedule",
+  "workflow": null,
+  "attempt": "ba8e8dca3fea4daa",
+  "iteration": 1,
+  "reviewer": "aidlc-architecture-reviewer-agent",
+  "verdict": "READY",
+  "request_id": "review:76ddc3a10d7c920ef28888e8edba987b",
+  "request_challenge": null,
+  "artifact_fingerprint": "sha256:2424b8c39b4ccc3a1f885813001adf8c4d86604f415dec22527de14a09ceccb5",
+  "source_fingerprint": null,
+  "unit_source_fingerprint": null,
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "Medium",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Local Checks Before a Pull Request, check:map",
+      "finding": "check:map fails the file on any data placeholder (`_PLACEHOLDER`) and on any key-like value. The NFR design (security-design.md > Map Page and WebView) says the app inserts the key into the page text before loading it, so map.html needs a slot for the key. Neither document names the slot token. As written, the key slot could trip check:map, or the check could be loosened until it no longer catches a real placeholder or key.",
+      "required_action": "Name the one key slot token in map.html. State that check:map allows exactly that token once and still fails on any other placeholder or key-like value. Add a test for both cases.",
+      "status": "New"
+    },
+    {
+      "id": "R-02",
+      "severity": "Medium",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Local Checks, check:credentials",
+      "finding": "check:credentials searches for the GOOGLE_MAPS_KEY value \"from the real .env files\". On a clone with no .env file, or with an empty key, there is no value to search for, and the script passes with nothing checked. Which build kinds' .env files it reads is also not stated.",
+      "required_action": "State that the script reads every build kind's .env file that exists. State that it prints \"no key value to search\" when none is found, and does not report a clean pass. Add a test using a fake key value in a temporary env file.",
+      "status": "New"
+    },
+    {
+      "id": "R-03",
+      "severity": "Medium",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/monitoring-design.md > Metrics and KPIs and SLIs, search open time",
+      "finding": "The 3 s target is measured on a release build \"with the server answering in 1.5 s\". The release build talks to the real TX or FL servers, whose response time cannot be set. The \"Local mock transport\" for stopwatch runs is listed, but no build or setting that switches a release build to it is defined. The measurement therefore cannot be repeated as specified.",
+      "required_action": "Define how the 1.5 s server answer is produced: a mock-transport build setting that is never on in a distributed build, or record the real server time and subtract it from the total. Say which one the Build and Test records use.",
+      "status": "New"
+    },
+    {
+      "id": "R-04",
+      "severity": "Low",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Build Stages and Deployment",
+      "finding": "build:map runs \"before a build\" by hand. Only `check` verifies that map.html.ts is current. A developer who edits map.html and builds without running `check` ships a stale map page.",
+      "required_action": "Run build:map from a prestart or prebuild npm script, or have the build instructions run check:map first.",
+      "status": "New"
+    },
+    {
+      "id": "R-05",
+      "severity": "Low",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/infrastructure-specification.md > Infrastructure Services, Google Maps JavaScript and traceability.json NFR1.5",
+      "finding": "The unrestricted Google key is recorded only as a release open item. The key is visible to the page, to WebView debugging in development, and in the geocoding URL. NFR1.5 is marked OK, but the entry is a risk note with no owner or trigger.",
+      "required_action": "Name an owner and a trigger for the restriction, for example before the first build given to anyone outside the two developers. Change the traceability status to Deferred with that note.",
+      "status": "New"
+    }
+  ],
+  "derived_findings": [
+    {
+      "id": "R-01",
+      "severity": "Medium",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Local Checks Before a Pull Request, check:map",
+      "finding": "check:map fails the file on any data placeholder (`_PLACEHOLDER`) and on any key-like value. The NFR design (security-design.md > Map Page and WebView) says the app inserts the key into the page text before loading it, so map.html needs a slot for the key. Neither document names the slot token. As written, the key slot could trip check:map, or the check could be loosened until it no longer catches a real placeholder or key.",
+      "required_action": "Name the one key slot token in map.html. State that check:map allows exactly that token once and still fails on any other placeholder or key-like value. Add a test for both cases.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-02",
+      "severity": "Medium",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Local Checks, check:credentials",
+      "finding": "check:credentials searches for the GOOGLE_MAPS_KEY value \"from the real .env files\". On a clone with no .env file, or with an empty key, there is no value to search for, and the script passes with nothing checked. Which build kinds' .env files it reads is also not stated.",
+      "required_action": "State that the script reads every build kind's .env file that exists. State that it prints \"no key value to search\" when none is found, and does not report a clean pass. Add a test using a fake key value in a temporary env file.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-03",
+      "severity": "Medium",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/monitoring-design.md > Metrics and KPIs and SLIs, search open time",
+      "finding": "The 3 s target is measured on a release build \"with the server answering in 1.5 s\". The release build talks to the real TX or FL servers, whose response time cannot be set. The \"Local mock transport\" for stopwatch runs is listed, but no build or setting that switches a release build to it is defined. The measurement therefore cannot be repeated as specified.",
+      "required_action": "Define how the 1.5 s server answer is produced: a mock-transport build setting that is never on in a distributed build, or record the real server time and subtract it from the total. Say which one the Build and Test records use.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-04",
+      "severity": "Low",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Build Stages and Deployment",
+      "finding": "build:map runs \"before a build\" by hand. Only `check` verifies that map.html.ts is current. A developer who edits map.html and builds without running `check` ships a stale map page.",
+      "required_action": "Run build:map from a prestart or prebuild npm script, or have the build instructions run check:map first.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-05",
+      "severity": "Low",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/infrastructure-specification.md > Infrastructure Services, Google Maps JavaScript and traceability.json NFR1.5",
+      "finding": "The unrestricted Google key is recorded only as a release open item. The key is visible to the page, to WebView debugging in development, and in the geocoding URL. NFR1.5 is marked OK, but the entry is a risk note with no owner or trigger.",
+      "required_action": "Name an owner and a trigger for the restriction, for example before the first build given to anyone outside the two developers. Change the traceability status to Deferred with that note.",
+      "status": "New",
+      "introduced_in_review": true
+    }
+  ],
+  "body": "## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-17T09:58:41Z\n**Iteration:** 1\n**Verdict Dictated:** no\n\n### Findings\n\n**Prior findings**\n\n| ID | Now | Severity | Note |\n|---|---|---|---|\n| | | | |\n\n**New findings**\n\n| Severity | Location | Finding | Required action |\n|---|---|---|---|\n| Medium | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Local Checks Before a Pull Request, check:map | check:map fails the file on any data placeholder (`_PLACEHOLDER`) and on any key-like value. The NFR design (security-design.md > Map Page and WebView) says the app inserts the key into the page text before loading it, so map.html needs a slot for the key. Neither document names the slot token. As written, the key slot could trip check:map, or the check could be loosened until it no longer catches a real placeholder or key. | Name the one key slot token in map.html. State that check:map allows exactly that token once and still fails on any other placeholder or key-like value. Add a test for both cases. |\n| Medium | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Local Checks, check:credentials | check:credentials searches for the GOOGLE_MAPS_KEY value \"from the real .env files\". On a clone with no .env file, or with an empty key, there is no value to search for, and the script passes with nothing checked. Which build kinds' .env files it reads is also not stated. | State that the script reads every build kind's .env file that exists. State that it prints \"no key value to search\" when none is found, and does not report a clean pass. Add a test using a fake key value in a temporary env file. |\n| Medium | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/monitoring-design.md > Metrics and KPIs and SLIs, search open time | The 3 s target is measured on a release build \"with the server answering in 1.5 s\". The release build talks to the real TX or FL servers, whose response time cannot be set. The \"Local mock transport\" for stopwatch runs is listed, but no build or setting that switches a release build to it is defined. The measurement therefore cannot be repeated as specified. | Define how the 1.5 s server answer is produced: a mock-transport build setting that is never on in a distributed build, or record the real server time and subtract it from the total. Say which one the Build and Test records use. |\n| Low | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/cicd-pipeline.md > Build Stages and Deployment | build:map runs \"before a build\" by hand. Only `check` verifies that map.html.ts is current. A developer who edits map.html and builds without running `check` ships a stale map page. | Run build:map from a prestart or prebuild npm script, or have the build instructions run check:map first. |\n| Low | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u4-callplan-search-and-schedule/infrastructure-design/infrastructure-specification.md > Infrastructure Services, Google Maps JavaScript and traceability.json NFR1.5 | The unrestricted Google key is recorded only as a release open item. The key is visible to the page, to WebView debugging in development, and in the geocoding URL. NFR1.5 is marked OK, but the entry is a risk note with no owner or trigger. | Name an owner and a trigger for the restriction, for example before the first build given to anyone outside the two developers. Change the traceability status to Deferred with that note. |\n\n### Validation Tool Results\n\n| Tool | Result | Interpretation |\n|---|---|---|\n| sensor-traceability (infrastructure-design) | Could not run: the command was blocked by a permission rule for this reviewer. Per the brief, the conductor ran it and it returned pass true with zero gaps, orphans and invalid targets. | Not re-verified here. The traceability.json I read lists 28 upstream IDs, each with a row, and the N/A rows carry reasons. |\n\n### Summary\n\nU4 adds only the WebView library, the GOOGLE_MAPS_KEY setting and the generated map page module, and it implements both of the person's answers (Q1 A and Q2 A). The findings are gaps in the checks that guard the key and in the measurement method. None blocks building the Unit, so the verdict is READY.\n",
+  "recorded_at": "2026-12-17T10:03:46Z"
+}
