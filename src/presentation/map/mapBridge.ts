@@ -1,5 +1,5 @@
 import type { AgentSummary } from '../../domain/agents';
-import { MAP_PAGE_HTML } from '../assets/map/map.html';
+import { MAP_PAGE_HTML } from '../assets/map/mapPageHtml';
 
 /**
  * The messages between the app and the map page, and the rules that guard them

@@ -10,7 +10,7 @@ const SLOT = '__GOOGLE_MAPS_KEY__';
 function problems(page, moduleText, expectedModule) {
   const found = [];
   if (moduleText !== expectedModule) {
-    found.push('map.html.ts is out of date: run npm run build:map');
+    found.push('mapPageHtml.ts is out of date: run npm run build:map');
   }
   ['console.', '_PLACEHOLDER', 'innerHTML', 'eval'].forEach(text => {
     if (page.includes(text)) {
