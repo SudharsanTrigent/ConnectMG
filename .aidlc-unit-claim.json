@@ -11,7 +11,9 @@
   "base_oid": "a08daef273ad7eef816a310936072db99c266b96",
   "integration_ref": "refs/remotes/origin/main",
   "claim_ref": "refs/heads/claim/c548703c/u4-callplan-search-and-schedule",
-  "predecessor_oid": null,
+  "predecessor_oid": "1e0efc935d5697284423a0b7cce03ccde038b2dd",
   "gate_rhythm": "per-stage",
-  "audit_shard": "tslc2283-bc8c1b322390.md"
+  "audit_shard": "tslc2283-bc8c1b322390.md",
+  "candidate_tree_oid": "947efcab1328b0295c400af9901f6c876790601c",
+  "candidate_head_oid": "77388f86e27db24ea4e80d52aeb1a722fddbbf1d"
 }

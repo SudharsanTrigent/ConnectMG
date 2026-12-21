@@ -187,25 +187,31 @@ interface MetricsProvider {
 ```typescript
 interface CallPlanLookup {
   todaysVisitId(agentNumber: string): Promise<Result<string | null>>;  // null when the agent is not on today's plan
+  refresh(options?: { skipIfRecent?: boolean }): Promise<void>;        // never rejects; keeps the old copy on a failure (added by U4)
+  copy(): Promise<CallPlanCopy>;                                       // the copy held now, for the Goals overlay (added by U4)
 }
 ```
 
-- Behavior: reads the cached call plan; `null` means visit type `A`, a visit id means visit type `C`. Owner: U4 (CallPlan).
+- Behavior: reads the cached call plan; `null` means visit type `A`, a visit id means visit type `C`. A copy that is missing, failed, or loaded before today is refreshed once first; a failed refresh returns the failure and never guesses type `A`. `refresh` is called by the app shell when Home gains focus (with `skipIfRecent`, which skips a copy loaded less than 1 minute ago) and by U5 after a create or save. Owner: U4 (CallPlan).
+- Changed by U4 Code Generation: `refresh` and `copy` added; the shell wiring is in `MainTabs.tsx`. U2's `GoalsCard` gained the optional prop `onRingPress?: (period: 'week' | 'month') => void`; without it the rings stay display only.
 - Note: U7 consumes this, but `unit-of-work-dependency.md` has no edge from u7-checkin to u4-callplan-search-and-schedule. See Open Items.
 
 ## C8 Scheduler State (U4)
 
 ```typescript
 interface Scheduler {
-  week(): { weekStart: string; days: Record<'MON'|'TUE'|'WED'|'THU'|'FRI', AgentSummary[]> };
+  mode(): 'create' | 'edit';
+  week(): { weekStart: string; days: Record<'MON'|'TUE'|'WED'|'THU'|'FRI', ScheduledAgent[]> };  // ScheduledAgent = AgentSummary + savedVisitId?
   add(day: 'MON'|'TUE'|'WED'|'THU'|'FRI', agent: AgentSummary): Result<void>;  // refuses an agent already on another day
-  remove(day: 'MON'|'TUE'|'WED'|'THU'|'FRI', agentNumber: string): void;
+  remove(day: 'MON'|'TUE'|'WED'|'THU'|'FRI', agentNumber: string): Promise<Result<void>>;  // async: a saved visit in edit mode sends updateVisits
   reorder(day: 'MON'|'TUE'|'WED'|'THU'|'FRI', from: number, to: number): void;
-  persist(): Promise<void>;               // per user and week, on the tablet
+  persist(): Promise<void>;               // per server, user and week, on the tablet
+  clear(weekStart: string): Promise<void>;  // U5 calls it after a plan is created or saved
 }
 ```
 
-- Error behavior: `add` returns `notAllowed` with the day the agent is already on. Owner: U4 (CallPlan).
+- Error behavior: `add` returns `notAllowed` with the day the agent is already on. `remove` of a saved visit returns the failure in a release build (the agent stays); in a development build the write guard answers `blockedByGuard` for `updateVisits` and the agent is removed on the tablet only with a notice. Owner: U4 (CallPlan).
+- Changed by U4 Code Generation: `mode`, `clear`, `savedVisitId` and the async `remove` added, as planned in Functional Design. The code also exposes `open`, `applyRead`, `selectDay`, `dismissNotice`, `view` and `subscribe` for the screens; U5 uses only the members listed above.
 
 ## C9 Check-in Port (U7)
 

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Map</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+      }
+      #map {
+        height: 100%;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <script>
+      // Adapted from the Flutter map page (map.html). Data arrives only through
+      // messages from the app, read with JSON.parse. Pins have no click handler
+      // and no info window, and the page writes no log lines.
+      var map = null;
+      var centreMarker = null;
+      var markers = [];
+      var scheduled = {};
+      var queued = [];
+      var STATUS_COLOURS = { A: '#2196F3', S: '#FF9800', C: '#F44336' };
+      var SCHEDULED_COLOUR = '#03ab36';
+      var PIN_PATH =
+        'M248 24a56 56 0 1 0 -112 0 56 56 0 1 0 112 0zm24 212.7l46.3 62.4c10.5 14.2 30.6 17.2 44.8 6.6s17.2-30.6 6.6-44.8l-70.5-95C274 132 234.3 112 192 112s-82 20-107.2 53.9l-70.5 95c-10.5 14.2-7.6 34.2 6.6 44.8s34.2 7.6 44.8-6.6L112 236.7 112 512c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160c0-8.8 7.2-16 16-16s16 7.2 16 16l0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-275.3z';
+
+      function send(message) {
+        if (window.ReactNativeWebView) {
+          window.ReactNativeWebView.postMessage(JSON.stringify(message));
+        }
+      }
+
+      function isNumber(value) {
+        return typeof value === 'number' && isFinite(value);
+      }
+
+      function pinIcon(status, isScheduled) {
+        return {
+          path: PIN_PATH,
+          fillColor: isScheduled
+            ? SCHEDULED_COLOUR
+            : STATUS_COLOURS[status] || STATUS_COLOURS.A,
+          fillOpacity: 1,
+          strokeColor: '#FFFFFF',
+          strokeWeight: 0.5,
+          scale: 0.06,
+          anchor: new google.maps.Point(192, 512),
+        };
+      }
+
+      function setCentre(message) {
+        if (!isNumber(message.lat) || !isNumber(message.lng)) {
+          return;
+        }
+        var position = { lat: message.lat, lng: message.lng };
+        map.setCenter(position);
+        if (isNumber(message.zoom)) {
+          map.setZoom(message.zoom);
+        }
+        if (centreMarker === null) {
+          centreMarker = new google.maps.Marker({
+            map: map,
+            position: position,
+            clickable: false,
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 7,
+              fillColor: '#000080',
+              fillOpacity: 1,
+              strokeColor: '#FFFFFF',
+              strokeWeight: 2,
+            },
+          });
+        } else {
+          centreMarker.setPosition(position);
+        }
+      }
+
+      function setScheduledSet(list) {
+        scheduled = {};
+        if (Array.isArray(list)) {
+          list.forEach(function (n) {
+            scheduled[String(n)] = true;
+          });
+        }
+      }
+
+      function recolour() {
+        markers.forEach(function (entry) {
+          entry.marker.setIcon(
+            pinIcon(entry.status, scheduled[entry.n] === true),
+          );
+        });
+      }
+
+      function setAgents(message) {
+        markers.forEach(function (entry) {
+          entry.marker.setMap(null);
+        });
+        markers = [];
+        setScheduledSet(message.scheduled);
+        var bounds = new google.maps.LatLngBounds();
+        var list = Array.isArray(message.agents) ? message.agents : [];
+        list.forEach(function (agent) {
+          if (!isNumber(agent.lat) || !isNumber(agent.lng)) {
+            return;
+          }
+          var n = String(agent.n);
+          var position = { lat: agent.lat, lng: agent.lng };
+          var marker = new google.maps.Marker({
+            map: map,
+            position: position,
+            title: n,
+            clickable: false,
+            icon: pinIcon(agent.s, scheduled[n] === true),
+          });
+          markers.push({ n: n, status: agent.s, marker: marker });
+          bounds.extend(position);
+        });
+        if (markers.length > 0) {
+          map.fitBounds(bounds);
+        }
+      }
+
+      function show() {
+        google.maps.event.trigger(map, 'resize');
+        if (centreMarker !== null) {
+          map.setCenter(centreMarker.getPosition());
+        }
+      }
+
+      function handle(message) {
+        if (message.type === 'setCentre') {
+          setCentre(message);
+        } else if (message.type === 'setAgents') {
+          setAgents(message);
+        } else if (message.type === 'setScheduled') {
+          setScheduledSet(message.scheduled);
+          recolour();
+        } else if (message.type === 'show') {
+          show();
+        }
+      }
+
+      function onMessage(event) {
+        var message = null;
+        try {
+          message = JSON.parse(event.data);
+        } catch (error) {
+          return;
+        }
+        if (message === null || typeof message !== 'object') {
+          return;
+        }
+        if (map === null) {
+          queued.push(message);
+          return;
+        }
+        handle(message);
+      }
+
+      window.addEventListener('message', onMessage);
+      document.addEventListener('message', onMessage);
+
+      function initMap() {
+        map = new google.maps.Map(document.getElementById('map'), {
+          zoom: 11,
+          center: { lat: 39.5, lng: -98.35 },
+          mapTypeId: google.maps.MapTypeId.ROADMAP,
+          zoomControl: false,
+          mapTypeControl: false,
+          scaleControl: false,
+          streetViewControl: false,
+          rotateControl: false,
+          fullscreenControl: false,
+          keyboardShortcuts: false,
+          styles: [
+            {
+              featureType: 'poi',
+              elementType: 'labels',
+              stylers: [{ visibility: 'off' }],
+            },
+            {
+              featureType: 'transit',
+              elementType: 'labels',
+              stylers: [{ visibility: 'off' }],
+            },
+          ],
+        });
+        map.addListener('dragend', function () {
+          var centre = map.getCenter();
+          send({ type: 'centreMoved', lat: centre.lat(), lng: centre.lng() });
+        });
+        send({ type: 'mapReady' });
+        var waiting = queued;
+        queued = [];
+        waiting.forEach(handle);
+      }
+    </script>
+    <script
+      async
+      defer
+      src="https://maps.googleapis.com/maps/api/js?key=__GOOGLE_MAPS_KEY__&callback=initMap"
+    ></script>
+  </body>
+</html>
