@@ -4,14 +4,19 @@ module.exports = {
   setupFilesAfterEnv: [
     '<rootDir>/__tests__/u1-app-skeleton/setup.ts',
     '<rootDir>/__tests__/u2-home-and-agents/setup.ts',
+    '<rootDir>/__tests__/u4-callplan-search-and-schedule/setup.ts',
   ],
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native([-a-z]*)?|@react-native(-community)?|@react-navigation|@react-native-async-storage)/)',
   ],
   // Metro picks @1x/@2x/@3x itself; Jest needs one concrete file.
   moduleNameMapper: {
+    // The map page text lives in map.html.ts; Jest would find map.html itself first.
+    '^(.*)/assets/map/map\\.html$': '$1/assets/map/map.html.ts',
     '^(.*)/assets/images/([a-z-]+)\\.png$': '$1/assets/images/$2@1x.png',
   },
+  // Screen tests load many modules; with coverage and several workers the first test of a file can pass 5 s.
+  testTimeout: 20000,
   collectCoverageFrom: ['src/**/*.{ts,tsx}', 'App.tsx'],
   coverageThreshold: {
     global: {

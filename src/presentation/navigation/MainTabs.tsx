@@ -1,11 +1,14 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import type { NavigationProp, RouteProp } from '@react-navigation/native';
 import { AppHeader } from '../components/AppHeader';
+import { useReturnToView } from '../hooks/useReturnToView';
+import { useCallPlan } from '../providers/CallPlanProvider';
 import { useTheme } from '../providers/ThemeProvider';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
+import { CallPlanStack } from './CallPlanStack';
 import type { RootStackParamList, TabParamList } from './types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -28,7 +31,19 @@ const CallPlanHeader = () => <TabHeader title="Call Plan" />;
 const SummaryHeader = () => <TabHeader title="Summary" />;
 
 const ProspectsTab = () => <PlaceholderScreen name="Prospects" />;
-const CallPlanTab = () => <PlaceholderScreen name="Call Plan" />;
+const CallPlanTab = () => <CallPlanStack />;
+
+// The call plan copy is refreshed when Home gains focus (W7); a recent one is kept.
+function HomeTab() {
+  const { lookup } = useCallPlan();
+  useEffect(() => {
+    lookup.refresh({ skipIfRecent: true }).catch(() => undefined);
+  }, [lookup]);
+  useReturnToView(() => {
+    lookup.refresh({ skipIfRecent: true }).catch(() => undefined);
+  });
+  return <HomeScreen />;
+}
 const SummaryTab = ({
   route,
 }: {
@@ -61,7 +76,7 @@ export function MainTabs() {
     >
       <Tab.Screen
         name="Home"
-        component={HomeScreen}
+        component={HomeTab}
         options={{
           title: 'Home',
           tabBarButtonTestID: 'tab-home',
