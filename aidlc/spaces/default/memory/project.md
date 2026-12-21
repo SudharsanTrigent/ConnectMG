@@ -17,6 +17,9 @@
 <!-- A project that merges into another branch than team.md names says so on its own line, read before team.md's: -->
 <!-- - **Integration branch**: develop -->
 
+- **Integration branch**: develop
+- Developers branch from develop and open their pull requests into develop. The main branch holds frozen, release-ready code: it is never branched from for Unit work and nothing is merged into it directly. After develop integration is done, a reviewer promotes develop into main. This replaces the earlier team rule that named main as the integration branch. (learned 2026-12-21) <!-- cid:261209-connectmg-rn-rewrite:functional-design:7c836530b2ab76a66bd5da11f2539d7ac65b1dc81b9e7caa9b398cc3766d498d -->
+
 ## Walking Skeleton
 
 <!-- Project-specific specialisation. Example: -->
