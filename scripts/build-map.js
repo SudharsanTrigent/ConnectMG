@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates src/presentation/assets/map/map.html.ts from map.html so the page
+// Generates src/presentation/assets/map/mapPageHtml.ts from map.html so the page
 // ships in the JavaScript bundle (infrastructure-specification, Map page packaging).
 // `generate()` is shared with scripts/check-map.js, which compares the result
 // with the file on disk.
@@ -8,7 +8,7 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '..');
 const PAGE = path.join(root, 'src/presentation/assets/map/map.html');
-const MODULE = path.join(root, 'src/presentation/assets/map/map.html.ts');
+const MODULE = path.join(root, 'src/presentation/assets/map/mapPageHtml.ts');
 
 function generate() {
   const page = fs.readFileSync(PAGE, 'utf8').replace(/\r\n/g, '\n');
