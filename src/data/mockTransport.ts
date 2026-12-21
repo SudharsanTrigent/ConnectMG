@@ -1,3 +1,4 @@
+import { addDays, parseIso, toCompact, toIso } from '../domain/weeks';
 import type {
   Transport,
   TransportRequest,
@@ -95,6 +96,87 @@ export const MOCK_AGENT_RECORD = {
   AGENT_PHY_LONGITUDE: '20.5',
 };
 
+/** A username that makes the mock call plan and updateVisits answer with a failure. */
+export const MOCK_FAILING_USER = 'mock-fail';
+/** A username that makes the mock call plan answer with the empty plan. */
+export const MOCK_EMPTY_USER = 'mock-empty';
+/** A username whose updateVisits call is never answered (the timeout test). */
+export const MOCK_HELD_USER = 'mock-hold';
+
+function planKey(iso: string): string {
+  const [year, month, day] = iso.split('-');
+  return `${month}/${day}/${year}`;
+}
+
+function planRow(visitId: string, agent: (typeof MOCK_AGENT_ROWS)[number]) {
+  return {
+    VisitId: visitId,
+    AgentNumber: agent.agent_number,
+    AgentName: agent.agent_name1,
+    AgentAddress: agent.agent_address1,
+    AgentCity: agent.agent_city,
+    AgentState: agent.agent_state,
+    AgentZIP: agent.agent_zip1,
+    AgentCurrentStatus: agent.agent_current_status,
+    AgentStatus: agent.agent_current_status,
+    AgentSuspCode: '',
+    AgentMktRep: 'mock.rep',
+    AgentLatitude: agent.lat,
+    AgentLongitude: agent.long,
+    MonOpen: '08:00',
+    MonClose: '17:00',
+  };
+}
+
+/**
+ * The mock call plan: the first three weeks of the asked range hold a visit on
+ * Monday and one on Wednesday. A range of one week holds the same two.
+ */
+function callPlanAnswer(request: TransportRequest): TransportResponse {
+  const user = (request.form.username ?? '').toLowerCase();
+  if (user === MOCK_FAILING_USER) {
+    return {
+      status: 500,
+      body: { message: 'AppException: TEST call plan is down (Code: 500)' },
+    };
+  }
+  const compact = /^(\d{4})(\d{2})(\d{2})$/;
+  const from = compact.exec(request.form.start_date ?? '');
+  const to = compact.exec(request.form.end_date ?? '');
+  if (user === MOCK_EMPTY_USER || !from || !to) {
+    return { status: 200, body: [] };
+  }
+  const start = parseIso(`${from[1]}-${from[2]}-${from[3]}`);
+  const end = parseIso(`${to[1]}-${to[2]}-${to[3]}`);
+  if (!start || !end) {
+    return { status: 200, body: [] };
+  }
+  const body: Record<string, unknown[]> = {};
+  const [one, two] = MOCK_AGENT_ROWS;
+  let count = 0;
+  for (let day = start; day <= end && count < 120; day = addDays(day, 1)) {
+    count += 1;
+    const weekday = (day.getDay() + 6) % 7;
+    const week = Math.floor((count - 1 + ((start.getDay() + 6) % 7)) / 7);
+    if (week < 3 && (weekday === 0 || weekday === 2)) {
+      const iso = toIso(day);
+      body[planKey(iso)] = [
+        planRow(`7${toCompact(day)}`, weekday === 0 ? one : two),
+      ];
+    }
+  }
+  return { status: 200, body };
+}
+
+function updateVisitsAnswer(request: TransportRequest): TransportResponse {
+  if ((request.form.username ?? '').toLowerCase() === MOCK_FAILING_USER) {
+    return {
+      status: 500,
+      body: { message: 'AppException: TEST update is down (Code: 500)' },
+    };
+  }
+  return { status: 200, body: {} };
+}
 function answer(request: TransportRequest): TransportResponse {
   switch (request.key) {
     case 'login':
@@ -110,7 +192,9 @@ function answer(request: TransportRequest): TransportResponse {
       }
       return { status: 200, body: MOCK_USER };
     case 'getCallPlan':
-      return { status: 200, body: [] };
+      return callPlanAnswer(request);
+    case 'updateVisits':
+      return updateVisitsAnswer(request);
     case 'visitStats':
       return { status: 200, body: { visits_completed: 7 } };
     case 'locationSearch':
@@ -131,4 +215,7 @@ function answer(request: TransportRequest): TransportResponse {
 
 /** Answers every call from memory. No network is touched. */
 export const mockTransport: Transport = request =>
-  Promise.resolve(answer(request));
+  request.key === 'updateVisits' &&
+  (request.form.username ?? '').toLowerCase() === MOCK_HELD_USER
+    ? new Promise<TransportResponse>(() => undefined)
+    : Promise.resolve(answer(request));
