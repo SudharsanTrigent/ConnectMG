@@ -17,9 +17,9 @@ Upstream inputs: `unit-of-work.md`, `unit-of-work-dependency.md`, `components.md
 | C1 | Session context and server signal | U1 | U2, U4, U5, U6, U7 | TypeScript interface and signal |
 | C2 | Server gateway (Write Guard) | U1 | U1, U2, U4, U5, U6, U7 | TypeScript interface |
 | C3 | Theme tokens | U1 | every screen Unit | TypeScript interface |
-| C4 | Location | U2 | U4, U7 | TypeScript interface |
-| C5 | Agent directory | U2 | U4, U5, U6, U7 | TypeScript interface |
-| C6 | Metrics | U2 | U6 | TypeScript interface |
+| C4 | Location | U1 | U2, U4, U7 | TypeScript interface |
+| C5 | Agent directory | U1 | U2, U4, U5, U6, U7 | TypeScript interface |
+| C6 | Metrics | U2 | U4, U6 | TypeScript interface |
 | C7 | Call plan lookup for check-in | U4 | U7 | TypeScript interface |
 | C8 | Scheduler state | U4 | U5 | TypeScript interface |
 | C9 | Check-in port | U7 | U6 | TypeScript interface |
@@ -112,7 +112,7 @@ interface ThemeProvider {
 
 - No screen writes a color value directly. Owner: U1 (Theme).
 
-## C4 Location (U2)
+## C4 Location (U1)
 
 ```typescript
 type PermissionState = 'granted' | 'foregroundOnly' | 'denied' | 'unknown';
@@ -127,9 +127,9 @@ interface LocationProvider {
 ```
 
 - Error behavior: a refused permission returns `notAllowed` with a plain reason, so callers show a message and keep working.
-- Owner: U2 (Location).
+- Owner: U1 (Location), following `unit-of-work.md`. The members marked "added by U2" were written during U2's design work and stay as they are; a change to them is now a change to U1's contract.
 
-## C5 Agent Directory (U2)
+## C5 Agent Directory (U1)
 
 ```typescript
 interface AgentSummary {
@@ -164,7 +164,7 @@ interface AgentDirectory {
 - `AgentRecord` and `AgentChange` follow the agent record and update fields in `api-documentation.md` (R7, W5 to W10); `AgentChange` sends changed fields only, with premium volume padded to 12 digits.
 - Behavior: one in-memory cache per server, cleared on `serverChanged` and refreshed after `update`.
 - Error behavior: `update` in a development build returns `blockedByGuard`. A search with a radius outside 10 to 1000 returns `invalid` with the field `radius`.
-- Owner: U2 (Agents).
+- Owner: U1 (Agents read side), following `unit-of-work.md`: search, record, cache and the recently viewed members. `update` is built by U6, which owns agent edits. The members marked "added by U2" stay as they are; a change to them is now a change to U1's contract.
 
 ## C6 Metrics (U2)
 
@@ -181,6 +181,7 @@ interface MetricsProvider {
 
 - Error behavior: a failed read returns a failure and the caller keeps the previous value. Owner: U2 (Metrics).
 - Changed by U2 Functional Design: only Home calls `repStats`, `visitCounts` and `goals`; U6 uses only `agentProduction`, which is unchanged.
+- U4 also uses `visitCounts` and the `Goal` type for the Goals visits overlay on Home (`useVisitCounts.ts`, `GoalsCard.tsx`). The Units plan records U4 as depending on U1 only, so U4 relies on this Metrics code as it already stands in the project; U2 keeps `visitCounts` and `Goal` working for U4. See Open Items.
 
 ## C7 Call Plan Lookup for Check-in (U4)
 
@@ -256,7 +257,8 @@ The Google key comes from build-time configuration and is never in code or docum
 
 ## Open Items
 
-- **U7 needs U4.** C7 shows U7 needs today's plan from U4, but the approved edge block has no `u7-checkin` to `u4-callplan-search-and-schedule` edge. Delivery Planning and Construction should treat the edge as present, or the lookup moves to a Unit that U7 already depends on. This is the same gap the Units review raised (R-01).
+- **U7 needs U4.** C7 shows U7 needs today's plan from U4, but the approved edge block has no `u7-checkin` to `u4-callplan-search-and-schedule` edge. Delivery Planning and Construction should treat the edge as present, or the lookup moves to a Unit that U7 already depends on.
+- **U4 uses U2's Metrics.** C6 shows U4 calls `visitCounts` and uses `Goal`, and U2 owns Metrics, but the approved edge block has U4 depending on U1 only. This was accepted as a risk when the Units plan was approved: U2 must keep `visitCounts`, `Goal` and U4's changes to `HomeScreen.tsx` and `GoalsCard.tsx` working, and U4's tests must stay green when U2 lands.
 - ADR-006 (callers pass the logins to the guard) is replaced by the rule above: callers pass only the server code. `decisions.md` is not edited here.
 - The radius unit, the Goals targets and the header search have no confirmed contract.
 
