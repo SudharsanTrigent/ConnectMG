@@ -50,6 +50,7 @@ Why this is asked: with one app, one repo and 2 developers there are no separate
 - Failures: every provider call returns a value or a typed failure, and nothing is thrown across a boundary (Q2)
 - Server switch: Session publishes a "server changed" signal that Agents, Metrics and the screens listen to (Q3)
 - Changes: a contract change needs both developers' review in the pull request and an update to the contract summary in the same pull request, with no version numbers (Q4)
+- Ownership follows the approved Units plan (`unit-of-work.md`): Location (C4) and the agent directory (C5) are now owned by U1 instead of U2; Metrics (C6) stays with U2, and U4 is added as a user of it for the Goals visits
 
 Does this all look correct before I generate the artifact?
 
