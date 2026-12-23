@@ -8,6 +8,7 @@ import { useCallPlan } from '../providers/CallPlanProvider';
 import { useTheme } from '../providers/ThemeProvider';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
+import { ProspectsScreen } from '../screens/prospects/ProspectsScreen';
 import { CallPlanStack } from './CallPlanStack';
 import type { RootStackParamList, TabParamList } from './types';
 
@@ -30,7 +31,7 @@ const ProspectsHeader = () => <TabHeader title="Prospects" />;
 const CallPlanHeader = () => <TabHeader title="Call Plan" />;
 const SummaryHeader = () => <TabHeader title="Summary" />;
 
-const ProspectsTab = () => <PlaceholderScreen name="Prospects" />;
+const ProspectsTab = () => <ProspectsScreen />;
 const CallPlanTab = () => <CallPlanStack />;
 
 // The call plan copy is refreshed when Home gains focus (W7); a recent one is kept.

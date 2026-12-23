@@ -2,6 +2,7 @@
 > This file is kept up to date automatically while the stage runs.
 
 ## Interpretations
+- 2026-12-23T07:19:54Z — Kept Flutter's storage keys (prospectData_files, prospectData_selected, prospectData_<name>) and added prospectData_columns for the Q5 choice, so U1's existing sign-out rule keeps all prospect data without a change to U1.
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 
 ## Deviations
