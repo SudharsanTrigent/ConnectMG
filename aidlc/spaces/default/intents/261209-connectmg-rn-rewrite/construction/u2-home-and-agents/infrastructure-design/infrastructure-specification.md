@@ -7,7 +7,7 @@ Inputs: `performance-design.md`, `security-design.md` and `logical-components.md
 | Networking | Outbound HTTPS form calls through the U1 gateway: visit stats (R4), location search (R5), name search (R6), agent access (R7) and reports (R8). All are reads. Inbound traffic: none. | Functional-spec W2 to W7. |
 | Storage strategy | On the tablet only: the recently viewed lists in AsyncStorage (two keys, one per server). The position, the agent record cache and the search results are in memory only. | security-design: Stored Data, Position. |
 | Build kinds | Unchanged from U1: development and release. The Jest run is not a build and mocks every call. | U1 Q1 A. |
-| Settings files | Unchanged. U2 adds named app settings (not secrets) for the Goals targets (30 and 130), the search row limit (50), the search wait (400 ms), the position limits (5 s) and the 5-minute reload age. They live in the app settings file with the other non-secret settings. | functional-spec W3; performance-design. |
+| Settings files | Unchanged. U2 adds named app settings (not secrets) for the Goals targets (30 and 130), the search row limit (50), the search wait (400 ms) and the position limits (5 s). Home reloads every time it comes back into view (NFR Design Q1 B), so no reload age is set. They live in the app settings file with the other non-secret settings. | functional-spec W3; performance-design. |
 | Native setup | Android: fine and coarse location permissions in the manifest, no background permission. iOS: `NSLocationWhenInUseUsageDescription` with "ConnectMG uses your location to show agents near you.", and `pod install` on macOS. Checked by hand on one Android tablet and one iPad before the checkpoint approval, with the result noted in the code summary (Q1 A). | tech-stack-decisions, NFR1.3. |
 | Environments | No server environments of our own. In a development build every call here is a read, so all of them reach TX or FL. Tests use mocks only. | Project rules, NFR1.5. |
 | IaC approach | None. | No infrastructure to provision. |
@@ -25,8 +25,9 @@ No database, cache service, queue, search service, CDN, DNS or load balancer is 
 ## Shared Infrastructure
 | Shared Resource | Owner Unit | Consumer Units | Access Boundary |
 |-----------------|------------|----------------|-----------------|
-| Location provider (C4) and the held position | U2 | U4, U7 | TypeScript interface C4; `currentPosition()` always reads a fresh position |
-| Agent Directory (C5): search, record cache, recently viewed | U2 | U4, U6, U7 | TypeScript interface C5 |
+| Location provider (C4) and the held position | U1 (moved from U2 in the Units re-plan) | U2, U4, U7 | TypeScript interface C4; `currentPosition()` always reads a fresh position |
+| Agent Directory (C5): search and record cache | U1 (read side, moved from U2 in the Units re-plan) | U2, U4, U6, U7 | TypeScript interface C5 |
+| Agent Directory (C5): recently viewed lists | U2 | U6 | TypeScript interface C5 |
 | Metrics (C6) | U2 | U6 (agent production only) | TypeScript interface C6 |
 | Mock fixtures for R4 to R8 | U2 | U4, U6, U7 tests | The shared fixtures folder from U1 |
 ## Traceability
@@ -34,3 +35,4 @@ See `traceability.json`. Requirements that need a resource or setting map to the
 ## Assumptions & Open Questions
 - The exact storage key names for the two recently viewed lists are set in Code Generation; the old Flutter names are used as a guide. [assumption]
 - The iOS part of the native setup can only be done on macOS. [assumption]
+- The iOS build is not working yet (the iOS project uses Swift Package Manager, which cannot build four of the app's native libraries), so the iPad part of the hand check waits for that separate change. [assumption]

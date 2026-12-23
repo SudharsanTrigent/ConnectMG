@@ -11,7 +11,9 @@
   "base_oid": "352a6e0e2c3da338908f910915a233d7efca43c5",
   "integration_ref": "refs/remotes/origin/develop",
   "claim_ref": "refs/heads/claim/c548703c/u2-home-and-agents",
-  "predecessor_oid": null,
+  "predecessor_oid": "8641ecbb07ff272f6426392c665c67ff56acf0a3",
   "gate_rhythm": "per-stage",
-  "audit_shard": "tslc1915-900cb9225001.md"
+  "audit_shard": "tslc1915-900cb9225001.md",
+  "candidate_tree_oid": "457677a58cbe446e7432b957901d882441628b1f",
+  "candidate_head_oid": "e854be995e260763732c0fee3cecaeb7ee093ad1"
 }
