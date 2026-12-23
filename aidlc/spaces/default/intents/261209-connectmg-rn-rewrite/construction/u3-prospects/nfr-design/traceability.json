@@ -1,0 +1,18 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-prospects",
+  "upstream_ids": ["NFR7.1", "NFR7.2", "NFR7.3", "NFR7.4", "NFR5.1", "NFR6.1", "NFR6.2", "NFR6.4", "NFR6.3", "NFR1.1", "NFR1.2"],
+  "coverage": [
+    { "id": "NFR7.1", "status": "OK", "target": "performance-design.md Import: one async job with a per-step budget within 3 seconds" },
+    { "id": "NFR7.2", "status": "OK", "target": "performance-design.md Search, Sort and Paging: in-memory TableQuery with precomputed search text and index order" },
+    { "id": "NFR7.3", "status": "OK", "target": "performance-design.md Opening the Tab: one read per selection, page-only rendering, virtualised list for All" },
+    { "id": "NFR7.4", "status": "OK", "target": "performance-design.md Import: loading state from step 1 to step 7, every step ends in the table or a message (reworded in Q2)" },
+    { "id": "NFR5.1", "status": "OK", "target": "performance-design.md Platforms and logical-components.md Native Modules" },
+    { "id": "NFR6.1", "status": "OK", "target": "security-design.md No Network: restricted imports and globals, network fakes that fail the test" },
+    { "id": "NFR6.2", "status": "OK", "target": "security-design.md No Network: data leaves only through Linking on the rep's tap" },
+    { "id": "NFR6.4", "status": "OK", "target": "security-design.md Safe Links: LinkBuilder rules per link" },
+    { "id": "NFR6.3", "status": "OK", "target": "security-design.md Keeping Data on the Tablet: prospectData_ keys kept through sign-out, cache copy deleted" },
+    { "id": "NFR1.1", "status": "OK", "target": "security-design.md Logging: one prospects.importFailed event with the failure kind only" },
+    { "id": "NFR1.2", "status": "OK", "target": "security-design.md Logging: no secret used, credential search and lint run" }
+  ]
+}

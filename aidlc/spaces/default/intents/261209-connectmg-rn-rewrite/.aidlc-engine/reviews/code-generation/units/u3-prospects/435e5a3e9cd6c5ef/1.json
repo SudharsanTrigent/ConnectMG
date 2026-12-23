@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "stage": "code-generation",
+  "unit": "u3-prospects",
+  "workflow": null,
+  "attempt": "435e5a3e9cd6c5ef",
+  "iteration": 1,
+  "reviewer": "aidlc-architecture-reviewer-agent",
+  "verdict": "READY",
+  "request_id": "review:e368d7ba1644690d7e9e76443dff6bf0",
+  "request_challenge": null,
+  "artifact_fingerprint": "sha256:6f0effa1f68b58e78c62fca56f308d0bd410b0d069d9ab43e7f4bef38d5ea40d",
+  "source_fingerprint": "4d5fb81d2aa5fd6e3323db0fc9995490ab439aaba0a87d992337dde382a678de",
+  "unit_source_fingerprint": "sha256:faf0f95ed37a52c9f34c8888a5d299f78597203a166031ed9faeea017b9bebb9",
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/code-generation/code-generation-plan.md > Step 1 feasibility check (ticked) and code-summary.md > exceljs Feasibility Result",
+      "finding": "Step 1 is ticked, but its check was not run as the plan wrote it. The plan requires running the 1,000-row file through `exceljs` on an Android emulator and an iPad simulator, and stopping to ask the person if it fails. The summary says neither was run. The substitute evidence is a Metro bundle, a `hermesc` syntax compile, and a Node parse of about 70 ms. None of these runs `exceljs.min.js` under Hermes, which is where Node-only globals would fail at run time. The Hermes parse time against the 1.5 s budget and the 3 s import budget (NFR7.1) is also unmeasured. The whole import path, which is the core of US5.1, therefore rests on an unverified library choice.",
+      "required_action": "Treat the Step 1 box as open until `.xlsx` parsing is shown on a device or simulator under Hermes. Run it at the Step 12 device check, first thing, using the 1,000-row file, and record the time. If it fails or is over 1.5 s, switch to SheetJS as the plan names.",
+      "status": "New"
+    },
+    {
+      "id": "R-02",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/code-generation/traceability.json",
+      "finding": "The file was written by hand. The generating command was denied, so the upstream list was taken from the design by the builder rather than produced by the tool.",
+      "required_action": "Re-run the traceability sensor or command on the person's side to confirm the upstream ID list and coverage rows.",
+      "status": "New"
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "src/data/prospects/prospectStore.ts > rowsKey and src/data/localStore.ts > store.failure logging",
+      "finding": "The row key `prospectData_<name>` embeds the file name. The code is safe today because `localStore` logs `store.failure` with no key, but nothing in the Unit's tests pins that a failing write cannot put the key (and so the file name) in a log line if `localStore` later adds one. The Unit's log-spy test only covers its own hook.",
+      "required_action": "Add an assertion that a failed row write logs `store.failure` with no key or name in the arguments.",
+      "status": "New"
+    }
+  ],
+  "derived_findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/code-generation/code-generation-plan.md > Step 1 feasibility check (ticked) and code-summary.md > exceljs Feasibility Result",
+      "finding": "Step 1 is ticked, but its check was not run as the plan wrote it. The plan requires running the 1,000-row file through `exceljs` on an Android emulator and an iPad simulator, and stopping to ask the person if it fails. The summary says neither was run. The substitute evidence is a Metro bundle, a `hermesc` syntax compile, and a Node parse of about 70 ms. None of these runs `exceljs.min.js` under Hermes, which is where Node-only globals would fail at run time. The Hermes parse time against the 1.5 s budget and the 3 s import budget (NFR7.1) is also unmeasured. The whole import path, which is the core of US5.1, therefore rests on an unverified library choice.",
+      "required_action": "Treat the Step 1 box as open until `.xlsx` parsing is shown on a device or simulator under Hermes. Run it at the Step 12 device check, first thing, using the 1,000-row file, and record the time. If it fails or is over 1.5 s, switch to SheetJS as the plan names.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-02",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/code-generation/traceability.json",
+      "finding": "The file was written by hand. The generating command was denied, so the upstream list was taken from the design by the builder rather than produced by the tool.",
+      "required_action": "Re-run the traceability sensor or command on the person's side to confirm the upstream ID list and coverage rows.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "src/data/prospects/prospectStore.ts > rowsKey and src/data/localStore.ts > store.failure logging",
+      "finding": "The row key `prospectData_<name>` embeds the file name. The code is safe today because `localStore` logs `store.failure` with no key, but nothing in the Unit's tests pins that a failing write cannot put the key (and so the file name) in a log line if `localStore` later adds one. The Unit's log-spy test only covers its own hook.",
+      "required_action": "Add an assertion that a failed row write logs `store.failure` with no key or name in the arguments.",
+      "status": "New",
+      "introduced_in_review": true
+    }
+  ],
+  "body": "## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-23T09:13:45Z\n**Iteration:** 1\n**Verdict Dictated:** no\n\n### Findings\n\n**Prior findings**\n\n| ID | Now | Severity | Note |\n|---|---|---|---|\n\n**New findings**\n\n| Severity | Location | Finding | Required action |\n|---|---|---|---|\n| Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/code-generation/code-generation-plan.md > Step 1 feasibility check (ticked) and code-summary.md > exceljs Feasibility Result | Step 1 is ticked, but its check was not run as the plan wrote it. The plan requires running the 1,000-row file through `exceljs` on an Android emulator and an iPad simulator, and stopping to ask the person if it fails. The summary says neither was run. The substitute evidence is a Metro bundle, a `hermesc` syntax compile, and a Node parse of about 70 ms. None of these runs `exceljs.min.js` under Hermes, which is where Node-only globals would fail at run time. The Hermes parse time against the 1.5 s budget and the 3 s import budget (NFR7.1) is also unmeasured. The whole import path, which is the core of US5.1, therefore rests on an unverified library choice. | Treat the Step 1 box as open until `.xlsx` parsing is shown on a device or simulator under Hermes. Run it at the Step 12 device check, first thing, using the 1,000-row file, and record the time. If it fails or is over 1.5 s, switch to SheetJS as the plan names. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/code-generation/traceability.json | The file was written by hand. The generating command was denied, so the upstream list was taken from the design by the builder rather than produced by the tool. | Re-run the traceability sensor or command on the person's side to confirm the upstream ID list and coverage rows. |\n| Minor | src/data/prospects/prospectStore.ts > rowsKey and src/data/localStore.ts > store.failure logging | The row key `prospectData_<name>` embeds the file name. The code is safe today because `localStore` logs `store.failure` with no key, but nothing in the Unit's tests pins that a failing write cannot put the key (and so the file name) in a log line if `localStore` later adds one. The Unit's log-spy test only covers its own hook. | Add an assertion that a failed row write logs `store.failure` with no key or name in the arguments. |\n\n### Validation Tool Results\n\n| Tool | Result | Interpretation |\n|---|---|---|\n| `npx jest --coverage=false --runInBand __tests__/u3-prospects` | PASS: 12 suites, 104 tests, 0 failures | Matches the summary. |\n| `npm run lint` | 0 errors, 74 warnings (existing `no-bitwise` and `no-void` kinds in `sha256.ts`, `planningStore.ts`, `callPlanLookup.ts`, `callPlanServices.ts`, `scheduler.ts`; none in U3 files) | The U3 code adds no warnings. I ran the override against scratch input on stdin (nothing written to disk). `axios`, `fetch`, `ReactNativeBlobUtil.fetch` and `.config` and `globalThis.fetch` all raise errors under `src/**/prospects/**`. NFR6.1 is enforced at lint time. |\n| `npm run typecheck` | PASS, exit 0 | No type errors. |\n\n### Points checked\n\n- Header matching: blank header cells never match (`h !== ''`), exact matching comes before containment, and one column serves one field. This matches W1 steps 4 to 6.\n- Cell text, search from 3 characters in four fields, sort limited to four columns with ties in file order, link encoding, and phone digits with a leading plus all follow the functional spec.\n- `fileReader.readCopy` deletes the cache copy in `finally`, so it is removed on success and on failure.\n- `saveImportedFile` rolls back a failed write and restores the old rows on a same-name replace.\n- Edits to shared files are limited to what the plan names: `base64.ts` gains `fromBase64` (declared as a deviation), `logger.ts` gains one event, and `MainTabs.tsx` swaps the placeholder. `jest.config.js` gains the U3 setup file, the documents package and the `exceljs` mapper. `package.json` gains the five packages. `fromBase64` decodes correctly for length remainders 2 and 3.\n- The `exceljs` Jest mapper matches Metro's `browser` field (`./dist/exceljs.min.js`), so test and app load the same bundle.\n\n### Summary\n\nThe code, tests, lint override and shared-file changes match the plan and the design, and the run results back that up. The one open risk is that `exceljs` was never run under Hermes on a device. It is a Major finding to close at the device check, and it does not block a build a developer could finish from the document.\n",
+  "recorded_at": "2026-12-23T09:18:01Z"
+}

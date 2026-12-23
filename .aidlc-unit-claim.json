@@ -11,7 +11,9 @@
   "base_oid": "e6ed3fdd116cfe866ae73b721ce00584d20e8b02",
   "integration_ref": "refs/remotes/origin/develop",
   "claim_ref": "refs/heads/claim/c548703c/u3-prospects",
-  "predecessor_oid": null,
+  "predecessor_oid": "b2d7bbffc00bda9168f7cdb55ed7f1151106ce9d",
   "gate_rhythm": "per-stage",
-  "audit_shard": "tslc1915-f74a3c4ac8d3.md"
+  "audit_shard": "tslc1915-f74a3c4ac8d3.md",
+  "candidate_tree_oid": "a542aa4aa95d655a906065df2f12d99653138de3",
+  "candidate_head_oid": "61ba9b4aab726f2243c443825dbac38067620db7"
 }
