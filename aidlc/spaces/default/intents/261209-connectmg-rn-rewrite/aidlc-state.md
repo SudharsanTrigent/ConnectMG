@@ -149,15 +149,15 @@
 
 ## Unit Progress
 <!-- Derived, engine-owned projection; routing ignores hand edits. -->
-| unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] |
-| u2-home-and-agents | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
-| u3-prospects | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] |
-| u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate | merged |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
+| u2-home-and-agents | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] | [ ] |
+| u3-prospects | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
+| u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
+| u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
