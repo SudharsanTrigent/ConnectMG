@@ -13,6 +13,9 @@ export type LogEvent =
   | 'session.signIn'
   | 'session.signOut'
   | 'session.switch'
+  | 'route.failure'
+  | 'plan.failure'
+  | 'plan.dropped'
   | 'store.failure'
   | 'theme.saveFailed';
 

@@ -1,24 +1,19 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CallPlanHomeScreen } from '../screens/callPlan/CallPlanHomeScreen';
+import { OptimizeRoutesScreen } from '../screens/callPlan/OptimizeRoutesScreen';
 import { SearchResultsScreen } from '../screens/callPlan/SearchResultsScreen';
 import { SetRegionScreen } from '../screens/callPlan/SetRegionScreen';
+import { WorkScreen } from '../screens/callPlan/WorkScreen';
 import type { CallPlanStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<CallPlanStackParamList>();
 
-interface Props {
-  /** Hands a week to the Work view (U5). */
-  onWork?: (weekStart: string) => void;
-  /** Hands the scheduler to Optimize Routes (U5). */
-  onOptimize?: () => void;
-}
-
 /**
- * The Call Plan tab: home, Set Region and Search Results with back pills.
- * Work and Optimize Routes belong to U5; their handlers come in as props.
+ * The Call Plan tab: home, Set Region, Search Results, Optimize Routes and Work,
+ * each with a back pill. A plan sent in a release build returns to home.
  */
-export function CallPlanStack({ onWork, onOptimize }: Props) {
+export function CallPlanStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="CallPlanHome">
@@ -30,7 +25,7 @@ export function CallPlanStack({ onWork, onOptimize }: Props) {
             onEdit={weekStart =>
               navigation.navigate('SearchResults', { weekStart, mode: 'edit' })
             }
-            onWork={onWork}
+            onWork={weekStart => navigation.navigate('Work', { weekStart })}
           />
         )}
       </Stack.Screen>
@@ -54,7 +49,37 @@ export function CallPlanStack({ onWork, onOptimize }: Props) {
                 : navigation.navigate('SetRegion', route.params)
             }
             onRefine={() => navigation.navigate('SetRegion', route.params)}
-            onOptimize={onOptimize}
+            onOptimize={() =>
+              navigation.navigate('OptimizeRoutes', route.params)
+            }
+            onPlanSent={() => navigation.popToTop()}
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name="OptimizeRoutes">
+        {({ navigation, route }) => (
+          <OptimizeRoutesScreen
+            weekStart={route.params.weekStart}
+            mode={route.params.mode}
+            onBack={() => navigation.goBack()}
+            onDone={() => navigation.popToTop()}
+            // The back gesture is off while a create or update call runs.
+            onSendingChange={sending =>
+              navigation.setOptions({ gestureEnabled: !sending })
+            }
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name="Work">
+        {({ navigation, route }) => (
+          <WorkScreen
+            weekStart={route.params.weekStart}
+            onBack={() =>
+              navigation.canGoBack()
+                ? navigation.goBack()
+                : navigation.navigate('CallPlanHome')
+            }
+            onWeekChange={weekStart => navigation.setParams({ weekStart })}
           />
         )}
       </Stack.Screen>

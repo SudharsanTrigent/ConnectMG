@@ -9,7 +9,13 @@ import {
   screenText,
   type,
 } from '../../u1-app-skeleton/presentation/helpers';
-import { summary, TEST_USERNAME } from '../fixtures';
+import {
+  planBody,
+  R3_ONE_WEEK,
+  summary,
+  TEST_USERNAME,
+  visitRow,
+} from '../fixtures';
 import { fromPage, liveInstances, sentTo } from '../mocks/webview';
 import { renderCallPlan, settleAll, unmountAll } from './harness';
 
@@ -165,21 +171,34 @@ describe('Search Results', () => {
     expect(has(renderer, 'scheduled-row-900102')).toBe(true);
   });
 
-  it('removes a saved visit on the tablet with the development notice and no re-read', async () => {
-    const { renderer, requests } = await render('edit');
+  it('in a development build removes a saved visit by sending updateVisits, with no notice, and re-reads the week', async () => {
+    let removed = false;
+    const { renderer, requests } = await render('edit', {
+      decide: request => {
+        if (request.key === 'updateVisits') {
+          removed = true;
+          return { ok: true };
+        }
+        if (request.key === 'getCallPlan') {
+          return removed
+            ? planBody([['2026-12-16', visitRow('7002', '900102')]])
+            : R3_ONE_WEEK;
+        }
+        return {};
+      },
+    });
     await settleAll();
     const readsBefore = requests.filter(r => r.key === 'getCallPlan').length;
     await press(renderer, 'remove-900101');
     await settleAll();
     expect(has(renderer, 'scheduled-row-900101')).toBe(false);
-    expect(has(renderer, 'dev-notice')).toBe(true);
-    expect(screenText(renderer)).toContain(
-      'This change was not sent to the server because this is a development build.',
-    );
-    expect(requests.some(r => r.key === 'updateVisits')).toBe(false);
-    expect(requests.filter(r => r.key === 'getCallPlan')).toHaveLength(
-      readsBefore,
-    );
+    expect(has(renderer, 'dev-notice')).toBe(false);
+    expect(screenText(renderer)).not.toContain('development build');
+    const sent = requests.filter(r => r.key === 'updateVisits');
+    expect(sent).toHaveLength(1);
+    expect(
+      requests.filter(r => r.key === 'getCallPlan').length,
+    ).toBeGreaterThan(readsBefore);
   });
 
   it('enables Optimize Routes only with an agent scheduled and hands over on tap', async () => {

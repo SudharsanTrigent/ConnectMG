@@ -23,7 +23,12 @@ const KEPT_KEYS = new Set<string>([
   KEY_THEME_MODE,
   KEY_SERVER_CODE,
 ]);
-const KEPT_PREFIXES = ['prospectData_', 'call_plan_work_checked_agents_'];
+// `callPlanTicks:` keeps the Work view ticks (U5, NFR1.13): the decided exception to AC2.5.1.
+const KEPT_PREFIXES = [
+  'prospectData_',
+  'call_plan_work_checked_agents_',
+  'callPlanTicks:',
+];
 
 export function survivesSignOut(key: string): boolean {
   return KEPT_KEYS.has(key) || KEPT_PREFIXES.some(p => key.startsWith(p));
@@ -71,6 +76,16 @@ export async function removeTexts(keys: string[]): Promise<void> {
     await AsyncStorage.removeMany(keys);
   } catch {
     log('warn', 'store.failure');
+  }
+}
+
+/** Lists every saved key; a failure is logged and gives an empty list (used by the U5 tick cleanup). */
+export async function listKeys(): Promise<string[]> {
+  try {
+    return [...(await AsyncStorage.getAllKeys())];
+  } catch {
+    log('warn', 'store.failure');
+    return [];
   }
 }
 

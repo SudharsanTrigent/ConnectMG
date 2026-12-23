@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { DAY_NAMES } from '../../domain/callPlan';
+import { DAYS, DAY_NAMES } from '../../domain/callPlan';
 import type { Day, ScheduledAgent, SchedulerDays } from '../../domain/callPlan';
 import type { ThemeTokens } from '../../domain/theme';
 import { weekLabel } from '../../domain/weeks';
@@ -88,7 +88,13 @@ interface Props {
   onRetryRemove: () => void;
   onRefine: () => void;
   onOptimize: () => void;
+  /** Update Call Plan in Edit mode: sends the week in the rep's own order (U5). */
+  onUpdate?: () => void;
+  /** True while a create or update call runs: both plan buttons are disabled. */
+  updating?: boolean;
 }
+
+export const MSG_ADD_SOME_AGENTS = 'Please add some agents';
 
 /** The week's scheduler: week switcher, day chips with counts, the day's agents (W5). */
 export function SchedulerCard(props: Props) {
@@ -109,6 +115,15 @@ export function SchedulerCard(props: Props) {
   } = props;
   const list = days[selectedDay];
   const ready = weekState === 'ready';
+  const updating = props.updating === true;
+  const [hint, setHint] = useState(false);
+  const isEmpty = ready && DAYS.every(day => counts[day] === 0);
+  // A tap on a disabled plan button explains why in one line (W1 step 3).
+  const explain = () => {
+    if (isEmpty) {
+      setHint(true);
+    }
+  };
   return (
     <View testID="scheduler-card" style={styles.card}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -224,19 +239,47 @@ export function SchedulerCard(props: Props) {
           ) : null}
         </>
       ) : null}
+      {hint && isEmpty ? (
+        <Text testID="scheduler-hint" style={styles.message}>
+          {MSG_ADD_SOME_AGENTS}
+        </Text>
+      ) : null}
       <View style={styles.buttons}>
         <PillButton
           testID="refine-search"
           label="Refine Search"
           variant="secondary"
+          disabled={updating}
           onPress={props.onRefine}
         />
-        <PillButton
-          testID="optimize-routes"
-          label="Optimize Routes"
-          disabled={!canOptimize}
-          onPress={props.onOptimize}
-        />
+        <Pressable
+          testID="optimize-routes-tap"
+          accessible={false}
+          onPress={explain}
+        >
+          <PillButton
+            testID="optimize-routes"
+            label="Optimize Routes"
+            variant={mode === 'edit' ? 'secondary' : 'primary'}
+            disabled={!canOptimize || updating}
+            onPress={props.onOptimize}
+          />
+        </Pressable>
+        {mode === 'edit' ? (
+          <Pressable
+            testID="update-plan-tap"
+            accessible={false}
+            onPress={explain}
+          >
+            <PillButton
+              testID="update-plan"
+              label="Update Call Plan"
+              busy={updating}
+              disabled={!canOptimize || updating}
+              onPress={props.onUpdate}
+            />
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

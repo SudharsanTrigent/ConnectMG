@@ -1,12 +1,13 @@
 import type { ServerCode } from '../core/result';
 import type { PlannedVisit } from '../domain/callPlan';
+import type { PlanDay } from '../domain/createPlan';
 import { dayOfDate, parseDayKey } from '../domain/weeks';
 import type { ServerCall } from './gateway';
 
 /**
  * Builds the getCallPlan (R3) and updateVisits (W2) forms and maps the plan
  * answer (functional-spec W1, W5; NFR1.1, NFR1.3). Only these two forms are
- * built here; no createCallPlan. The parser throws on a shape it cannot read;
+ * built here, and createCallPlan (U5). The parser throws on a shape it cannot read;
  * the gateway turns that into the "could not be read" failure.
  */
 type Obj = Record<string, unknown>;
@@ -75,6 +76,28 @@ export function buildUpdateVisitsCall(
       action: 'updateVisits',
       username: username.toLowerCase(),
       visits: JSON.stringify(visits),
+    },
+  };
+}
+
+/**
+ * Creates the week's call plan (W4, U5): `payload` is the list of days with
+ * their visits (`{ id }` or `{ number }` only), sent as JSON text in `call_plan`.
+ * A write: the guard blocks it in development and test builds.
+ */
+export function buildCreateCallPlanCall(
+  serverCode: ServerCode,
+  username: string,
+  payload: PlanDay[],
+): ServerCall {
+  return {
+    serverCode,
+    path: '/callPlan/',
+    action: 'createCallPlan',
+    form: {
+      action: 'createCallPlan',
+      username: username.toLowerCase(),
+      call_plan: JSON.stringify(payload),
     },
   };
 }
