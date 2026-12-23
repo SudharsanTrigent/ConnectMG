@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "stage": "infrastructure-design",
+  "unit": "u2-home-and-agents",
+  "workflow": null,
+  "attempt": "435e5a3e9cd6c5ef",
+  "iteration": 1,
+  "reviewer": "aidlc-architecture-reviewer-agent",
+  "verdict": "READY",
+  "request_id": "review:66c3a182b9b25fa12891c2f17824251b",
+  "request_challenge": null,
+  "artifact_fingerprint": "sha256:903c18267f86e115d77b44cfd9a6e1add4e80b069cdc46d75114f5bd79cfd904",
+  "source_fingerprint": null,
+  "unit_source_fingerprint": null,
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Native setup and row Device support; cicd-pipeline.md > What Changes in the Checks for U2, row Native setup",
+      "finding": "The Native setup row and the CI/CD table still require a hand check on one Android tablet and one iPad before the checkpoint approval, and name `pod install` as a setup step. The Assumptions sections of both files say the iOS build does not work yet (the iOS project uses Swift Package Manager) and that the iPad check waits for a separate change. The two statements cannot both hold. A developer cannot meet the gate as written, and `pod install` is not the way this iOS project builds. The Device support row still promises iPadOS 16 as if it were verified.",
+      "required_action": "Rewrite the Native setup rows so the gate before approval is the Android tablet emulator check only, say who verifies iOS and when (in the separate iOS build change), and drop or qualify `pod install` and the iPadOS 16 claim until the iOS build works.",
+      "status": "New"
+    },
+    {
+      "id": "R-02",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/cicd-pipeline.md > Local Checks Before a Pull Request",
+      "finding": "The text says `check` runs lint, format:check, typecheck and test:coverage, and that `check` and `check:credentials` are new scripts added in Code Generation. In package.json, `check` also runs `check:map` (between typecheck and test:coverage), and both scripts already exist. A developer following the document would not know `check:map` is part of the gate.",
+      "required_action": "Update the table and the paragraph to list `check:map` in the order it runs, and describe the scripts as existing.",
+      "status": "New"
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Infrastructure Services and Shared Infrastructure",
+      "finding": "The Shared Infrastructure table says the Location provider (C4) is owned by U1 and moved from U2. The Infrastructure Services table still says the geolocation library is \"Added by this Unit\" and \"reached only through the Location source\", and the manifest and Info.plist changes are listed as U2 native setup. The mock fixtures for R5 to R7 (search and agent access) are listed as owned by U2 although the Agents read side moved to U1. Ownership of these resources is stated two ways.",
+      "required_action": "Record one owner per resource. If U2 installs the library and edits the manifest and Info.plist on U1's behalf, say so in the Shared Infrastructure table. State which Unit owns the R5 to R7 fixtures.",
+      "status": "New"
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Settings files; Shared Infrastructure, C4 row",
+      "finding": "src/config/settings.ts defines `POSITION_REUSE_MS` (4 minutes, reused by the Home load) and `RECENT_LIMIT`, but the Settings files row lists only the Goals targets, row limit, search wait and position limits of 5 s. The C4 row says `currentPosition()` always reads a fresh position, while the Home load reuses a position up to 4 minutes old.",
+      "required_action": "List the position reuse age and the recently viewed limit among the named settings. Say that Home may reuse the held position and that only `currentPosition()` itself reads fresh.",
+      "status": "New"
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Device support; infrastructure-design-questions.md > Q1",
+      "finding": "The design says a tablet without Google Play services is handled by the system location manager fallback. The Q1 reason asks for a check that this fallback works. The hand check lists only \"a position is read and the permission message shows\". The Android emulator normally has Play services, so nothing in the design exercises the fallback path.",
+      "required_action": "Add a named hand step for the no-Play-services path (for example an AOSP emulator image), or state that the fallback is covered only by the Jest mock.",
+      "status": "New"
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/monitoring-design.md > Metrics and KPIs, row Home block time",
+      "finding": "The 5 s target is measured \"against a server answering in 2 s\". The Environments row says all calls reach the real TX or FL servers, whose speed the team cannot set, and the mock transport has no stated delay. The method does not say how a 2 s server is produced.",
+      "required_action": "State that the run uses either the mock transport with a 2 s delay or the real server with its measured latency recorded next to the result.",
+      "status": "New"
+    }
+  ],
+  "derived_findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Native setup and row Device support; cicd-pipeline.md > What Changes in the Checks for U2, row Native setup",
+      "finding": "The Native setup row and the CI/CD table still require a hand check on one Android tablet and one iPad before the checkpoint approval, and name `pod install` as a setup step. The Assumptions sections of both files say the iOS build does not work yet (the iOS project uses Swift Package Manager) and that the iPad check waits for a separate change. The two statements cannot both hold. A developer cannot meet the gate as written, and `pod install` is not the way this iOS project builds. The Device support row still promises iPadOS 16 as if it were verified.",
+      "required_action": "Rewrite the Native setup rows so the gate before approval is the Android tablet emulator check only, say who verifies iOS and when (in the separate iOS build change), and drop or qualify `pod install` and the iPadOS 16 claim until the iOS build works.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-02",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/cicd-pipeline.md > Local Checks Before a Pull Request",
+      "finding": "The text says `check` runs lint, format:check, typecheck and test:coverage, and that `check` and `check:credentials` are new scripts added in Code Generation. In package.json, `check` also runs `check:map` (between typecheck and test:coverage), and both scripts already exist. A developer following the document would not know `check:map` is part of the gate.",
+      "required_action": "Update the table and the paragraph to list `check:map` in the order it runs, and describe the scripts as existing.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Infrastructure Services and Shared Infrastructure",
+      "finding": "The Shared Infrastructure table says the Location provider (C4) is owned by U1 and moved from U2. The Infrastructure Services table still says the geolocation library is \"Added by this Unit\" and \"reached only through the Location source\", and the manifest and Info.plist changes are listed as U2 native setup. The mock fixtures for R5 to R7 (search and agent access) are listed as owned by U2 although the Agents read side moved to U1. Ownership of these resources is stated two ways.",
+      "required_action": "Record one owner per resource. If U2 installs the library and edits the manifest and Info.plist on U1's behalf, say so in the Shared Infrastructure table. State which Unit owns the R5 to R7 fixtures.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Settings files; Shared Infrastructure, C4 row",
+      "finding": "src/config/settings.ts defines `POSITION_REUSE_MS` (4 minutes, reused by the Home load) and `RECENT_LIMIT`, but the Settings files row lists only the Goals targets, row limit, search wait and position limits of 5 s. The C4 row says `currentPosition()` always reads a fresh position, while the Home load reuses a position up to 4 minutes old.",
+      "required_action": "List the position reuse age and the recently viewed limit among the named settings. Say that Home may reuse the held position and that only `currentPosition()` itself reads fresh.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Device support; infrastructure-design-questions.md > Q1",
+      "finding": "The design says a tablet without Google Play services is handled by the system location manager fallback. The Q1 reason asks for a check that this fallback works. The hand check lists only \"a position is read and the permission message shows\". The Android emulator normally has Play services, so nothing in the design exercises the fallback path.",
+      "required_action": "Add a named hand step for the no-Play-services path (for example an AOSP emulator image), or state that the fallback is covered only by the Jest mock.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/monitoring-design.md > Metrics and KPIs, row Home block time",
+      "finding": "The 5 s target is measured \"against a server answering in 2 s\". The Environments row says all calls reach the real TX or FL servers, whose speed the team cannot set, and the mock transport has no stated delay. The method does not say how a 2 s server is produced.",
+      "required_action": "State that the run uses either the mock transport with a 2 s delay or the real server with its measured latency recorded next to the result.",
+      "status": "New",
+      "introduced_in_review": true
+    }
+  ],
+  "body": "## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-23T11:59:00Z\n**Iteration:** 1\n**Verdict Dictated:** no\n\n### Findings\n\n**Prior findings**\n\n| ID | Now | Severity | Note |\n|---|---|---|---|\n\n**New findings**\n\n| Severity | Location | Finding | Required action |\n|---|---|---|---|\n| Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Native setup and row Device support; cicd-pipeline.md > What Changes in the Checks for U2, row Native setup | The Native setup row and the CI/CD table still require a hand check on one Android tablet and one iPad before the checkpoint approval, and name `pod install` as a setup step. The Assumptions sections of both files say the iOS build does not work yet (the iOS project uses Swift Package Manager) and that the iPad check waits for a separate change. The two statements cannot both hold. A developer cannot meet the gate as written, and `pod install` is not the way this iOS project builds. The Device support row still promises iPadOS 16 as if it were verified. | Rewrite the Native setup rows so the gate before approval is the Android tablet emulator check only, say who verifies iOS and when (in the separate iOS build change), and drop or qualify `pod install` and the iPadOS 16 claim until the iOS build works. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/cicd-pipeline.md > Local Checks Before a Pull Request | The text says `check` runs lint, format:check, typecheck and test:coverage, and that `check` and `check:credentials` are new scripts added in Code Generation. In package.json, `check` also runs `check:map` (between typecheck and test:coverage), and both scripts already exist. A developer following the document would not know `check:map` is part of the gate. | Update the table and the paragraph to list `check:map` in the order it runs, and describe the scripts as existing. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Infrastructure Services and Shared Infrastructure | The Shared Infrastructure table says the Location provider (C4) is owned by U1 and moved from U2. The Infrastructure Services table still says the geolocation library is \"Added by this Unit\" and \"reached only through the Location source\", and the manifest and Info.plist changes are listed as U2 native setup. The mock fixtures for R5 to R7 (search and agent access) are listed as owned by U2 although the Agents read side moved to U1. Ownership of these resources is stated two ways. | Record one owner per resource. If U2 installs the library and edits the manifest and Info.plist on U1's behalf, say so in the Shared Infrastructure table. State which Unit owns the R5 to R7 fixtures. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Settings files; Shared Infrastructure, C4 row | src/config/settings.ts defines `POSITION_REUSE_MS` (4 minutes, reused by the Home load) and `RECENT_LIMIT`, but the Settings files row lists only the Goals targets, row limit, search wait and position limits of 5 s. The C4 row says `currentPosition()` always reads a fresh position, while the Home load reuses a position up to 4 minutes old. | List the position reuse age and the recently viewed limit among the named settings. Say that Home may reuse the held position and that only `currentPosition()` itself reads fresh. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Device support; infrastructure-design-questions.md > Q1 | The design says a tablet without Google Play services is handled by the system location manager fallback. The Q1 reason asks for a check that this fallback works. The hand check lists only \"a position is read and the permission message shows\". The Android emulator normally has Play services, so nothing in the design exercises the fallback path. | Add a named hand step for the no-Play-services path (for example an AOSP emulator image), or state that the fallback is covered only by the Jest mock. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/monitoring-design.md > Metrics and KPIs, row Home block time | The 5 s target is measured \"against a server answering in 2 s\". The Environments row says all calls reach the real TX or FL servers, whose speed the team cannot set, and the mock transport has no stated delay. The method does not say how a 2 s server is produced. | State that the run uses either the mock transport with a 2 s delay or the real server with its measured latency recorded next to the result. |\n\n### Validation Tool Results\n\n| Tool | Result | Interpretation |\n|---|---|---|\n| Stage validation tools | Not run | None are listed for this stage in the brief. I checked the claims by hand against package.json, src/config/settings.ts, AndroidManifest.xml and Info.plist. |\n| Manifest and Info.plist check | PASS | ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION are present with no background permission. `NSLocationWhenInUseUsageDescription` has the stated text. |\n| package.json check | PARTIAL | `check` and `check:credentials` exist, and `react-native-geolocation-service` ^5.3.1 is installed. `check` includes `check:map`, which the document omits. |\n\n### Summary\n\nThe design is implementable for the Android path: no cloud resources, a clear storage plan, and accurate permission setup. The main gap is the native-check gate, which still requires an iPad check and `pod install` while the same files say the iOS build does not work. That should be corrected before the checkpoint. Zero Critical and one Major finding leaves the verdict READY.\n",
+  "recorded_at": "2026-12-23T12:00:36Z"
+}
