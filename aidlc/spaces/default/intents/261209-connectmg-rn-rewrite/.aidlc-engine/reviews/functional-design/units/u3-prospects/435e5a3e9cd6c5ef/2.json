@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "stage": "functional-design",
+  "unit": "u3-prospects",
+  "workflow": null,
+  "attempt": "435e5a3e9cd6c5ef",
+  "iteration": 2,
+  "reviewer": "aidlc-architecture-reviewer-agent",
+  "verdict": "READY",
+  "request_id": "review:aa209d3fea85ff5f9cc4849602193245",
+  "request_challenge": null,
+  "artifact_fingerprint": "sha256:3090ed75b6900804c3735b1e5d44efc7f3a1da0b3bd5a3186389448ac3de4609",
+  "source_fingerprint": null,
+  "unit_source_fingerprint": null,
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W1 step 4 (required column matching)",
+      "finding": "The spec copies Flutter's partial match (\"a header that contains the name or is contained in it\"). In `prospect_upload_repository_impl.dart` this is `requiredCol.contains(normalizedHeaders[i])`, which is true for an empty header cell and for any short fragment such as \"a\" or \"st\". A spreadsheet that has a blank header cell (common with trailing empty columns) and no County column would \"find\" County in the blank cell and import instead of being rejected, so AC5.1.2 is not reliably met. The spec also does not say that one column cannot satisfy two required fields, or which column wins when several partially match.",
+      "required_action": "State that blank header cells never match. Set a rule for the \"contained in it\" direction (for example a minimum length, or drop that direction). State that each column serves one field and that the first matching column in file order wins. Add a test case for a blank header cell with a missing County column.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-02",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > Data Shapes, Prospect (\"A number or date cell is kept as its text\")",
+      "finding": "\"Its text\" is not defined. Flutter uses the cell value's `toString()`. In a JavaScript spreadsheet reader the choices differ: a zip typed as a number loses a leading zero (02134 becomes 2134), a decimal can show as 10001.0, and a date can show as a serial number or a formatted string. These values feed the Zip sort (compared as text), the maps link (W7) and the detail sheet. A developer must guess, and two developers will choose differently.",
+      "required_action": "Define the text form for numeric and date cells. For example, use the formatted text shown in the spreadsheet cell, or the integer form for whole numbers, and say how a CSV number is kept. Add a fixture with a zip that has a leading zero.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-03",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/frontend-components.md > ProspectRow (and Component Hierarchy)",
+      "finding": "The Prospects mockup (`mockups.md` section 4) shows \"a rank badge (A, B, C)\" in the table. No component, prop or rule builds it. ProspectRow only \"shows the shown fields\", and the spec does not say how Rank renders as a badge, which values get which badge, or what a blank or other value (for example \"D\" or \"1\") looks like. Flutter has no badge, so the source of truth does not cover it.",
+      "required_action": "Add a RankBadge to the hierarchy. Define the values it recognizes, the theme tokens each uses, and the rendering for blank or unknown ranks. State whether the detail sheet shows the badge or plain text.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W2 step 4 and Error Handling, with Q6 (no row limit)",
+      "finding": "Prospect rows are kept as one string per file in the tablet store (`src/data/localStore.ts`, a key-value store). With no limit (Q6), a large file can write but later fail to read. W2 step 4 then shows an empty file with no message, which looks like silent data loss. The import failure message covers only a failed write. A same-name replace whose write fails is also not described (is the old file kept?).",
+      "required_action": "Show a message when stored rows cannot be read, instead of a silent empty file. State that a failed same-name replace leaves the old rows.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W5 step 4",
+      "finding": "\"Showing N results out of T\" does not define N. In Flutter, N is the number of rows on the current page and T is the total after search. The spec leaves a developer to guess.",
+      "required_action": "Define N as the number of rows on the current page and T as the rows after search.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W7 step 2 and 3",
+      "finding": "The link is called a \"Google Maps search link\" with no format. Flutter uses `https://www.google.com/maps/search/?api=1&query=<encoded address>`, opened externally. Opening the Google Maps app when installed, and the browser otherwise, depends on the link format and, on iPad, on declared URL schemes. The spec claims the behavior without naming the mechanism.",
+      "required_action": "Record the URL format, say the address is URL-encoded, and say how the app-or-browser choice is made on each platform.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-07",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W1 step 10 and State Transitions",
+      "finding": "A file that imports with zero data rows shows \"the empty table state\", but no message is given. \"No prospects yet\" is used for no file, and \"No prospects match your search\" for a search. Flutter shows a separate text for an empty file. Flutter also hides the sort controls when the file has fewer than 2 rows, and the spec says nothing about that.",
+      "required_action": "Give the empty-file message. State whether sort controls show for a file of 0 or 1 rows.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-08",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/traceability.json > upstream_ids",
+      "finding": "FR5.1 to FR5.5 and NFR6 are cited in the spec (US5.3 also names NFR6), but the traceability file lists only the AC IDs. NFR6 is not cited in the functional spec's Scope or Rules Summary (P11 cites FR5.5 only).",
+      "required_action": "Cite NFR6 next to P11 and the no-server boundary.",
+      "status": "Resolved"
+    },
+    {
+      "id": "R-09",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > Data Shapes, Cell text",
+      "finding": "The `.csv` rule says \"the cell exactly as written\" but does not say how quoted cells, embedded commas or line breaks, a leading byte-order mark, or a semicolon delimiter are read. A BOM would make the first header `\\ufeffagency`, which fails the exact match and only matches through the partial rule.",
+      "required_action": "Add one line: CSV follows standard quoting, a leading BOM is dropped, the delimiter is a comma. Add a BOM fixture.",
+      "status": "New"
+    },
+    {
+      "id": "R-10",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W6 step 6",
+      "finding": "Rank badge colors are only \"from the theme tokens (C3)\" and no token names are given for A, B and C. Code Generation must guess the mapping.",
+      "required_action": "Name the token for each of A, B and C, or record that the mapping is fixed in Code Generation against the Figma.",
+      "status": "New"
+    }
+  ],
+  "derived_findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W1 step 4 (required column matching)",
+      "finding": "The spec copies Flutter's partial match (\"a header that contains the name or is contained in it\"). In `prospect_upload_repository_impl.dart` this is `requiredCol.contains(normalizedHeaders[i])`, which is true for an empty header cell and for any short fragment such as \"a\" or \"st\". A spreadsheet that has a blank header cell (common with trailing empty columns) and no County column would \"find\" County in the blank cell and import instead of being rejected, so AC5.1.2 is not reliably met. The spec also does not say that one column cannot satisfy two required fields, or which column wins when several partially match.",
+      "required_action": "State that blank header cells never match. Set a rule for the \"contained in it\" direction (for example a minimum length, or drop that direction). State that each column serves one field and that the first matching column in file order wins. Add a test case for a blank header cell with a missing County column.",
+      "status": "Resolved",
+      "reviewer_note": "W1 step 4 now says a blank header cell never matches, exact matches come first, one column serves one field, and the blank-header-no-County fixture is listed in Test Notes.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-02",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > Data Shapes, Prospect (\"A number or date cell is kept as its text\")",
+      "finding": "\"Its text\" is not defined. Flutter uses the cell value's `toString()`. In a JavaScript spreadsheet reader the choices differ: a zip typed as a number loses a leading zero (02134 becomes 2134), a decimal can show as 10001.0, and a date can show as a serial number or a formatted string. These values feed the Zip sort (compared as text), the maps link (W7) and the detail sheet. A developer must guess, and two developers will choose differently.",
+      "required_action": "Define the text form for numeric and date cells. For example, use the formatted text shown in the spreadsheet cell, or the integer form for whole numbers, and say how a CSV number is kept. Add a fixture with a zip that has a leading zero.",
+      "status": "Resolved",
+      "reviewer_note": "The Cell text section defines text, number, date, boolean, formula and error cells, and CSV cells are kept as written. A text-zip fixture is listed.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-03",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/frontend-components.md > ProspectRow (and Component Hierarchy)",
+      "finding": "The Prospects mockup (`mockups.md` section 4) shows \"a rank badge (A, B, C)\" in the table. No component, prop or rule builds it. ProspectRow only \"shows the shown fields\", and the spec does not say how Rank renders as a badge, which values get which badge, or what a blank or other value (for example \"D\" or \"1\") looks like. Flutter has no badge, so the source of truth does not cover it.",
+      "required_action": "Add a RankBadge to the hierarchy. Define the values it recognizes, the theme tokens each uses, and the rendering for blank or unknown ranks. State whether the detail sheet shows the badge or plain text.",
+      "status": "Resolved",
+      "reviewer_note": "RankBadge is in the hierarchy, in the components list and in W6 step 6 (A, B, C, other text, blank nothing, plain text in the detail sheet). Rule P12 is added.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W2 step 4 and Error Handling, with Q6 (no row limit)",
+      "finding": "Prospect rows are kept as one string per file in the tablet store (`src/data/localStore.ts`, a key-value store). With no limit (Q6), a large file can write but later fail to read. W2 step 4 then shows an empty file with no message, which looks like silent data loss. The import failure message covers only a failed write. A same-name replace whose write fails is also not described (is the old file kept?).",
+      "required_action": "Show a message when stored rows cannot be read, instead of a silent empty file. State that a failed same-name replace leaves the old rows.",
+      "status": "Resolved",
+      "reviewer_note": "W2 step 4 gives a message for unreadable stored rows. Error Handling says a failed same-name replace keeps the earlier rows.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W5 step 4",
+      "finding": "\"Showing N results out of T\" does not define N. In Flutter, N is the number of rows on the current page and T is the total after search. The spec leaves a developer to guess.",
+      "required_action": "Define N as the number of rows on the current page and T as the rows after search.",
+      "status": "Resolved",
+      "reviewer_note": "W5 step 4 defines N as the rows on the current page and T as the rows after search.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W7 step 2 and 3",
+      "finding": "The link is called a \"Google Maps search link\" with no format. Flutter uses `https://www.google.com/maps/search/?api=1&query=<encoded address>`, opened externally. Opening the Google Maps app when installed, and the browser otherwise, depends on the link format and, on iPad, on declared URL schemes. The spec claims the behavior without naming the mechanism.",
+      "required_action": "Record the URL format, say the address is URL-encoded, and say how the app-or-browser choice is made on each platform.",
+      "status": "Resolved",
+      "reviewer_note": "W7 steps 2 and 3 give the URL format with URL-encoding and the system external-link hand-off, plus the failure message.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-07",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W1 step 10 and State Transitions",
+      "finding": "A file that imports with zero data rows shows \"the empty table state\", but no message is given. \"No prospects yet\" is used for no file, and \"No prospects match your search\" for a search. Flutter shows a separate text for an empty file. Flutter also hides the sort controls when the file has fewer than 2 rows, and the spec says nothing about that.",
+      "required_action": "Give the empty-file message. State whether sort controls show for a file of 0 or 1 rows.",
+      "status": "Resolved",
+      "reviewer_note": "W2 step 5 gives the empty-file message. W4 step 7 says sort controls are inactive with fewer than 2 rows.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-08",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/traceability.json > upstream_ids",
+      "finding": "FR5.1 to FR5.5 and NFR6 are cited in the spec (US5.3 also names NFR6), but the traceability file lists only the AC IDs. NFR6 is not cited in the functional spec's Scope or Rules Summary (P11 cites FR5.5 only).",
+      "required_action": "Cite NFR6 next to P11 and the no-server boundary.",
+      "status": "Resolved",
+      "reviewer_note": "NFR6 is cited in Scope and Boundaries and in rule P11.",
+      "resolved_by_reviewer": true,
+      "resolved_in_review": true,
+      "introduced_in_review": false
+    },
+    {
+      "id": "R-09",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > Data Shapes, Cell text",
+      "finding": "The `.csv` rule says \"the cell exactly as written\" but does not say how quoted cells, embedded commas or line breaks, a leading byte-order mark, or a semicolon delimiter are read. A BOM would make the first header `\\ufeffagency`, which fails the exact match and only matches through the partial rule.",
+      "required_action": "Add one line: CSV follows standard quoting, a leading BOM is dropped, the delimiter is a comma. Add a BOM fixture.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-10",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W6 step 6",
+      "finding": "Rank badge colors are only \"from the theme tokens (C3)\" and no token names are given for A, B and C. Code Generation must guess the mapping.",
+      "required_action": "Name the token for each of A, B and C, or record that the mapping is fixed in Code Generation against the Figma.",
+      "status": "New",
+      "introduced_in_review": true
+    }
+  ],
+  "body": "## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-23T07:23:59Z\n**Iteration:** 2\n**Verdict Dictated:** no\n\n### Findings\n\n**Prior findings**\n\n| ID | Now | Severity | Note |\n|---|---|---|---|\n| R-01 | Fixed | Major | W1 step 4 now says a blank header cell never matches, exact matches come first, one column serves one field, and the blank-header-no-County fixture is listed in Test Notes. |\n| R-02 | Fixed | Major | The Cell text section defines text, number, date, boolean, formula and error cells, and CSV cells are kept as written. A text-zip fixture is listed. |\n| R-03 | Fixed | Major | RankBadge is in the hierarchy, in the components list and in W6 step 6 (A, B, C, other text, blank nothing, plain text in the detail sheet). Rule P12 is added. |\n| R-04 | Fixed | Minor | W2 step 4 gives a message for unreadable stored rows. Error Handling says a failed same-name replace keeps the earlier rows. |\n| R-05 | Fixed | Minor | W5 step 4 defines N as the rows on the current page and T as the rows after search. |\n| R-06 | Fixed | Minor | W7 steps 2 and 3 give the URL format with URL-encoding and the system external-link hand-off, plus the failure message. |\n| R-07 | Fixed | Minor | W2 step 5 gives the empty-file message. W4 step 7 says sort controls are inactive with fewer than 2 rows. |\n| R-08 | Fixed | Minor | NFR6 is cited in Scope and Boundaries and in rule P11. |\n\n**New findings**\n\n| Severity | Location | Finding | Required action |\n|---|---|---|---|\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > Data Shapes, Cell text | The `.csv` rule says \"the cell exactly as written\" but does not say how quoted cells, embedded commas or line breaks, a leading byte-order mark, or a semicolon delimiter are read. A BOM would make the first header `\\\\ufeffagency`, which fails the exact match and only matches through the partial rule. | Add one line: CSV follows standard quoting, a leading BOM is dropped, the delimiter is a comma. Add a BOM fixture. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u3-prospects/functional-design/functional-spec.md > W6 step 6 | Rank badge colors are only \"from the theme tokens (C3)\" and no token names are given for A, B and C. Code Generation must guess the mapping. | Name the token for each of A, B and C, or record that the mapping is fixed in Code Generation against the Figma. |\n\n### Validation Tool Results\n\n| Tool | Result | Interpretation |\n|---|---|---|\n| aidlc engine sensor-traceability --stage functional-design | Not run: the shell blocked it with a permission rule (deny shell matching \"aidlc engine *\"). | Could not run. I checked traceability.json by hand: all 7 upstream ACs (AC5.1.1 to AC5.3.2) have an OK row with a target, and each target file exists. For the person to weigh. |\n\nChecked against Flutter: the header keyword check, the blank-row skip, the 10 default page size and the \"All\" size, and the sort cycle (ascending, descending, none, other sorts cleared) match. The search fields and the 3-character threshold differ from Flutter, which also searches State, Country and Zip; Q3 records that choice.\n\n### Summary\n\nAll eight prior findings are fixed in the revised spec. No Critical or Major issues remain. Two Minor gaps are left (CSV parsing details and the badge token names), and the traceability sensor could not run here.\n",
+  "recorded_at": "2026-12-23T07:25:26Z"
+}
