@@ -44,11 +44,11 @@ describe('App shell', () => {
   });
 
   it('stops on the Configuration Problem screen naming the missing setting', async () => {
-    delete configMock.GOOGLE_MAPS_KEY;
+    delete configMock.TX_API_SECRET;
     const { renderer } = await renderWithProviders(<RootNavigator />);
     await afterSplash();
     expect(has(renderer, 'config-problem')).toBe(true);
-    expect(has(renderer, 'config-missing-GOOGLE_MAPS_KEY')).toBe(true);
+    expect(has(renderer, 'config-missing-TX_API_SECRET')).toBe(true);
     expect(has(renderer, 'login-submit')).toBe(false);
   });
 

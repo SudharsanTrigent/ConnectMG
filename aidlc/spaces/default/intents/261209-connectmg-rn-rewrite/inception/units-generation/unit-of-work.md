@@ -1,13 +1,13 @@
 # Units of Work: ConnectMG
 
-Upstream inputs: `components.md`, `decisions.md`, `requirements.md`, `stories.md`, `mockups.md`, `interaction-spec.md`. Answers Q1 to Q3 are in `units-generation-questions.md`. The deployment topology is one mobile app for Android tablets and iPads, so every Unit is built into the same app.
+Upstream inputs: `components.md`, `decisions.md`, `requirements.md`, `stories.md`, `mockups.md`, `interaction-spec.md`. Answers Q1 to Q5 are in `units-generation-questions.md`. The deployment topology is one mobile app for Android tablets and iPads, so every Unit is built into the same app.
 
 ## Unit Table
 
 | Unit ID | Directory | Kind | Complexity | Deployment | Components built |
 |---------|-----------|------|------------|------------|------------------|
-| U1 | u1-app-skeleton | ui | L | embedded in the app | Theme, WriteGuard, Session |
-| U2 | u2-home-and-agents | ui | L | embedded in the app | Agents, Location, Metrics |
+| U1 | u1-app-skeleton | ui | L | embedded in the app | Theme, WriteGuard, Session, Agents (read side), Location |
+| U2 | u2-home-and-agents | ui | M | embedded in the app | Metrics, Home screen, agent lists and header search |
 | U3 | u3-prospects | ui | M | embedded in the app | Prospects |
 | U4 | u4-callplan-search-and-schedule | ui | L | embedded in the app | CallPlan (part 1) |
 | U5 | u5-callplan-routes-and-plans | ui | L | embedded in the app | CallPlan (part 2) |
@@ -18,28 +18,30 @@ Upstream inputs: `components.md`, `decisions.md`, `requirements.md`, `stories.md
 
 ### U1 u1-app-skeleton
 
-- **Description**: The first runnable slice: the app shell, the bottom tab navigation, the header, the light and dark theme, the write guard with mock server answers, and sign-in and sign-out on mock data. It is the walking skeleton required by the team practice.
+- **Description**: The first runnable slice: the app shell, the bottom tab navigation, the header, the light and dark theme, the write guard with mock server answers, and sign-in and sign-out on mock data. It is the walking skeleton required by the team practice. It also owns the shared foundation that later Units read: the agent read side, Location, the services wiring and the server check (Q4, Q5).
 - **Responsibilities**:
   - App shell, bottom tabs (Home, Prospects, Call Plan, Summary), and the header buttons (search, theme toggle, server TX or FL, profile)
   - Theme component: Light, Dark and Follow system, the 37 color tokens, Theme Change screen
   - WriteGuard: read or write classification by action or table value, blocking of every write except check-in, check-out and automatic check-out, mock answers, timeouts, failure mapping, and the loading, empty and error building blocks
   - Session component: sign-in, sign-out, secure credential storage, start-up routing, server choice with the Switch District screen, and build-time configuration of the server logins
   - Login screen, Logout confirmation, and the mock server fixtures used by every later Unit's tests
-- **Boundaries**: owns no agent, call plan, prospect or check-in data.
-- **Implementation notes**: runs end to end on mock data (sign in, reach Home, switch theme and server, sign out). Frame size 810 by 1236 portrait.
+  - Agents read side: the agent types, agent search by location and by name or number, the agent record read, the per-server agent cache and its data source (`src/domain/agents.ts`, `src/domain/agentDirectory.ts`, `src/data/agentsSource.ts`)
+  - Location component: device position and permission state (`src/domain/location.ts`, `src/data/locationSource.ts`)
+  - The services wiring that hands these to the screens (`src/presentation/providers/ServicesProvider.tsx`) and the server check (`src/domain/serverGuard.ts`)
+- **Boundaries**: owns no call plan, prospect or check-in data, and no agent edits (U6). Owns no screen beyond the shell, Login, Logout, Switch District and Theme Change.
+- **Implementation notes**: runs end to end on mock data (sign in, reach Home, switch theme and server, sign out). Frame size 810 by 1236 portrait. U1 is approved and its built work stays as it is: the shared foundation files are already in the project, and this plan names U1 as their owner so that U4 can depend on U1 alone. No new story or acceptance criterion is added to U1.
 - **Constraints**: no secrets in code or documents; no call that changes data reaches a real server.
 
 ### U2 u2-home-and-agents
 
-- **Description**: Home and the agent search and record that other Units read.
+- **Description**: The Home screen and the agent lists on it.
 - **Responsibilities**:
-  - Home screen: hero (Premium Volume, Agencies, Offices), Performance Metrics with Monthly, YTD and ITD, Goals rings, and the View Call Plan button
+  - Home screen: hero (Premium Volume, Agencies, Offices), Performance Metrics with Monthly, YTD and ITD, and the Goals rings
   - Metrics component: rep statistics, visit counts, goals progress
-  - Agents component: search by location and by name or number, the agent record read, the per-server agent cache, recently viewed lists, and the header search
-  - Nearby (250 m, up to 8 agents) and recently viewed lists on Home
-  - Location component: position and permission state
-- **Boundaries**: reads the agent record only; edits belong to U6.
-- **Implementation notes**: the source of the Goals targets is not known.
+  - Nearby (250 m, up to 8 agents) and recently viewed lists on Home, and the recently viewed store
+  - The header search behavior, using U1's agent search
+- **Boundaries**: reads agents and position through U1; edits belong to U6. The View Call Plan button and the Goals visits overlay on Home belong to U4.
+- **Implementation notes**: the source of the Goals targets is not known. U2 builds on the Home screen files as they stand, including U4's changes to `HomeScreen.tsx` and `GoalsCard.tsx`.
 - **Constraints**: read calls only; the Agents cache clears on a server switch.
 
 ### U3 u3-prospects
@@ -52,8 +54,8 @@ Upstream inputs: `components.md`, `decisions.md`, `requirements.md`, `stories.md
 ### U4 u4-callplan-search-and-schedule
 
 - **Description**: Planning a week up to the scheduled agents.
-- **Responsibilities**: Call Plan home (week picker, Create and Edit, the 4 steps card, Upcoming Call Plans), Set Region (place search, map, filters, radius 10 to 1000), Search Results (list and map views, agent search, add and remove, drag reorder, one-day-per-week rule), and the week's call plan reads.
-- **Boundaries**: stops before route optimization and plan creation.
+- **Responsibilities**: Call Plan home (week picker, Create and Edit, the 4 steps card, Upcoming Call Plans), Set Region (place search, map, filters, radius 10 to 1000), Search Results (list and map views, agent search, add and remove, drag reorder, one-day-per-week rule), the week's call plan reads, and its two Home screen changes: the View Call Plan button and the Goals visits overlay (`HomeScreen.tsx`, `GoalsCard.tsx`).
+- **Boundaries**: stops before route optimization and plan creation. Reads agents and position through U1.
 - **Constraints**: radius unit is not stated in the Flutter code.
 
 ### U5 u5-callplan-routes-and-plans
@@ -79,5 +81,6 @@ Upstream inputs: `components.md`, `decisions.md`, `requirements.md`, `stories.md
 ## Assumptions & Open Questions
 
 - The 7 Units come to one fewer than the "about 8" chosen in Q2; the Call Plan split and the feature split already give the requested granularity. [assumption]
-- Home and Summary screens span Units (the Summary screen is built in U6 and the Check In switch in U7). [assumption]
+- Home and Summary screens span Units (the Home screen is built in U2 with U4's View Call Plan button and Goals visits overlay, and the Summary screen is built in U6 with U7's Check In switch). [assumption]
 - Whether the header search is a search for agents only is not defined. [assumption]
+- U2 must not change the agent types, agent search or Location in a way that breaks U4; those now belong to U1, so a change to them is a change to U1's work. [assumption]

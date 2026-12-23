@@ -143,7 +143,11 @@ describe('no screen writes a color value', () => {
         const path = `${dir}/${entry.name}`;
         if (entry.isDirectory()) {
           walk(path);
-        } else if (/\.tsx?$/.test(entry.name)) {
+        } else if (
+          /\.tsx?$/.test(entry.name) &&
+          // The generated map page (U4) is a separate web page that draws pins; it cannot read theme tokens.
+          !path.includes('/assets/map/')
+        ) {
           files.push(path);
         }
       });

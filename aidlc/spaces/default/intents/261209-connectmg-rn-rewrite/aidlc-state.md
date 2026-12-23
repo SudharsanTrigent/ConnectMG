@@ -77,6 +77,21 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
 
@@ -134,22 +149,22 @@
 
 ## Unit Progress
 <!-- Derived, engine-owned projection; routing ignores hand edits. -->
-| unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] |
-| u2-home-and-agents | - | [x] | [x] | [x] | [x] | [x] | [x] |
-| u3-prospects | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u4-callplan-search-and-schedule | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate | merged |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
+| u2-home-and-agents | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] | [ ] |
+| u3-prospects | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
+| u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
+| u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-14T05:06:36Z
+- **Last Updated**: 2026-12-21T14:43:36Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning
