@@ -80,6 +80,7 @@ Why this is asked: in Q4 you said nothing outside the team is outstanding. Earli
 - Parallel work: allow two Bolts at once where the dependency graph permits, each in its own copy of the project. This sets Construction to stage-major with swarm execution; U1 still finishes first (Q3)
 - Outside dependencies: none outstanding, so the external dependency map is empty. The open items named earlier (test agent, radius unit, Goals targets, some Figma frames) are not tracked there and are settled while the Units are built (Q4, Q6)
 - Biggest worry: never sending data-changing calls to the real servers by mistake, so the write guard gets the earliest and strongest checks (Q5)
+- Plan updates from the re-approved Units plan (`unit-of-work-dependency.md`): U4 now depends on U1 only, so B4 starts after B1 and can run alongside B2 and B3; U4's use of U2's Metrics and the shared Home screen files is listed as a risk; finished work merges into `develop`, as the project rules now say
 
 Does this all look correct before I generate the artifact?
 

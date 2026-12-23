@@ -16,7 +16,8 @@ export interface ServerSettings {
 
 export interface AppConfig {
   servers: Record<ServerCode, ServerSettings>;
-  mapsKey: string;
+  /** Null when the setting is empty: the maps then show a message (U4). */
+  mapsKey: string | null;
 }
 
 export type BuildKind = 'development' | 'release' | 'test';
@@ -45,7 +46,10 @@ function present(source: Source, name: string): string | null {
 
 /** Returns the settings, or a config failure naming each missing setting (never its value). */
 export function readConfig(source: Source = Config): Result<AppConfig> {
-  const names = Object.values(SETTING_NAMES);
+  // The map key is optional: a build without it runs and the maps say so (U4).
+  const names = Object.values(SETTING_NAMES).filter(
+    name => name !== SETTING_NAMES.GOOGLE_MAPS_KEY,
+  );
   const missing = names.filter(name => present(source, name) === null);
   if (missing.length > 0) {
     log('error', 'config.missing', 'config');
@@ -59,7 +63,7 @@ export function readConfig(source: Source = Config): Result<AppConfig> {
   });
   return ok({
     servers: { TX: server('TX'), FL: server('FL') },
-    mapsKey: value(SETTING_NAMES.GOOGLE_MAPS_KEY),
+    mapsKey: present(source, SETTING_NAMES.GOOGLE_MAPS_KEY),
   });
 }
 

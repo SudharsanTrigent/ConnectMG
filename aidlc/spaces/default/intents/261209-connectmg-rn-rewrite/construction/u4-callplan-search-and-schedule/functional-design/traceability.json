@@ -1,0 +1,24 @@
+{
+  "stage": "functional-design",
+  "unit": "u4-callplan-search-and-schedule",
+  "upstream_ids": ["AC4.1.1", "AC4.1.2", "AC4.2.1", "AC4.2.2", "AC4.2.3", "AC4.3.1", "AC4.3.2", "AC4.4.1", "AC4.4.2", "AC4.4.3", "AC4.5.1", "AC4.5.2"],
+  "coverage": [
+    { "id": "AC4.1.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.1.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.2.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.2.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.2.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.3.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.3.2", "status": "OK", "target": "frontend-components.md" },
+    { "id": "AC4.4.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.4.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.4.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC4.5.1", "status": "OK", "target": "frontend-components.md" },
+    { "id": "AC4.5.2", "status": "OK", "target": "functional-spec.md" }
+  ],
+  "reverse": [
+    { "id": "W6", "status": "N/A", "target": "Edit mode of Search Results; from unit-of-work.md U5 boundary and answer Q4" },
+    { "id": "W7", "status": "N/A", "target": "Call plan copy for check-in; contract C7 in contract-summary.md and answer Q6" },
+    { "id": "W8", "status": "N/A", "target": "Goals overlay on Home; U2 answer Q2 deferred it to U4, confirmed by answer Q1" }
+  ]
+}
