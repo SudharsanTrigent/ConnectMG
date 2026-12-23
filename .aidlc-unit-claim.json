@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "status": "claimed",
+  "owner": "joefreddy23-code",
+  "space": "default",
+  "intent_uuid": "01a25abf-f00a-716e-a026-c82fc548703c",
+  "intent_id8": "c548703c",
+  "unit": "u4-callplan-search-and-schedule",
+  "generation": 1,
+  "nonce": "f8181c50-855b-44d7-94e2-bd271d015c56",
+  "base_oid": "80e46879d12826d84b67c636bfa36b9a12a36ae5",
+  "integration_ref": "refs/remotes/origin/develop",
+  "claim_ref": "refs/heads/claim/c548703c/u4-callplan-search-and-schedule",
+  "predecessor_oid": "c3b9717a8c6d3fb7c61b7402d512b861b3551a35",
+  "gate_rhythm": "per-stage",
+  "audit_shard": "tslc2283-bc8c1b322390.md",
+  "candidate_tree_oid": "2e9fc99aef6bb8755fb3145fc275ed33f08becdd",
+  "candidate_head_oid": "80e46879d12826d84b67c636bfa36b9a12a36ae5"
+}
