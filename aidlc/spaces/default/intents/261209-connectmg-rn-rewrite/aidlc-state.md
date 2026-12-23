@@ -9,7 +9,7 @@
 - **Start Date**: 2026-12-09T12:20:57Z
 - **Question Id**: 158827bd
 - **State Version**: 8
-- **Active Agent**: aidlc-developer-agent
+- **Active Agent**: aidlc-architect-agent
 - **Worktree Path**:
 - **Bolt Refs**:
 - **Practices Affirmed Timestamp**: 2026-12-10T11:05:00Z
@@ -36,7 +36,7 @@
 ## Execution Plan Summary
 - **Total Stages**: 33
 - **Completed**: 16
-- **In Progress**: code-generation
+- **In Progress**: functional-design
 
 ## Runtime State
 - **Revision Count**: 0
@@ -49,21 +49,6 @@
 - **Unit Ownership**: team
 
 - **Skeleton Stance**: on
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -168,18 +153,18 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] |
 | u2-home-and-agents | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
-| u3-prospects | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] |
+| u3-prospects | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] |
-| u5-callplan-routes-and-plans | joefreddy23-code | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: code-generation
+- **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-23T09:19:42Z
+- **Last Updated**: 2026-12-21T14:43:36Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning
