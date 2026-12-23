@@ -1,0 +1,30 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-12-23T11:59:00Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Native setup and row Device support; cicd-pipeline.md > What Changes in the Checks for U2, row Native setup | The Native setup row and the CI/CD table still require a hand check on one Android tablet and one iPad before the checkpoint approval, and name `pod install` as a setup step. The Assumptions sections of both files say the iOS build does not work yet (the iOS project uses Swift Package Manager) and that the iPad check waits for a separate change. The two statements cannot both hold. A developer cannot meet the gate as written, and `pod install` is not the way this iOS project builds. The Device support row still promises iPadOS 16 as if it were verified. | Rewrite the Native setup rows so the gate before approval is the Android tablet emulator check only, say who verifies iOS and when (in the separate iOS build change), and drop or qualify `pod install` and the iPadOS 16 claim until the iOS build works. | New |
+| R-02 | Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/cicd-pipeline.md > Local Checks Before a Pull Request | The text says `check` runs lint, format:check, typecheck and test:coverage, and that `check` and `check:credentials` are new scripts added in Code Generation. In package.json, `check` also runs `check:map` (between typecheck and test:coverage), and both scripts already exist. A developer following the document would not know `check:map` is part of the gate. | Update the table and the paragraph to list `check:map` in the order it runs, and describe the scripts as existing. | New |
+| R-03 | Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Infrastructure Services and Shared Infrastructure | The Shared Infrastructure table says the Location provider (C4) is owned by U1 and moved from U2. The Infrastructure Services table still says the geolocation library is "Added by this Unit" and "reached only through the Location source", and the manifest and Info.plist changes are listed as U2 native setup. The mock fixtures for R5 to R7 (search and agent access) are listed as owned by U2 although the Agents read side moved to U1. Ownership of these resources is stated two ways. | Record one owner per resource. If U2 installs the library and edits the manifest and Info.plist on U1's behalf, say so in the Shared Infrastructure table. State which Unit owns the R5 to R7 fixtures. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Settings files; Shared Infrastructure, C4 row | src/config/settings.ts defines `POSITION_REUSE_MS` (4 minutes, reused by the Home load) and `RECENT_LIMIT`, but the Settings files row lists only the Goals targets, row limit, search wait and position limits of 5 s. The C4 row says `currentPosition()` always reads a fresh position, while the Home load reuses a position up to 4 minutes old. | List the position reuse age and the recently viewed limit among the named settings. Say that Home may reuse the held position and that only `currentPosition()` itself reads fresh. | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/infrastructure-specification.md > Deployment, row Device support; infrastructure-design-questions.md > Q1 | The design says a tablet without Google Play services is handled by the system location manager fallback. The Q1 reason asks for a check that this fallback works. The hand check lists only "a position is read and the permission message shows". The Android emulator normally has Play services, so nothing in the design exercises the fallback path. | Add a named hand step for the no-Play-services path (for example an AOSP emulator image), or state that the fallback is covered only by the Jest mock. | New |
+| R-06 | Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/infrastructure-design/monitoring-design.md > Metrics and KPIs, row Home block time | The 5 s target is measured "against a server answering in 2 s". The Environments row says all calls reach the real TX or FL servers, whose speed the team cannot set, and the mock transport has no stated delay. The method does not say how a 2 s server is produced. | State that the run uses either the mock transport with a 2 s delay or the real server with its measured latency recorded next to the result. | New |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| Stage validation tools | Not run | None are listed for this stage in the brief. I checked the claims by hand against package.json, src/config/settings.ts, AndroidManifest.xml and Info.plist. |
+| Manifest and Info.plist check | PASS | ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION are present with no background permission. `NSLocationWhenInUseUsageDescription` has the stated text. |
+| package.json check | PARTIAL | `check` and `check:credentials` exist, and `react-native-geolocation-service` ^5.3.1 is installed. `check` includes `check:map`, which the document omits. |
+
+### Summary
+
+The design is implementable for the Android path: no cloud resources, a clear storage plan, and accurate permission setup. The main gap is the native-check gate, which still requires an iPad check and `pod install` while the same files say the iOS build does not work. That should be corrected before the checkpoint. Zero Critical and one Major finding leaves the verdict READY.

@@ -13,7 +13,7 @@ Answers: Q1 (A), Q2 (A) in `nfr-requirements-questions.md`. Workflow references 
 ## Notes
 - The 5 second targets assume a good connection and a server that answers within 2 seconds. A slower server can hold a block in loading up to the 30 second timeout; this is accepted and is not a breach of NFR7.1.
 - The targets are checked on a release build. Development builds are slower and are not measured.
-- The agent search by name asks for up to 250 agents. A full list of 250 rows must scroll without the header search field lagging. No frame rate target is set (as in U1). The two developers note any stutter in the first measurement. [assumption]
+- The agent search by name asks for up to 250 agents, and the dropdown draws the first 50 (`SEARCH_ROW_LIMIT` in the app settings file) with a line "Showing 50 of N. Type more to narrow the search." The list must scroll without the header search field lagging. No frame rate target is set (as in U1). The two developers note any stutter in the first measurement. [assumption]
 ## Assumptions & Open Questions
 - "Good connection" and "mid-range tablet" are not tied to a model or a network speed. The developers pick one Android tablet and one iPad and record them with the first measurement. [assumption]
 - The 400 millisecond wait is a starting value; it can be tuned after a first field test without a design change. [assumption]
