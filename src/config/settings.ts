@@ -50,3 +50,16 @@ export const RADIUS_DEFAULT = 400;
 export const MAX_AGENTS = 200;
 /** The call plan is read from the current Monday to this many months ahead. */
 export const PLAN_RANGE_MONTHS = 2;
+// Settings of the Routes and Plans Unit (U5). None is a secret.
+/** Time allowed for one Google Directions call. */
+export const DIRECTIONS_TIMEOUT_MS = 20000;
+/** Most waypoints Google accepts in one request. */
+export const WAYPOINT_LIMIT = 23;
+/** The tablet's position is used as the route start only when this close to the agents. */
+export const ORIGIN_LIMIT_KM = 100;
+/** Most ticks kept for one week. */
+export const MAX_TICKS_PER_WEEK = 1000;
+/** Most points of one decoded route line. */
+export const MAX_ROUTE_POINTS = 50000;
+/** Longest encoded route line accepted from Google. */
+export const MAX_ENCODED_LINE = 100000;

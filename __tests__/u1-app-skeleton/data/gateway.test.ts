@@ -61,8 +61,28 @@ describe('gateway write guard', () => {
     expect(gateway.classify(reports)).toBe('read');
   });
 
-  it.each(['createCallPlan', 'updateVisits', 'agentUpdate', 'sendSms'])(
-    'blocks the write %s in a development build without reaching a server',
+  it.each(['createCallPlan', 'updateVisits'])(
+    'lets the write %s through the guard to the transport in a development build',
+    async key => {
+      const http = okTransport();
+      const result = await makeGateway('development', http).send(
+        call(key),
+        parseAny,
+      );
+      expect(result).toEqual({ ok: true, value: { done: true } });
+      expect(http).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(['createCallPlan', 'updateVisits'])(
+    'lists %s as an allowed write',
+    key => {
+      expect(ALLOWED_WRITES).toContain(key);
+    },
+  );
+
+  it.each(['agentUpdate', 'sendSms'])(
+    'blocks the unlisted write %s in a development build without reaching a server',
     async key => {
       const http = okTransport();
       const result = await makeGateway('development', http).send(

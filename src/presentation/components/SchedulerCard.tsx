@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { DAY_NAMES } from '../../domain/callPlan';
+import { DAYS, DAY_NAMES } from '../../domain/callPlan';
 import type { Day, ScheduledAgent, SchedulerDays } from '../../domain/callPlan';
 import type { ThemeTokens } from '../../domain/theme';
 import { weekLabel } from '../../domain/weeks';
 import type { WeekState } from '../hooks/useSearchResults';
 import { useThemedStyles } from '../providers/useThemedStyles';
 import { DayChips } from './DayChips';
+import { DraggableScheduledList } from './DraggableScheduledList';
 import { PillButton } from './PillButton';
 import { ErrorState, Skeleton } from './StateBlocks';
 
@@ -37,32 +38,17 @@ const makeStyles = (t: ThemeTokens) => ({
   arrowText: { fontSize: 22, color: t.iconPrimary },
   week: { fontSize: 16, fontWeight: '600' as const, color: t.textPrimary },
   empty: { fontSize: 14, color: t.textLight, paddingVertical: 12 },
-  row: {
-    minHeight: 56,
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    borderBottomWidth: 1,
-    borderBottomColor: t.bgBorder,
-  },
-  rowBody: { flex: 1 },
-  name: { fontSize: 15, fontWeight: '600' as const, color: t.textDark },
-  detail: { fontSize: 13, color: t.textLight },
-  small: {
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-  },
-  smallOff: { opacity: 0.35 },
-  smallText: { fontSize: 18, color: t.iconPrimary },
-  minus: { fontSize: 22, color: t.statusDanger },
   message: { fontSize: 14, color: t.textDanger, marginTop: 8 },
+  // The buttons share the card's width and wrap onto a second line when the
+  // card is too narrow for all of them, so none is pushed outside the card.
   buttons: {
     flexDirection: 'row' as const,
+    flexWrap: 'wrap' as const,
     justifyContent: 'flex-end' as const,
     marginTop: 12,
-    gap: 12,
+    gap: 8,
   },
+  buttonSlot: { flexGrow: 1, flexBasis: 150, maxWidth: '100%' as const },
 });
 
 interface Props {
@@ -82,13 +68,19 @@ interface Props {
   onNextWeek: () => void;
   onRetryWeek: () => void;
   onSelectDay: (day: Day) => void;
-  onMoveUp: (index: number) => void;
-  onMoveDown: (index: number) => void;
+  /** Moves the agent at `from` to `to` in the selected day (press, hold and drag). */
+  onReorder: (from: number, to: number) => void;
   onRemove: (agent: ScheduledAgent) => void;
   onRetryRemove: () => void;
   onRefine: () => void;
   onOptimize: () => void;
+  /** Update Call Plan in Edit mode: sends the week in the rep's own order (U5). */
+  onUpdate?: () => void;
+  /** True while a create or update call runs: both plan buttons are disabled. */
+  updating?: boolean;
 }
+
+export const MSG_ADD_SOME_AGENTS = 'Please add some agents';
 
 /** The week's scheduler: week switcher, day chips with counts, the day's agents (W5). */
 export function SchedulerCard(props: Props) {
@@ -109,6 +101,15 @@ export function SchedulerCard(props: Props) {
   } = props;
   const list = days[selectedDay];
   const ready = weekState === 'ready';
+  const updating = props.updating === true;
+  const [hint, setHint] = useState(false);
+  const isEmpty = ready && DAYS.every(day => counts[day] === 0);
+  // A tap on a disabled plan button explains why in one line (W1 step 3).
+  const explain = () => {
+    if (isEmpty) {
+      setHint(true);
+    }
+  };
   return (
     <View testID="scheduler-card" style={styles.card}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -156,56 +157,13 @@ export function SchedulerCard(props: Props) {
               {`No agents on ${DAY_NAMES[selectedDay]}`}
             </Text>
           ) : (
-            list.map((agent, index) => (
-              <View
-                key={agent.agentNumber}
-                testID={`scheduled-row-${agent.agentNumber}`}
-                style={styles.row}
-              >
-                <View style={styles.rowBody}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {agent.name}
-                  </Text>
-                  <Text style={styles.detail} numberOfLines={1}>
-                    {`${agent.agentNumber} · ${agent.city}`}
-                  </Text>
-                </View>
-                <Pressable
-                  testID={`move-up-${agent.agentNumber}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Move ${agent.name} up`}
-                  disabled={index === 0}
-                  onPress={() => props.onMoveUp(index)}
-                  style={[styles.small, index === 0 ? styles.smallOff : null]}
-                >
-                  <Text style={styles.smallText}>↑</Text>
-                </Pressable>
-                <Pressable
-                  testID={`move-down-${agent.agentNumber}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Move ${agent.name} down`}
-                  disabled={index === list.length - 1}
-                  onPress={() => props.onMoveDown(index)}
-                  style={[
-                    styles.small,
-                    index === list.length - 1 ? styles.smallOff : null,
-                  ]}
-                >
-                  <Text style={styles.smallText}>↓</Text>
-                </Pressable>
-                <Pressable
-                  testID={`remove-${agent.agentNumber}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Remove ${agent.name}`}
-                  accessibilityState={{ disabled: removing }}
-                  disabled={removing}
-                  onPress={() => props.onRemove(agent)}
-                  style={[styles.small, removing ? styles.smallOff : null]}
-                >
-                  <Text style={styles.minus}>−</Text>
-                </Pressable>
-              </View>
-            ))
+            // Press and hold a row, then drag it to reorder the day.
+            <DraggableScheduledList
+              agents={list}
+              removing={removing}
+              onReorder={props.onReorder}
+              onRemove={props.onRemove}
+            />
           )}
         </>
       ) : null}
@@ -224,19 +182,51 @@ export function SchedulerCard(props: Props) {
           ) : null}
         </>
       ) : null}
-      <View style={styles.buttons}>
-        <PillButton
-          testID="refine-search"
-          label="Refine Search"
-          variant="secondary"
-          onPress={props.onRefine}
-        />
-        <PillButton
-          testID="optimize-routes"
-          label="Optimize Routes"
-          disabled={!canOptimize}
-          onPress={props.onOptimize}
-        />
+      {hint && isEmpty ? (
+        <Text testID="scheduler-hint" style={styles.message}>
+          {MSG_ADD_SOME_AGENTS}
+        </Text>
+      ) : null}
+      <View testID="scheduler-buttons" style={styles.buttons}>
+        <View style={styles.buttonSlot}>
+          <PillButton
+            testID="refine-search"
+            label="Refine Search"
+            variant="secondary"
+            disabled={updating}
+            onPress={props.onRefine}
+          />
+        </View>
+        <Pressable
+          testID="optimize-routes-tap"
+          accessible={false}
+          onPress={explain}
+          style={styles.buttonSlot}
+        >
+          <PillButton
+            testID="optimize-routes"
+            label="Optimize Routes"
+            variant={mode === 'edit' ? 'secondary' : 'primary'}
+            disabled={!canOptimize || updating}
+            onPress={props.onOptimize}
+          />
+        </Pressable>
+        {mode === 'edit' ? (
+          <Pressable
+            testID="update-plan-tap"
+            accessible={false}
+            onPress={explain}
+            style={styles.buttonSlot}
+          >
+            <PillButton
+              testID="update-plan"
+              label="Update Call Plan"
+              busy={updating}
+              disabled={!canOptimize || updating}
+              onPress={props.onUpdate}
+            />
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

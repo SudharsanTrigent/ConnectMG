@@ -1,3 +1,4 @@
+import { decodeHtmlEntities } from '../core/htmlText';
 import type { ServerCode } from '../core/result';
 import type {
   AgentCompetitor,
@@ -25,10 +26,13 @@ function isObject(value: unknown): value is Obj {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Text of a string or number; anything else (null, missing, object) is empty. */
+/**
+ * Text of a string or number; anything else (null, missing, object) is empty.
+ * HTML-encoded server text (`&amp;`) is decoded once, so names show as written.
+ */
 export function textOf(value: unknown): string {
   if (typeof value === 'string') {
-    return value.trim();
+    return decodeHtmlEntities(value).trim();
   }
   if (typeof value === 'number' && Number.isFinite(value)) {
     return String(value);

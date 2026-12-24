@@ -10,10 +10,12 @@ import WebView from 'react-native-webview';
 import { readConfig } from '../../config/config';
 import { MAP_BASE_URL } from '../../config/settings';
 import type { AgentSummary } from '../../domain/agents';
+import type { LatLng } from '../../core/geo';
 import type { Centre } from '../../domain/callPlan';
 import type { ThemeTokens } from '../../domain/theme';
 import { useThemedStyles } from '../providers/useThemedStyles';
 import { buildMapHtml, createMapChannel, parsePageMessage } from './mapBridge';
+import type { MapMode, RoutePin } from './mapBridge';
 
 export const MSG_MAP_MISSING_KEY =
   'Map is not available: the setting GOOGLE_MAPS_KEY is missing';
@@ -63,6 +65,17 @@ interface Props {
   /** The map is kept mounted while hidden; it says `show` when it becomes visible. */
   visible?: boolean;
   onCentreMoved?: (centre: Centre) => void;
+  /** `route` turns on the numbered pins and `pinTapped` (Optimize Routes and Work). */
+  mode?: MapMode;
+  /** The selected day's line. Keep the array stable between renders. */
+  routeLine?: LatLng[];
+  /** The selected day's numbered pins. Keep the array stable between renders. */
+  numberedPins?: RoutePin[];
+  /** Agent numbers of the ticked visits. */
+  ticked?: string[];
+  /** The selected pin, or null. */
+  selectedAgent?: string | null;
+  onPinTapped?: (agentNumber: string) => void;
 }
 
 function readKey(): string | null {
@@ -83,6 +96,12 @@ export function MapView({
   scheduled = [],
   visible = true,
   onCentreMoved,
+  mode = 'browse',
+  routeLine,
+  numberedPins,
+  ticked,
+  selectedAgent,
+  onPinTapped,
 }: Props) {
   const styles = useThemedStyles(makeStyles);
   const webRef = useRef<WebView<unknown>>(null);
@@ -129,6 +148,56 @@ export function MapView({
     }
   }, [channel, visible]);
 
+  // Route mode (U5). On Set Region and Search Results none of this is sent.
+  useEffect(() => {
+    if (mode === 'route') {
+      channel.setMode('route');
+    }
+  }, [channel, mode]);
+
+  useEffect(() => {
+    if (routeLine !== undefined) {
+      channel.setRouteLine(routeLine);
+    }
+  }, [channel, routeLine]);
+
+  useEffect(() => {
+    if (numberedPins !== undefined) {
+      channel.setNumberedPins(numberedPins);
+    }
+  }, [channel, numberedPins]);
+
+  // One message per changed tick (NFR7.7).
+  const sentTicks = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (ticked === undefined) {
+      return;
+    }
+    const now = new Set(ticked);
+    now.forEach(agent => {
+      if (!sentTicks.current.has(agent)) {
+        channel.setTick(agent, true);
+      }
+    });
+    sentTicks.current.forEach(agent => {
+      if (!now.has(agent)) {
+        channel.setTick(agent, false);
+      }
+    });
+    sentTicks.current = now;
+  }, [channel, ticked]);
+
+  useEffect(() => {
+    if (selectedAgent !== undefined) {
+      channel.selectPin(selectedAgent);
+    }
+  }, [channel, selectedAgent]);
+
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const pinsRef = useRef(numberedPins);
+  pinsRef.current = numberedPins;
+
   const onMessage = useCallback(
     (event: { nativeEvent: { data: string } }) => {
       const message = parsePageMessage(event.nativeEvent.data);
@@ -137,11 +206,19 @@ export function MapView({
       }
       if (message.type === 'mapReady') {
         channel.ready();
+      } else if (message.type === 'pinTapped') {
+        // Accepted only in route mode and only for an agent on the shown day (NFR1.11).
+        if (
+          modeRef.current === 'route' &&
+          (pinsRef.current ?? []).some(p => p.agentNumber === message.agent)
+        ) {
+          onPinTapped?.(message.agent);
+        }
       } else if (onCentreMoved) {
         onCentreMoved({ latitude: message.lat, longitude: message.lng });
       }
     },
-    [channel, onCentreMoved],
+    [channel, onCentreMoved, onPinTapped],
   );
 
   const onShouldStart = useCallback(

@@ -49,10 +49,14 @@ export const ALLOWED_READS: readonly string[] = [
   'mobile_mktg_store',
   'mobile_mktg_prefix',
 ];
+// createCallPlan and updateVisits reach the real servers in every build: the
+// person asked for call plan creation and edits to be sent (2026-12-22).
 export const ALLOWED_WRITES: readonly string[] = [
   'checkIn',
   'checkOut',
   'autoCheckOut',
+  'createCallPlan',
+  'updateVisits',
 ];
 
 function callKey(call: Pick<ServerCall, 'action' | 'table'>): string {

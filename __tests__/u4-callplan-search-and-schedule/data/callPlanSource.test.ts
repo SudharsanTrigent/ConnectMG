@@ -114,16 +114,20 @@ describe('call plan source', () => {
     expect(empty).toEqual({ ok: true, value: [] });
   });
 
-  it('is blocked in a test build for updateVisits and answered in a release build', async () => {
+  it('passes the guard in a test build for updateVisits and is answered by the mock, as in a release build', async () => {
     const call = buildUpdateVisitsCall('TX', 'mock.rep', ['7001']);
-    const blocked = await createGateway({ buildKind: () => 'test' }).send(
+    const sentInTest = await createGateway({ buildKind: () => 'test' }).send(
       call,
       () => undefined,
     );
-    expect(blocked).toEqual({
-      ok: false,
-      failure: { kind: 'blockedByGuard', actionKey: 'updateVisits' },
-    });
+    expect(sentInTest.ok).toBe(true);
+    const failingInTest = await createGateway({
+      buildKind: () => 'test',
+    }).send(buildUpdateVisitsCall('TX', 'mock-fail', ['7001']), () => undefined);
+    expect(failingInTest.ok).toBe(false);
+    if (!failingInTest.ok) {
+      expect(failingInTest.failure.kind).not.toBe('blockedByGuard');
+    }
     const release = createGateway({
       buildKind: () => 'release',
       httpTransport: mockTransport,
