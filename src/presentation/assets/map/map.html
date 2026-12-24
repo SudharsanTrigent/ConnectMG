@@ -26,14 +26,23 @@
     <script>
       // Adapted from the Flutter map page (map.html). Data arrives only through
       // messages from the app, read with JSON.parse. Pins have no click handler
-      // and no info window, and the page writes no log lines.
+      // and no info window, except in route mode (Optimize Routes and Work),
+      // where a numbered pin tap sends its agent number to the app. The page
+      // writes no log lines and draws every value as a number or a text node.
       var map = null;
       var centreMarker = null;
       var markers = [];
       var scheduled = {};
       var queued = [];
+      var routeMode = false;
+      var routeLine = null;
+      var numbered = [];
+      var ticked = {};
+      var selected = null;
       var STATUS_COLOURS = { A: '#2196F3', S: '#FF9800', C: '#F44336' };
       var SCHEDULED_COLOUR = '#03ab36';
+      var LINE_COLOUR = '#3F4EB4';
+      var SELECT_COLOUR = '#000080';
       var PIN_PATH =
         'M248 24a56 56 0 1 0 -112 0 56 56 0 1 0 112 0zm24 212.7l46.3 62.4c10.5 14.2 30.6 17.2 44.8 6.6s17.2-30.6 6.6-44.8l-70.5-95C274 132 234.3 112 192 112s-82 20-107.2 53.9l-70.5 95c-10.5 14.2-7.6 34.2 6.6 44.8s34.2 7.6 44.8-6.6L112 236.7 112 512c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160c0-8.8 7.2-16 16-16s16 7.2 16 16l0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-275.3z';
 
@@ -142,6 +151,125 @@
         }
       }
 
+      // ---- route mode (U5) ----
+      function setMode(message) {
+        routeMode = message.mode === 'route';
+      }
+
+      function setRouteLine(message) {
+        if (routeLine !== null) {
+          routeLine.setMap(null);
+          routeLine = null;
+        }
+        var path = [];
+        var list = Array.isArray(message.points) ? message.points : [];
+        list.forEach(function (point) {
+          if (
+            Array.isArray(point) &&
+            point.length === 2 &&
+            isNumber(point[0]) &&
+            isNumber(point[1])
+          ) {
+            path.push({ lat: point[0], lng: point[1] });
+          }
+        });
+        if (path.length > 1) {
+          routeLine = new google.maps.Polyline({
+            map: map,
+            path: path,
+            clickable: false,
+            strokeColor: LINE_COLOUR,
+            strokeOpacity: 0.9,
+            strokeWeight: 5,
+          });
+        }
+      }
+
+      function numberedIcon(entry) {
+        var isSelected = selected !== null && selected === entry.a;
+        return {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: isSelected ? 17 : 13,
+          fillColor:
+            ticked[entry.a] === true
+              ? SCHEDULED_COLOUR
+              : STATUS_COLOURS[entry.s] || STATUS_COLOURS.A,
+          fillOpacity: 1,
+          strokeColor: isSelected ? SELECT_COLOUR : '#FFFFFF',
+          strokeWeight: isSelected ? 4 : 2,
+        };
+      }
+
+      function redrawNumbered(entry) {
+        entry.marker.setIcon(numberedIcon(entry));
+        entry.marker.setZIndex(selected !== null && selected === entry.a ? 999 : 1);
+      }
+
+      function tapped(entry) {
+        if (routeMode) {
+          send({ type: 'pinTapped', agent: entry.a });
+        }
+      }
+
+      function setNumberedPins(message) {
+        numbered.forEach(function (entry) {
+          entry.marker.setMap(null);
+        });
+        numbered = [];
+        var bounds = new google.maps.LatLngBounds();
+        var list = Array.isArray(message.pins) ? message.pins : [];
+        list.forEach(function (pin) {
+          if (!isNumber(pin.lat) || !isNumber(pin.lng) || !isNumber(pin.n)) {
+            return;
+          }
+          var position = { lat: pin.lat, lng: pin.lng };
+          var entry = { a: String(pin.a), s: pin.s, marker: null };
+          entry.marker = new google.maps.Marker({
+            map: map,
+            position: position,
+            clickable: routeMode,
+            label: {
+              text: String(pin.n),
+              color: '#FFFFFF',
+              fontSize: '13px',
+              fontWeight: '700',
+            },
+            icon: numberedIcon(entry),
+          });
+          entry.marker.addListener('click', function () {
+            tapped(entry);
+          });
+          numbered.push(entry);
+          bounds.extend(position);
+        });
+        if (numbered.length > 0) {
+          map.fitBounds(bounds);
+        }
+      }
+
+      function setTickColour(message) {
+        var agent = String(message.agent);
+        ticked[agent] = message.ticked === true;
+        numbered.forEach(function (entry) {
+          if (entry.a === agent) {
+            redrawNumbered(entry);
+          }
+        });
+      }
+
+      function selectPin(message) {
+        selected =
+          message.agent === null || message.agent === undefined
+            ? null
+            : String(message.agent);
+        numbered.forEach(function (entry) {
+          redrawNumbered(entry);
+          if (selected !== null && entry.a === selected) {
+            map.panTo(entry.marker.getPosition());
+          }
+        });
+      }
+
       function handle(message) {
         if (message.type === 'setCentre') {
           setCentre(message);
@@ -152,6 +280,16 @@
           recolour();
         } else if (message.type === 'show') {
           show();
+        } else if (message.type === 'setMode') {
+          setMode(message);
+        } else if (message.type === 'routeLine') {
+          setRouteLine(message);
+        } else if (message.type === 'numberedPins') {
+          setNumberedPins(message);
+        } else if (message.type === 'tickColour') {
+          setTickColour(message);
+        } else if (message.type === 'selectPin') {
+          selectPin(message);
         }
       }
 

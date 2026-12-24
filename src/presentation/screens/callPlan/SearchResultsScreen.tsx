@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { FlatList, Text, TextInput, View } from 'react-native';
 import type { AgentSummary } from '../../../domain/agents';
 import type { SchedulerMode } from '../../../domain/scheduler';
@@ -8,6 +8,7 @@ import { DevNotice } from '../../components/DevNotice';
 import { PillButton } from '../../components/PillButton';
 import { SchedulerCard } from '../../components/SchedulerCard';
 import { EmptyState, Skeleton } from '../../components/StateBlocks';
+import { usePlanSend } from '../../hooks/usePlanSend';
 import { useSearchResults } from '../../hooks/useSearchResults';
 import { MapView } from '../../map/MapView';
 import { useTheme } from '../../providers/ThemeProvider';
@@ -63,6 +64,8 @@ interface Props {
   onRefine: () => void;
   /** Hands the scheduler (C8) to Optimize Routes (U5). */
   onOptimize?: () => void;
+  /** Update Call Plan worked in a release build: back to Call Plan home (U5). */
+  onPlanSent?: () => void;
 }
 
 function Legend() {
@@ -94,9 +97,25 @@ export function SearchResultsScreen({
   onBack,
   onRefine,
   onOptimize,
+  onPlanSent,
 }: Props) {
   const styles = useThemedStyles(makeStyles);
   const state = useSearchResults(weekStart, mode);
+  const { sending, send: sendPlan } = usePlanSend();
+  const [planMessage, setPlanMessage] = useState<string | null>(null);
+  // Update Call Plan: the week goes as the rep ordered it, with no route step (W1 step 2).
+  const update = useCallback(() => {
+    setPlanMessage(null);
+    sendPlan()
+      .then(outcome => {
+        if (outcome.kind === 'done') {
+          onPlanSent?.();
+        } else if (outcome.kind !== 'busy' && outcome.kind !== 'dropped') {
+          setPlanMessage(outcome.message);
+        }
+      })
+      .catch(() => undefined);
+  }, [sendPlan, onPlanSent]);
   const renderRow = useCallback(
     ({ item }: { item: AgentSummary }) => (
       <CallPlanAgentRow
@@ -122,6 +141,12 @@ export function SearchResultsScreen({
       </View>
       {state.notice ? (
         <DevNotice message={state.notice} onDismiss={state.dismissNotice} />
+      ) : null}
+      {planMessage ? (
+        <DevNotice
+          message={planMessage}
+          onDismiss={() => setPlanMessage(null)}
+        />
       ) : null}
       <View style={styles.body}>
         <View style={styles.left}>
@@ -207,12 +232,13 @@ export function SearchResultsScreen({
             onNextWeek={state.nextWeek}
             onRetryWeek={state.retryWeek}
             onSelectDay={state.selectDay}
-            onMoveUp={state.moveUp}
-            onMoveDown={state.moveDown}
+            onReorder={state.reorder}
             onRemove={state.remove}
             onRetryRemove={state.retryRemove}
             onRefine={onRefine}
             onOptimize={() => onOptimize?.()}
+            onUpdate={update}
+            updating={sending}
           />
           {!canAdd ? (
             <Text testID="add-disabled-note" style={styles.legendText}>

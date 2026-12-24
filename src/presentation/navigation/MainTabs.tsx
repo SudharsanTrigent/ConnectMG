@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
+import { Binoculars, House, Info, List } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import type { NavigationProp, RouteProp } from '@react-navigation/native';
 import { AppHeader } from '../components/AppHeader';
 import { useReturnToView } from '../hooks/useReturnToView';
@@ -8,6 +10,7 @@ import { useCallPlan } from '../providers/CallPlanProvider';
 import { useTheme } from '../providers/ThemeProvider';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
+import { ProspectsScreen } from '../screens/prospects/ProspectsScreen';
 import { CallPlanStack } from './CallPlanStack';
 import type { RootStackParamList, TabParamList } from './types';
 
@@ -19,18 +22,27 @@ function TabHeader({ title }: { title: string }) {
     <AppHeader
       title={title}
       onOpenSwitchDistrict={() => navigation.navigate('SwitchDistrict')}
-      onOpenThemeChange={() => navigation.navigate('ThemeChange')}
       onOpenLogout={() => navigation.navigate('LogoutConfirm')}
     />
   );
 }
+
+/** Draws a tab's icon in the colour the tab bar passes for its state. */
+const tabIcon =
+  (Icon: LucideIcon) =>
+  ({ color, size }: { color: string; size: number }) =>
+    <Icon color={color} size={size} />;
+const HomeIcon = tabIcon(House);
+const ProspectsIcon = tabIcon(Binoculars);
+const CallPlanIcon = tabIcon(List);
+const SummaryIcon = tabIcon(Info);
 
 const HomeHeader = () => <TabHeader title="Home" />;
 const ProspectsHeader = () => <TabHeader title="Prospects" />;
 const CallPlanHeader = () => <TabHeader title="Call Plan" />;
 const SummaryHeader = () => <TabHeader title="Summary" />;
 
-const ProspectsTab = () => <PlaceholderScreen name="Prospects" />;
+const ProspectsTab = () => <ProspectsScreen />;
 const CallPlanTab = () => <CallPlanStack />;
 
 // The call plan copy is refreshed when Home gains focus (W7); a recent one is kept.
@@ -70,8 +82,9 @@ export function MainTabs() {
           backgroundColor: tokens.bgSurface,
           borderTopColor: tokens.bgBorder,
         },
-        tabBarIcon: () => null,
-        tabBarLabelStyle: { fontSize: 14, fontWeight: '600' },
+        // Tablets default to the label beside the icon; the design has it below.
+        tabBarLabelPosition: 'below-icon',
+        tabBarLabelStyle: { fontSize: 13, fontWeight: '500' },
       }}
     >
       <Tab.Screen
@@ -79,6 +92,7 @@ export function MainTabs() {
         component={HomeTab}
         options={{
           title: 'Home',
+          tabBarIcon: HomeIcon,
           tabBarButtonTestID: 'tab-home',
           tabBarAccessibilityLabel: 'Home',
           header: HomeHeader,
@@ -89,6 +103,7 @@ export function MainTabs() {
         component={ProspectsTab}
         options={{
           title: 'Prospects',
+          tabBarIcon: ProspectsIcon,
           tabBarButtonTestID: 'tab-prospects',
           tabBarAccessibilityLabel: 'Prospects',
           header: ProspectsHeader,
@@ -99,6 +114,7 @@ export function MainTabs() {
         component={CallPlanTab}
         options={{
           title: 'Call Plan',
+          tabBarIcon: CallPlanIcon,
           tabBarButtonTestID: 'tab-call-plan',
           tabBarAccessibilityLabel: 'Call Plan',
           header: CallPlanHeader,
@@ -109,6 +125,7 @@ export function MainTabs() {
         component={SummaryTab}
         options={{
           title: 'Summary',
+          tabBarIcon: SummaryIcon,
           tabBarButtonTestID: 'tab-summary',
           tabBarAccessibilityLabel: 'Summary',
           header: SummaryHeader,

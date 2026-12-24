@@ -9,10 +9,14 @@ export type LogEvent =
   | 'config.missing'
   | 'gateway.failure'
   | 'gateway.blocked'
+  | 'prospects.importFailed'
   | 'session.restore'
   | 'session.signIn'
   | 'session.signOut'
   | 'session.switch'
+  | 'route.failure'
+  | 'plan.failure'
+  | 'plan.dropped'
   | 'store.failure'
   | 'theme.saveFailed';
 

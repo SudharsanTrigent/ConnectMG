@@ -33,3 +33,4 @@ No live SLO tracking exists; these are measured at the Unit's checkpoint.
 - No tracing and no dashboards exist.
 ## Assumptions & Open Questions
 - Field monitoring (failure counts, crash reports) is out of scope until field testing is planned. [assumption]
+- Until the iOS build works, the hand measurements are taken on the Android tablet only. [assumption]

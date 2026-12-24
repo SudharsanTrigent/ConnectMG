@@ -16,7 +16,7 @@ Each developer runs these npm scripts before opening a pull request. The pull re
 | Hand measurements | The 5 second, 400 ms and 1 second targets are measured by hand on a release build and written in the Build and Test results (Q2 A). |
 | Pre-merge credential search | Required before each merge; it needs the real `.env` files on the developer's machine. |
 ## Merge Flow
-Unchanged from U1: a short-lived branch from `main`, a pull request reviewed by the other developer, and a squashed merge. A change to a contract (C1, C2, C4, C5 or C6) needs both developers' review in the pull request, and `contract-summary.md` is updated in the same pull request.
+A Unit claim branch from `develop` (the project's integration branch), a pull request into `develop` that the other developer reviews but never merges on GitHub, and the landing through AI-DLC's pin, gate and land steps, which merge the reviewed commit into `develop`. A change to a contract (C1, C2, C4, C5 or C6) needs both developers' review in the pull request, and `contract-summary.md` is updated in the same pull request.
 ## Build Stages and Deployment
 | Item | Design |
 |------|--------|
@@ -31,3 +31,4 @@ When distribution is planned, a hosted pipeline runs `check` and `check:credenti
 ## Assumptions & Open Questions
 - A pre-commit hook was not chosen. It can be added without changing the scripts. [assumption]
 - The `pod install` step needs a Mac, so a Windows developer cannot complete the iOS part of the native check. [assumption]
+- The project does not build for iOS yet: the iOS project uses Swift Package Manager, which cannot build four of the app's native libraries. Until the iOS build is set up in its own change, the native hand check runs on the Android tablet emulator only. [assumption]

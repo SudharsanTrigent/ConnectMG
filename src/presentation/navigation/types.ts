@@ -20,4 +20,6 @@ export type CallPlanStackParamList = {
   CallPlanHome: undefined;
   SetRegion: { weekStart: string; mode: 'create' | 'edit' };
   SearchResults: { weekStart: string; mode: 'create' | 'edit' };
+  OptimizeRoutes: { weekStart: string; mode: 'create' | 'edit' };
+  Work: { weekStart: string };
 };

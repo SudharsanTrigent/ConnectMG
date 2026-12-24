@@ -15,7 +15,7 @@ HomeScreen (replaces the Home placeholder in MainTabs)
     MetricTile x 6
     AsOfFooter
     ViewCallPlanButton
-  GoalsCard
+  GoalsCard (the two goals stacked)
     GoalRing (Visits this Week)
     GoalRing (Visits this Month)
   NearbyAgentsCard
@@ -24,7 +24,9 @@ HomeScreen (replaces the Home placeholder in MainTabs)
     LocationOffNotice
   RecentlyViewedCard
     AgentRow x up to 19
-AppHeader (from U1)
+AppHeader (from U1, restyled by this Unit)
+  SearchButton, ThemeButton, ServerButton, ProfileButton
+  ProfileMenu (name, email, Logout, app version)
   HeaderSearch (switched on by this Unit)
     SearchResultsDropdown
       SearchResultRow
@@ -40,27 +42,36 @@ Providers (domain and data, no screens)
 - Props: none (a tab screen). Reads the selected server from Session.
 - State: one state per block (functional-spec State Machine), the selected period, nothing else.
 - Layout, from the Figma frame: hero banner on top, then the Performance Metrics card beside the Goals card, then the Nearby and Recently viewed cards below the fold. Pull-to-refresh reloads all blocks.
+- The Performance Metrics card and the Goals card share one row that wraps. The metrics card grows twice as fast as the Goals card (grow 2 from a 480-point base, against grow 1 from a 240-point base), so on a narrow screen the Goals card moves under the metrics card.
 - Reloads all blocks on a server switch (W1 step 6).
 
 ### HeroBanner
 - Props: `premiumVolume` (display text), `agencyCount`, `officeCount`, `state` (loading, loaded, empty, error).
-- A gradient banner with Premium Volume as a large number (for example 100.2K) and two tiles, Agencies and Offices.
-- States: loading uses skeleton blocks; empty shows "No statistics for last month"; error shows the failure message with Retry and keeps the old numbers.
+- The banner is drawn on the Figma hero artwork (gradient, soft circles and wave lines) from `assets/images`: the light portrait or light landscape image by the screen's shape, and the dark image in dark mode. The brand colour shows while the image loads.
+- On the left, an icon and the label "Premium Volume" sit above Premium Volume as a large number (for example 100.2K). On the right are two count tiles, Agencies and Offices, each with its own icon, the number and the label, on a light see-through panel. The row wraps on a narrow screen.
+- Each count tile is read out as "<label>: <value>".
+- States: loading uses skeleton blocks; empty shows "No statistics for last month"; error shows the failure message with Retry and keeps the old numbers. When old numbers are kept, they show with a note that the statistics failed and a Retry.
 
 ### PerformanceMetricsCard
 - Props: `metrics` (the three `PeriodMetrics`), `reportMonth`, `state`, `onRetry`, `onViewCallPlan`.
 - State: the selected period (Monthly, YTD, ITD), starting on Monthly.
-- Six tiles in a grid: New Business Apps, Loss Ratio, Written Premium, Inforce Policy Count, Requotes, Penetration. Each tile shows the display value and a tone dot or bar (green, yellow, orange, red, or none).
-- The footer shows "As of <year> <month>" and the View Call Plan button, which opens the Call Plan tab.
+- The period switch sits in the card's title row, on the right.
+- Six tiles in a grid that wraps, each at least 220 points wide: New Business Apps, Loss Ratio, Written Premium, Inforce Policy Count, Requotes, Penetration.
+- The footer shows "As of <year> <month>" on the left and the View Call Plan button, with a list icon, on the right. The button opens the Call Plan tab.
 - Switching the period never sends a call.
 
 ### MetricTile
-- Props: `label`, `display`, `tone`. The tone colour comes from the theme's status tokens. The tone is also announced in words ("good", "fair", "watch", "poor") so colour is never the only cue.
+- Props: `label`, `display`, `tone`, `palette`, `icon`.
+- Each tile has its own tint and text colour from the theme: New Business Apps sky, Loss Ratio mint, Written Premium violet, Inforce Policy Count teal, Requotes amber, Penetration rose. The label is at the top left, the tile's icon in a round badge at the top right, and the value large below in the tile's text colour.
+- The tile draws no tone dot or bar. The tone is announced in words only ("good", "fair", "watch", "poor"), as part of the tile's label "<label>: <value>, <tone word>".
 
 ### GoalsCard and GoalRing
 - Props per ring: `title`, `badge`, `current`, `target`, `tone`, `state`.
-- A progress ring filled to `current / target`, capped at full. The number inside is the real count. The week ring is green and the month ring uses the brand colour.
-- A ring is not tappable in this Unit (Q2). A failed count shows its own Retry and keeps the old number.
+- The card shows the two goals stacked, week first, each on its own tinted panel: green for the week and purple for the month.
+- Each panel has the badge at the top, then a 96-point progress ring filled to `current / target`, capped at full, with a dot at the end of the arc. The number inside is the real count. Below the ring are the goal's title and "<current>/<target>". The week ring is green and the month ring uses the brand colour.
+- Each goal is read out as "<title>: <current> of <target>".
+- A goal is not tappable in this Unit (Q2). The card takes an optional `onRingPress(period)`; when U4 passes it, each goal becomes a button labelled "<title>, planned visits" that opens that period's planned visits. Without it the goals are display only.
+- A failed count shows its own Retry and keeps the old number.
 - Targets come from the app settings file (30 and 130).
 
 ### NearbyAgentsCard
@@ -80,8 +91,13 @@ Providers (domain and data, no screens)
 - Props: `agentNumber`, `name`, `city`, `state`, `status`, `onPress`.
 - A row at least 44 points high. Status chip text spells out Active, Suspended or Cancelled and does not rely on colour alone.
 
+### AppHeader (restyled)
+- The bar starts below the tablet's status bar. On the left is the ConnectMGA wordmark, or a back pill "‹ <label>" when a screen asks for one. The screen title is centred on the screen, whatever the widths of the left and right parts.
+- On the right are four round 44-point buttons: Search, Theme (moon), Server (an icon above the server code, for example TX), and Profile (the user's initial).
+- Profile opens a menu under the bar: the initial in a ring, the full name in capitals and the email, then Logout, then a footer "Version 2.0.6". The version comes from `APP_VERSION` in the app settings file, the same as the Flutter app (`app_strings.dart`). Choosing Logout closes the menu and opens the logout confirmation.
+
 ### HeaderSearch and SearchResultsDropdown
-- Replaces the switched-off search button in `AppHeader`. A field with a search icon, the hint "Producer # or Name", and a clear button.
+- The header's Search button opens and closes the search under the bar. It is a field with a search icon, the hint "Producer # or Name", and a clear button.
 - State: the text, the results, loading, and the text of the latest search.
 - Nothing runs below 3 characters. The dropdown floats under the field and shows a loading row, then up to 250 `SearchResultRow`s in a scrolling list, or nothing when there is no match (a message "Producer Not Found!" shows instead).
 - A tap on a result closes the dropdown, clears nothing in the field, and opens the agent (W5 step 4).
@@ -108,7 +124,7 @@ Providers (domain and data, no screens)
 
 ## Accessibility
 
-- Every tile, ring and row has a text label; tone and status are spelled out in words as well as colour.
+- Every tile, ring and row has a text label. A metric's tone is given in words only; an agent's status is spelled out in words as well as colour.
 - Touch targets are at least 44 points. The ring's number is large text and scales with the tablet's text size setting.
 - Light and dark themes use the same layout; only tokens change.
 
@@ -116,4 +132,4 @@ Providers (domain and data, no screens)
 
 - The component names, the card order below the fold and the tone words are proposals for Code Generation; the Figma Home frame is the layout reference. [assumption]
 - The Figma frames for the Home loading, empty and error states were read by name only. [assumption]
-- The View Call Plan button simply switches to the Call Plan tab (a placeholder until U4). [assumption]
+- The View Call Plan button switches to the Call Plan tab, which U4 has now built. [assumption]

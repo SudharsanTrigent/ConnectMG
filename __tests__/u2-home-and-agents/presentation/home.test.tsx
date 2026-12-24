@@ -2,6 +2,7 @@ import React from 'react';
 import { Linking } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import { HomeScreen } from '../../../src/presentation/screens/HomeScreen';
+import { goalFraction } from '../../../src/presentation/components/GoalRing';
 import { MSG_REFRESH_UNAVAILABLE } from '../../../src/presentation/hooks/useNearbyAgents';
 import {
   find,
@@ -136,12 +137,13 @@ describe('Home screen', () => {
     });
     await flush();
     expect(textIn(high, 'goal-ring-week-count')).toBe('45');
-    expect(
-      high.renderer.root.findAll(
-        n =>
-          n.props.testID === 'goal-ring-week-on' && typeof n.type === 'string',
-      ),
-    ).toHaveLength(40);
+    expect(textIn(high, 'goal-ring-week-total')).toBe('45/30');
+    expect(has(high.renderer, 'goal-ring-week-arc')).toBe(true);
+    // The ring is capped at full above the target, and empty at 0.
+    expect(goalFraction(45, 30)).toBe(1);
+    expect(goalFraction(15, 30)).toBe(0.5);
+    expect(goalFraction(0, 30)).toBe(0);
+    expect(goalFraction(5, 0)).toBe(0);
 
     const { gateway } = respondWith(request => {
       if (

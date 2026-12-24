@@ -55,8 +55,8 @@ export interface SearchResultsState {
   add: (agent: AgentSummary) => void;
   remove: (agent: ScheduledAgent) => void;
   retryRemove: () => void;
-  moveUp: (index: number) => void;
-  moveDown: (index: number) => void;
+  /** Moves the agent at `from` to `to` in the selected day. */
+  reorder: (from: number, to: number) => void;
   selectDay: (day: Day) => void;
   previousWeek: () => void;
   nextWeek: () => void;
@@ -234,10 +234,12 @@ export function useSearchResults(
       .catch(() => undefined);
   }, []);
 
-  const move = useCallback((index: number, delta: number) => {
+  const reorder = useCallback((from: number, to: number) => {
     const { scheduler: sch } = svc.current;
     const day = sch.view().selectedDay;
-    sch.reorder(day, index, index + delta);
+    if (from !== to) {
+      sch.reorder(day, from, to);
+    }
   }, []);
 
   return {
@@ -272,8 +274,7 @@ export function useSearchResults(
         remove(lastRemove);
       }
     },
-    moveUp: index => move(index, -1),
-    moveDown: index => move(index, 1),
+    reorder,
     selectDay: day => svc.current.scheduler.selectDay(day),
     previousWeek: () => switchWeek(-1),
     nextWeek: () => switchWeek(1),

@@ -8,10 +8,12 @@
   "unit": "u5-callplan-routes-and-plans",
   "generation": 1,
   "nonce": "30b7bdf2-ebbc-4c5b-b379-f1855407d1f9",
-  "base_oid": "3de17c41524a2d54e9bf3368896da3628aef5a51",
+  "base_oid": "25e3511519cc08e14b7da8b5a8caef2bc995c049",
   "integration_ref": "refs/remotes/origin/develop",
   "claim_ref": "refs/heads/claim/c548703c/u5-callplan-routes-and-plans",
-  "predecessor_oid": null,
+  "predecessor_oid": "512cf099aa766602fc58e43563afa72c8815c4d1",
   "gate_rhythm": "per-stage",
-  "audit_shard": "tslc2283-20d735e68b2b.md"
+  "audit_shard": "tslc2283-20d735e68b2b.md",
+  "candidate_tree_oid": "2cb0ab967f84b162c10d3ccb117dc78ae1b6bd9a",
+  "candidate_head_oid": "54e85771cbde3d1f1f5f95dace74ba03d7655294"
 }

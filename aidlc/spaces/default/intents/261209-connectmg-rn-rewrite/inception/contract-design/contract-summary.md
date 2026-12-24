@@ -23,6 +23,7 @@ Upstream inputs: `unit-of-work.md`, `unit-of-work-dependency.md`, `components.md
 | C7 | Call plan lookup for check-in | U4 | U7 | TypeScript interface |
 | C8 | Scheduler state | U4 | U5 | TypeScript interface |
 | C9 | Check-in port | U7 | U6 | TypeScript interface |
+| C10 | Route planner (internal to the Call Plan screens) | U5 | U5 | TypeScript interface |
 | E1 | DASH servers (consumed) | existing back end | U1 and all data users | form POST |
 | E2 | Google geocoding and directions (consumed) | Google | U4, U5 | HTTPS GET |
 
@@ -89,6 +90,7 @@ interface ServerGateway {
 - Behavior: in development and test builds, `send` lets reads and the three check-in family calls (`checkIn`, `checkOut`, and the automatic check-out) through to the real server, and answers every other write with a `blockedByGuard` failure (no mock is called). Applies a timeout to every call. Never logs credentials or the Authorization header.
 - Error behavior: timeouts and lost connections give `network`; 4xx and 5xx give `server` with the server's message.
 - Owner: U1 (WriteGuard). Callers pass only `serverCode`; the base address and logins come from build-time configuration inside the data layer.
+- Used by U5 Code Generation (no change of shape): `buildCreateCallPlanCall(serverCode, username, payload)` in `callPlanSource.ts` builds the form `{ action: 'createCallPlan', username, call_plan }` (path `/callPlan/`, `call_plan` is JSON text of `[{ checkin_date: YYYYMMDD number, visits: [{ id } | { number }] }]`). `classify` answers `write` by the action value, so the guard answers `blockedByGuard` with action key `createCallPlan` in development and test builds, with no transport call. The plan service treats exactly that failure as the development notice. U5 also uses the existing `getCallPlan` read for the Create check and the Work view.
 
 ## C3 Theme Tokens (U1)
 
@@ -214,6 +216,29 @@ interface Scheduler {
 - Error behavior: `add` returns `notAllowed` with the day the agent is already on. `remove` of a saved visit returns the failure in a release build (the agent stays); in a development build the write guard answers `blockedByGuard` for `updateVisits` and the agent is removed on the tablet only with a notice. Owner: U4 (CallPlan).
 - Changed by U4 Code Generation: `mode`, `clear`, `savedVisitId` and the async `remove` added, as planned in Functional Design. The code also exposes `open`, `applyRead`, `selectDay`, `dismissNotice`, `view` and `subscribe` for the screens; U5 uses only the members listed above.
 
+## C10 Route Planner (U5)
+
+```typescript
+interface LatLng { latitude: number; longitude: number }
+
+interface DayRoute {
+  orderedStops: ScheduledAgent[];   // the day's agents in route order (agents with no position come last)
+  path: LatLng[];                   // the decoded line for the map
+  distanceText: string | null;      // for example "42.3 km"; null when Google gave no totals
+  durationText: string | null;      // for example "1h 12m"
+  origin: LatLng | null;            // the tablet position when it was used as the start
+}
+
+interface RoutePlanner {
+  routeForDay(stops: ScheduledAgent[], origin: LatLng | null, signal?: AbortSignal): Promise<Result<DayRoute>>;
+}
+```
+
+- Behavior: agents with no valid position are kept out of the Google request and placed after the routed ones. The origin is used only when it is under 100 km from the centre of the agents. Reordering needs at least 2 waypoints. A wrong-length or repeated `waypoint_order` keeps the rep's order with the line; bad leg totals drop the totals line. More than 23 waypoints is refused before any call.
+- Error behavior: `invalid` with field `noRoute` (no valid position, or Google `ZERO_RESULTS`) is a day with no route and no Retry; `config` naming `GOOGLE_MAPS_KEY` when the key is missing (no call is made); `network` for a timeout (20 s), an abort or no connection; `server` for any other Google status (the status word only) or an unreadable answer. The request address and key are never logged or returned.
+- Owner: U5 (CallPlan). Used by no other Unit. The Google call itself (E2) is made only by `directionsSource.ts`.
+- U5 also adds `PlanService` (`send(mode, weekStart, days, routes)`, one module-level instance, single flight) and `WorkService` (week read, ticks on the tablet) to `CallPlanServices`; both are internal to the Call Plan screens.
+
 ## C9 Check-in Port (U7)
 
 ```typescript
@@ -254,6 +279,9 @@ All calls are form POSTs with a Basic Authorization header; the call kind is dec
 | Directions with waypoint optimization (20 s timeout) | U5 Optimize Routes | Needs 2 or more waypoints to reorder; origin dropped when over 100 km from the agents' centre |
 
 The Google key comes from build-time configuration and is never in code or documents.
+
+- Added by U5 Code Generation: the map page of U4 gains a **route mode** (the app sends `setMode` with `route` after `mapReady` and again on every `mapReady`). New app-to-page messages: `routeLine` (at most 50,000 points), `numberedPins` (at most 200 pins, stop numbers 1 to 200), `tickColour` (one agent number and true or false), `selectPin` (one agent number or null). New page-to-app message: `pinTapped` (one agent number under 20 characters), accepted by the app only in route mode and only for an agent on the shown day. Set Region and Search Results never send `setMode`, so a pin tap there still does nothing. Every message is checked by the bridge; the page reads them with `JSON.parse` and draws numbers and colours only.
+- Decided exception to AC2.5.1 and FR2.6 (U5 Code Generation, NFR1.13): the tick keys of the Work view, `callPlanTicks:<server>:<userHash>:<weekStart>`, stay on the tablet at sign-out. U1's `clearForSignOut` keeps every key that starts with `callPlanTicks:` (one added entry in `KEPT_PREFIXES` in `localStore.ts`); U4's `callplan.` keys are still removed. The keys hold a hash of the user and visit keys only (no name, address or position). The ticks of finished weeks are deleted when Work opens.
 
 ## Open Items
 

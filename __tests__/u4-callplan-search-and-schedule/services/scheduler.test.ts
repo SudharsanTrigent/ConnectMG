@@ -120,26 +120,31 @@ describe('scheduler', () => {
     expect(keys(s.requests)).toEqual([]);
   });
 
-  it('takes the development path: removed on the tablet, a notice, no re-read', async () => {
-    const s = await setup('development');
+  it('in a development build sends updateVisits, shows no notice and re-reads the week', async () => {
+    let removed = false;
+    const s = await setup('development', request => {
+      if (request.key === 'updateVisits') {
+        removed = true;
+        return {};
+      }
+      return removed
+        ? planBody([['2026-12-16', visitRow('7002', '900102')]])
+        : R3_ONE_WEEK;
+    });
     await openEdit(s);
     const result = await s.scheduler.remove('MON', '900101');
     expect(result.ok).toBe(true);
-    expect(s.scheduler.week().days.MON).toEqual([]);
-    expect(s.scheduler.view().notice).toBe(MSG_DEV_NOTICE);
-    expect(s.scheduler.view().removing).toBe(false);
-    // The guard blocked updateVisits before any transport call; no read followed.
-    expect(keys(s.requests)).toEqual([]);
-    // The agent comes back the next time the week is read.
-    const read = await s.reads.readWeek(WEEK);
-    if (read.ok) {
-      s.scheduler.applyRead(read.value);
-    }
-    expect(s.scheduler.week().days.MON.map(a => a.agentNumber)).toEqual([
-      '900101',
+    await settle(20);
+    const sent = s.requests.find(r => r.key === 'updateVisits');
+    expect(JSON.parse(sent?.form.visits ?? '[]')).toEqual([
+      { visit_id: 7001, visit_status: 'C' },
     ]);
-    s.scheduler.dismissNotice();
+    expect(s.requests.some(r => r.key === 'getCallPlan')).toBe(true);
+    expect(s.scheduler.view().notice).not.toBe(MSG_DEV_NOTICE);
     expect(s.scheduler.view().notice).toBeNull();
+    expect(s.scheduler.view().removing).toBe(false);
+    expect(s.scheduler.week().days.MON).toEqual([]);
+    expect(s.scheduler.week().days.WED).toHaveLength(1);
   });
 
   it('on a release success re-reads the week and refreshes the copy', async () => {

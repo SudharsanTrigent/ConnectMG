@@ -31,3 +31,4 @@ Answers: Q4 (A, after one change request), Q5 (A), Q6 (A) in `nfr-requirements-q
 ## Assumptions & Open Questions
 - The position kept in memory means a rep who closes and reopens the app waits for a fresh position before the nearby list loads. This is accepted (Q4 A). [assumption]
 - Certificate pinning is not required for this Unit. [assumption]
+- The icon and drawing libraries (`lucide-react-native`, `react-native-svg`) draw only on the tablet and make no network call. [assumption]
