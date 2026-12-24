@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "stage": "nfr-requirements",
+  "unit": "u5-callplan-routes-and-plans",
+  "workflow": null,
+  "attempt": "c173102a99e1bc33",
+  "iteration": 1,
+  "reviewer": "aidlc-architecture-reviewer-agent",
+  "verdict": "READY",
+  "request_id": "review:aa60441e5e8a527e105d5b3542490a8a",
+  "request_challenge": null,
+  "artifact_fingerprint": "sha256:b6b31e925840f6d8b12165f686f0762e693dacc4371ff4aca779afa5a99ee5bd",
+  "source_fingerprint": null,
+  "unit_source_fingerprint": null,
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.13 and Assumptions & Open Questions",
+      "finding": "NFR1.13 says the sign-out exception is \"recorded here and in `contract-summary.md`\". A search of contract-summary.md for \"tick\", \"sign-out\" and \"AC2.5.1\" finds only the `onSignedOut` and `epoch` lines, so nothing there records it. The rule also depends on the sign-out code of U1 keeping the tick keys, and the document leaves that to \"reviewed in the pull request\" as an assumption. Nothing names who changes U1, nor says what happens if U1's sign-out clears all local storage or a prefix that covers the tick keys. FR2.6 (\"clears the user data\") can be read against the Q2 A decision, and the requirement only says it is an exception.",
+      "required_action": "Say that the contract-summary entry is a change this Unit's pull request must make, not something already there. Name the exact storage key prefix of the ticks and state that U1's sign-out must not remove it. Make the U1 sign-out change an explicit, tracked dependency of this Unit, with a test at the sign-out boundary. Record the Q2 A decision against FR2.6 and AC2.5.1 in the requirement text.",
+      "status": "New"
+    },
+    {
+      "id": "R-02",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.1 and NFR7.2",
+      "finding": "NFR7.1 promises the selected day's route within 5 seconds of opening. NFR7.2 says days are asked Monday to Friday and the selected day jumps the queue only when the rep selects it later. It does not say which day is selected on opening or whether that day goes first. With the 2 second Google time used in the document, a selected Wednesday would be asked third and appear after about 6 seconds, over the 5 second target. Moving the selected day to the front also changes the Monday-to-Friday order in W2 step 3 and W6 step 3 of the functional spec, and no change to the spec is recorded. A day already in flight cannot be cancelled, so \"asked next\" adds up to one more call of delay.",
+      "required_action": "State which day is selected on opening (and for Work, after the week read). Require that day to be asked first at opening, not only on a later tap. Record the matching change to W2 step 3 and W6 step 3, or drop the queue-jumping claim and restate the 5 second target for the first day only.",
+      "status": "New"
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.1, NFR7.2, NFR2.1",
+      "finding": "The 5 second Work target is measured from opening, but W5 step 1 and W6 step 3 read the week from the server before any line is asked. The week read time is not in the budget (2 seconds Google plus 0.5 second app leaves 2.5 seconds, unassigned). The 20 second week target is also lost by a single timed-out day: the calls are sequential and each has a 20 second limit, so one stalled day takes the whole budget and five stalled days take 100 seconds. No worst-case bound or progress indication is stated. The first-load exemption for the map page also makes the 5 second target hard to fail.",
+      "required_action": "Add the week read to the Work budget or exclude it in words. State that the targets cover days that answer normally, and state the worst-case time and what the screen shows while it waits. Give a measured limit for the map page first load instead of \"not counted as a breach\".",
+      "status": "New"
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.3 vs security-requirements.md > NFR1.3",
+      "finding": "Q1 A and NFR7.3 say Back to List, Create and Update respond within half a second \"at all times\". NFR1.3 and W4 step 1 disable every button while a create call runs, and the Create-mode week read can run up to 30 seconds. The two requirements disagree during a send.",
+      "required_action": "Limit NFR7.3 to the time while routes load, or name Back to List as the one button that stays active during a send and say what happens to the in-flight call.",
+      "status": "New"
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR2.3",
+      "finding": "A late answer is \"dropped and cancelled\" after sign-out or a server switch, but the requirement does not name how the screen learns of it. contract-summary.md offers `onSignedOut` and `epoch()` (added by U2); NFR2.3 cites neither. The server switch signal comes from U4's scheduler clear, which this review could not open. Without the named signal the Jest test cannot be written the same way by every developer.",
+      "required_action": "Name the signals used (`onSignedOut`, `epoch()` and the server-switch notice) as dependencies on U1, U2 and U4.",
+      "status": "New"
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.9 and NFR6.2",
+      "finding": "NFR6.2 says the tablet's position is not written to \"a payload\", while NFR1.9 sends it to Google inside the directions request. The word \"payload\" is not defined for this case, so the two requirements read as contradictory.",
+      "required_action": "Say in NFR6.2 that the position is sent only to Google in the directions request and never in the create payload, a log or storage.",
+      "status": "New"
+    },
+    {
+      "id": "R-07",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.2",
+      "finding": "The check says the Jest test classes \"each call's key\" as a read, but the Google directions call goes through `fetch`, not `gateway.send`, so the write guard never classifies it. The claim that getCallPlan is \"in the guard's allow-list\" is U1's and cannot be checked from this Unit's files.",
+      "required_action": "Limit the classification test to gateway calls. Cover the Google call with a test that it is the only non-gateway network call and is a read-only GET.",
+      "status": "New"
+    },
+    {
+      "id": "R-08",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.14 and tech-stack-decisions.md > NFR3.2",
+      "finding": "NFR1.14 adds deletion \"when the app starts\", which W5 step 5 does not have (it names Work or Call Plan home opening). NFR3.2 lists the route test cases but omits the \"Too many stops for one route\" case (more than 23 waypoints) from the functional spec's edge cases.",
+      "required_action": "Align NFR1.14 with W5 step 5 or record the addition in the spec. Add the too-many-stops case to NFR3.2.",
+      "status": "New"
+    },
+    {
+      "id": "R-09",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.8",
+      "finding": "The Google key restriction is an open item \"tracked to release\" with no owner or date. The key ships in the app build and appears in every request address, so anyone with the build or a proxy can read it.",
+      "required_action": "Name an owner and a release-checklist entry for the key restriction.",
+      "status": "New"
+    }
+  ],
+  "derived_findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.13 and Assumptions & Open Questions",
+      "finding": "NFR1.13 says the sign-out exception is \"recorded here and in `contract-summary.md`\". A search of contract-summary.md for \"tick\", \"sign-out\" and \"AC2.5.1\" finds only the `onSignedOut` and `epoch` lines, so nothing there records it. The rule also depends on the sign-out code of U1 keeping the tick keys, and the document leaves that to \"reviewed in the pull request\" as an assumption. Nothing names who changes U1, nor says what happens if U1's sign-out clears all local storage or a prefix that covers the tick keys. FR2.6 (\"clears the user data\") can be read against the Q2 A decision, and the requirement only says it is an exception.",
+      "required_action": "Say that the contract-summary entry is a change this Unit's pull request must make, not something already there. Name the exact storage key prefix of the ticks and state that U1's sign-out must not remove it. Make the U1 sign-out change an explicit, tracked dependency of this Unit, with a test at the sign-out boundary. Record the Q2 A decision against FR2.6 and AC2.5.1 in the requirement text.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-02",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.1 and NFR7.2",
+      "finding": "NFR7.1 promises the selected day's route within 5 seconds of opening. NFR7.2 says days are asked Monday to Friday and the selected day jumps the queue only when the rep selects it later. It does not say which day is selected on opening or whether that day goes first. With the 2 second Google time used in the document, a selected Wednesday would be asked third and appear after about 6 seconds, over the 5 second target. Moving the selected day to the front also changes the Monday-to-Friday order in W2 step 3 and W6 step 3 of the functional spec, and no change to the spec is recorded. A day already in flight cannot be cancelled, so \"asked next\" adds up to one more call of delay.",
+      "required_action": "State which day is selected on opening (and for Work, after the week read). Require that day to be asked first at opening, not only on a later tap. Record the matching change to W2 step 3 and W6 step 3, or drop the queue-jumping claim and restate the 5 second target for the first day only.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.1, NFR7.2, NFR2.1",
+      "finding": "The 5 second Work target is measured from opening, but W5 step 1 and W6 step 3 read the week from the server before any line is asked. The week read time is not in the budget (2 seconds Google plus 0.5 second app leaves 2.5 seconds, unassigned). The 20 second week target is also lost by a single timed-out day: the calls are sequential and each has a 20 second limit, so one stalled day takes the whole budget and five stalled days take 100 seconds. No worst-case bound or progress indication is stated. The first-load exemption for the map page also makes the 5 second target hard to fail.",
+      "required_action": "Add the week read to the Work budget or exclude it in words. State that the targets cover days that answer normally, and state the worst-case time and what the screen shows while it waits. Give a measured limit for the map page first load instead of \"not counted as a breach\".",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.3 vs security-requirements.md > NFR1.3",
+      "finding": "Q1 A and NFR7.3 say Back to List, Create and Update respond within half a second \"at all times\". NFR1.3 and W4 step 1 disable every button while a create call runs, and the Create-mode week read can run up to 30 seconds. The two requirements disagree during a send.",
+      "required_action": "Limit NFR7.3 to the time while routes load, or name Back to List as the one button that stays active during a send and say what happens to the in-flight call.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR2.3",
+      "finding": "A late answer is \"dropped and cancelled\" after sign-out or a server switch, but the requirement does not name how the screen learns of it. contract-summary.md offers `onSignedOut` and `epoch()` (added by U2); NFR2.3 cites neither. The server switch signal comes from U4's scheduler clear, which this review could not open. Without the named signal the Jest test cannot be written the same way by every developer.",
+      "required_action": "Name the signals used (`onSignedOut`, `epoch()` and the server-switch notice) as dependencies on U1, U2 and U4.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.9 and NFR6.2",
+      "finding": "NFR6.2 says the tablet's position is not written to \"a payload\", while NFR1.9 sends it to Google inside the directions request. The word \"payload\" is not defined for this case, so the two requirements read as contradictory.",
+      "required_action": "Say in NFR6.2 that the position is sent only to Google in the directions request and never in the create payload, a log or storage.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-07",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.2",
+      "finding": "The check says the Jest test classes \"each call's key\" as a read, but the Google directions call goes through `fetch`, not `gateway.send`, so the write guard never classifies it. The claim that getCallPlan is \"in the guard's allow-list\" is U1's and cannot be checked from this Unit's files.",
+      "required_action": "Limit the classification test to gateway calls. Cover the Google call with a test that it is the only non-gateway network call and is a read-only GET.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-08",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.14 and tech-stack-decisions.md > NFR3.2",
+      "finding": "NFR1.14 adds deletion \"when the app starts\", which W5 step 5 does not have (it names Work or Call Plan home opening). NFR3.2 lists the route test cases but omits the \"Too many stops for one route\" case (more than 23 waypoints) from the functional spec's edge cases.",
+      "required_action": "Align NFR1.14 with W5 step 5 or record the addition in the spec. Add the too-many-stops case to NFR3.2.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-09",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.8",
+      "finding": "The Google key restriction is an open item \"tracked to release\" with no owner or date. The key ships in the app build and appears in every request address, so anyone with the build or a proxy can read it.",
+      "required_action": "Name an owner and a release-checklist entry for the key restriction.",
+      "status": "New",
+      "introduced_in_review": true
+    }
+  ],
+  "body": "## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-22T06:30:47Z\n**Iteration:** 1\n**Verdict Dictated:** no\n\n### Findings\n\n**Prior findings**\n\n| ID | Now | Severity | Note |\n|---|---|---|---|\n\n**New findings**\n\n| Severity | Location | Finding | Required action |\n|---|---|---|---|\n| Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.13 and Assumptions & Open Questions | NFR1.13 says the sign-out exception is \"recorded here and in `contract-summary.md`\". A search of contract-summary.md for \"tick\", \"sign-out\" and \"AC2.5.1\" finds only the `onSignedOut` and `epoch` lines, so nothing there records it. The rule also depends on the sign-out code of U1 keeping the tick keys, and the document leaves that to \"reviewed in the pull request\" as an assumption. Nothing names who changes U1, nor says what happens if U1's sign-out clears all local storage or a prefix that covers the tick keys. FR2.6 (\"clears the user data\") can be read against the Q2 A decision, and the requirement only says it is an exception. | Say that the contract-summary entry is a change this Unit's pull request must make, not something already there. Name the exact storage key prefix of the ticks and state that U1's sign-out must not remove it. Make the U1 sign-out change an explicit, tracked dependency of this Unit, with a test at the sign-out boundary. Record the Q2 A decision against FR2.6 and AC2.5.1 in the requirement text. |\n| Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.1 and NFR7.2 | NFR7.1 promises the selected day's route within 5 seconds of opening. NFR7.2 says days are asked Monday to Friday and the selected day jumps the queue only when the rep selects it later. It does not say which day is selected on opening or whether that day goes first. With the 2 second Google time used in the document, a selected Wednesday would be asked third and appear after about 6 seconds, over the 5 second target. Moving the selected day to the front also changes the Monday-to-Friday order in W2 step 3 and W6 step 3 of the functional spec, and no change to the spec is recorded. A day already in flight cannot be cancelled, so \"asked next\" adds up to one more call of delay. | State which day is selected on opening (and for Work, after the week read). Require that day to be asked first at opening, not only on a later tap. Record the matching change to W2 step 3 and W6 step 3, or drop the queue-jumping claim and restate the 5 second target for the first day only. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.1, NFR7.2, NFR2.1 | The 5 second Work target is measured from opening, but W5 step 1 and W6 step 3 read the week from the server before any line is asked. The week read time is not in the budget (2 seconds Google plus 0.5 second app leaves 2.5 seconds, unassigned). The 20 second week target is also lost by a single timed-out day: the calls are sequential and each has a 20 second limit, so one stalled day takes the whole budget and five stalled days take 100 seconds. No worst-case bound or progress indication is stated. The first-load exemption for the map page also makes the 5 second target hard to fail. | Add the week read to the Work budget or exclude it in words. State that the targets cover days that answer normally, and state the worst-case time and what the screen shows while it waits. Give a measured limit for the map page first load instead of \"not counted as a breach\". |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR7.3 vs security-requirements.md > NFR1.3 | Q1 A and NFR7.3 say Back to List, Create and Update respond within half a second \"at all times\". NFR1.3 and W4 step 1 disable every button while a create call runs, and the Create-mode week read can run up to 30 seconds. The two requirements disagree during a send. | Limit NFR7.3 to the time while routes load, or name Back to List as the one button that stays active during a send and say what happens to the in-flight call. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/performance-requirements.md > NFR2.3 | A late answer is \"dropped and cancelled\" after sign-out or a server switch, but the requirement does not name how the screen learns of it. contract-summary.md offers `onSignedOut` and `epoch()` (added by U2); NFR2.3 cites neither. The server switch signal comes from U4's scheduler clear, which this review could not open. Without the named signal the Jest test cannot be written the same way by every developer. | Name the signals used (`onSignedOut`, `epoch()` and the server-switch notice) as dependencies on U1, U2 and U4. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.9 and NFR6.2 | NFR6.2 says the tablet's position is not written to \"a payload\", while NFR1.9 sends it to Google inside the directions request. The word \"payload\" is not defined for this case, so the two requirements read as contradictory. | Say in NFR6.2 that the position is sent only to Google in the directions request and never in the create payload, a log or storage. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.2 | The check says the Jest test classes \"each call's key\" as a read, but the Google directions call goes through `fetch`, not `gateway.send`, so the write guard never classifies it. The claim that getCallPlan is \"in the guard's allow-list\" is U1's and cannot be checked from this Unit's files. | Limit the classification test to gateway calls. Cover the Google call with a test that it is the only non-gateway network call and is a read-only GET. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.14 and tech-stack-decisions.md > NFR3.2 | NFR1.14 adds deletion \"when the app starts\", which W5 step 5 does not have (it names Work or Call Plan home opening). NFR3.2 lists the route test cases but omits the \"Too many stops for one route\" case (more than 23 waypoints) from the functional spec's edge cases. | Align NFR1.14 with W5 step 5 or record the addition in the spec. Add the too-many-stops case to NFR3.2. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/nfr-requirements/security-requirements.md > NFR1.8 | The Google key restriction is an open item \"tracked to release\" with no owner or date. The key ships in the app build and appears in every request address, so anyone with the build or a proxy can read it. | Name an owner and a release-checklist entry for the key restriction. |\n\n### Validation Tool Results\n\n| Tool | Result | Interpretation |\n|---|---|---|\n| Hand check of traceability.json against NFR1 to NFR7 in requirements.md (lines 102 to 108) | PASS. `upstream_ids` lists NFR1 to NFR7. Each has an OK row: NFR1 to NFR1.1 to NFR1.18, NFR2 to NFR2.1 to NFR2.3, NFR3 to NFR3.1 and NFR3.2, NFR4 to NFR4.1 and NFR4.2, NFR5 to NFR5.1, NFR6 to NFR6.1 and NFR6.2, NFR7 to NFR7.1 to NFR7.7. All of these IDs exist in the three documents (security-requirements.md, performance-requirements.md, tech-stack-decisions.md). | Coverage is complete. The `reverse` list is absent, and every target traces to an inception NFR. |\n| Q1 to Q3 against the documents | Q1 A in NFR7.1 to NFR7.3, Q2 A in NFR1.12 to NFR1.14, Q3 A in NFR1.10 and tech-stack-decisions.md (\"Libraries added by this Unit: None\"). | Carried correctly. The issues are in how Q1 is made measurable (Major above) and how Q2 is made enforceable (Major above). |\n| Automated tools | None are defined for this stage. | Nothing to run. |\n\n### Summary\n\nThe three answers are carried and every inception NFR has a coverage row. Two Major gaps remain: the sign-out exception of NFR1.13 cites a contract-summary entry that is not there and gives no owner for the U1 change, and the 5 second and 20 second route targets do not say which day goes first at opening. The Minor items are consistency and testability fixes.\n",
+  "recorded_at": "2026-12-22T06:33:28Z"
+}
