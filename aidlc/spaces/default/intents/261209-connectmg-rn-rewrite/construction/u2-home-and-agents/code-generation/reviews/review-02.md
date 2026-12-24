@@ -1,0 +1,30 @@
+## Review
+
+**Verdict:** NOT-READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-12-23T12:02:39Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/code-generation/code-summary.md > Installed Library Versions; aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/code-generation/code-generation-plan.md > Assumptions (Goals rings line) | Both say "No drawing library added; the Goals rings are plain views". The code says otherwise: src/presentation/components/GoalRing.tsx imports Svg and Circle from react-native-svg, and package.json lists react-native-svg ^15.16.2. The revised tech-stack-decisions.md and logical-components.md already record react-native-svg, so the summary and plan now contradict the approved designs. The version list also omits react-native-svg and lucide-react-native, which the restyled Home uses. | Correct the Installed Library Versions section and the plan assumption. Name react-native-svg and lucide-react-native with their installed versions and say the rings are drawn with SVG circles. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/code-generation/code-summary.md > Files Created and Modified; aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/code-generation/source-manifest.json > writes | Commit ba488ce "Home Screen UI Fixes" moved the iOS project off Swift Package Manager. It deleted ios/ConnectMG.xcodeproj/.spm-injected.json and the three files under ios/ReactNativeSPM/. It rewrote ios/ConnectMG.xcodeproj/project.pbxproj, the ConnectMG.xcscheme and ios/ConnectMG/PrivacyInfo.xcprivacy. It changed ios/Podfile and added ios/Podfile.lock and ios/ConnectMG.xcworkspace/contents.xcworkspacedata. None of these appear in the summary or the manifest. The manifest lists only ios/ConnectMG/Info.plist. This changes how the iOS app builds for every Unit and is not recorded anywhere a reviewer can weigh it. | Add the iOS build-system change to the summary as a stated deviation with its reason. Add every changed or removed ios path to source-manifest.json. Update the native checklist so the iOS build step matches the CocoaPods workflow. | New |
+| R-03 | Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u2-home-and-agents/code-generation/code-summary.md > Test Coverage Summary, Files Created and Modified, Key Implementation Decisions | The summary no longer matches the tree. It reports "Whole project: 27 suites, 310 tests, lines 96.52%", but `npm run check` now runs 55 suites and 539 tests after the develop merge. It says lint, format and typecheck results are "in the final run in the report below", and no such report exists. It describes AppHeader only as "search button on, HeaderSearch". It does not mention the restyled HeroBanner (hero artwork images, count tiles), MetricTile (six tints and icons), GoalRing (dot, tinted panels), PerformanceMetricsCard (View Call Plan button) or AppHeader (back pill, centred title, profile menu with APP_VERSION). It does not mention the Goals overlay hook-up (onRingPress, GoalsOverlay) that HomeScreen.tsx now carries. | Rewrite the summary against the current tree. Give the U2-only result (13 suites, 151 tests) and the whole-project result from a fresh run. State the lint, format and typecheck result. List the restyled components and the Home wiring that the revised Functional Design describes. | New |
+| R-04 | Minor | __tests__/u2-home-and-agents/presentation/home.test.tsx; src/presentation/screens/HomeScreen.tsx > onViewCallPlan | The revised frontend-components.md says View Call Plan opens the Call Plan tab. No test anywhere under __tests__ presses `view-call-plan` or checks `navigate('CallPlan')`. No test checks that HeroBanner picks the dark, light portrait or light landscape artwork. The UI commit changed home.test.tsx by only 14 lines. The 80% line floor still passes, so these are untested behaviours the design names. | Add one test that presses View Call Plan and expects navigation to CallPlan. Add one test for the hero artwork choice by scheme and screen shape. | New |
+| R-05 | Minor | src/presentation/screens/HomeScreen.tsx > onRefresh | `setRefreshing(true)`, the reloads and `setRefreshing(false)` all run in the same tick, so the pull-to-refresh spinner is never shown. The reload itself works, which is what the design requires. | Either keep the spinner up until the blocks settle, or drop the unused refreshing state and say so in the summary. | New |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| npm run check | PASS (exit 0): lint with warnings only (src/core/sha256.ts no-bitwise and others), format check, typecheck and map check passed. Jest ran 55 suites and 539 tests, all passing, with coverage output. | The code is healthy. The whole-project test count in code-summary.md (27 suites, 310 tests) is stale. |
+| npx jest --coverage=false --runInBand __tests__/u2-home-and-agents | PASS: 13 suites, 151 tests | Matches the U2-only figure in the summary. |
+| npx eslint on the U2 components, hooks, data, domain and tests | 1 warning, in src/data/planningStore.ts (a U4 file, no-void) | No lint problem in U2 code. |
+| Server guard check (src/data/gateway.ts) | Development builds block calls outside ALLOWED_READS. Only reads (R4 to R8) are used by U2 sources. | No data-changing call to a real server from U2. Tests run on mock transport. |
+
+### Summary
+
+The code runs, passes `npm run check`, and follows the revised Home design. The stage's written record does not match it: the summary and plan deny the SVG rings that exist, the iOS build-system change is unrecorded, and the test and coverage figures and the component descriptions predate the UI rework.

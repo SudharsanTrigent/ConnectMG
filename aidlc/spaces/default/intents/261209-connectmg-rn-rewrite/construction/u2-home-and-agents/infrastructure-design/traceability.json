@@ -1,7 +1,11 @@
 {
   "stage": "infrastructure-design",
   "unit": "u2-home-and-agents",
-  "upstream_ids": ["NFR7.1", "NFR2.2", "NFR2.3", "NFR7.2", "NFR7.3", "NFR7.4", "NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8", "NFR1.10", "NFR1.9", "NFR6.1", "NFR1.11", "NFR2.1"],
+  "upstream_ids": [
+    "NFR7.1", "NFR2.2", "NFR2.3", "NFR7.2", "NFR7.3", "NFR7.4", "NFR1.1",
+    "NFR1.2", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8",
+    "NFR1.10", "NFR1.9", "NFR6.1", "NFR1.11", "NFR2.1"
+  ],
   "coverage": [
     { "id": "NFR7.1", "status": "OK", "target": "monitoring-design.md Metrics and KPIs: Home block time measured by hand and recorded in the Build and Test results" },
     { "id": "NFR2.2", "status": "N/A", "target": "Block isolation is code behavior (logical-components.md); no infrastructure is needed" },

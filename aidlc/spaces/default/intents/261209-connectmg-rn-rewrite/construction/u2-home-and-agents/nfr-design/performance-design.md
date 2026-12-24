@@ -22,7 +22,7 @@ Inputs: `performance-requirements.md`, `security-requirements.md` and `tech-stac
 |----------|--------|
 | Formats are pure functions | The K, M, B display, the percent change, the loss ratio and the tone thresholds are small pure functions in the domain layer, tested with the Flutter examples. They run once when the answer arrives, not on every render. |
 | Period switch | The three `PeriodMetrics` are built once from the reports answer and held in the hook. The switch only changes which one is shown, in the same tick, with no call. |
-| Goals rings | A ring is drawn from `current` and `target` with plain views. Nothing is re-measured while the rep scrolls. |
+| Goals rings | A ring is drawn from `current` and `target` as two `react-native-svg` circles and an end dot, at a fixed 96-point size. Nothing is re-measured while the rep scrolls. |
 ## Position and Nearby List (NFR7.1)
 | Decision | Design |
 |----------|--------|
