@@ -155,7 +155,7 @@
 | u2-home-and-agents | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u3-prospects | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
-| u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u5-callplan-routes-and-plans | joefreddy23-code | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
