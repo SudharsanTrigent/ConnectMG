@@ -152,7 +152,7 @@
 | unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate | merged |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | u1-app-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
-| u2-home-and-agents | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] | [ ] |
+| u2-home-and-agents | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u3-prospects | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u5-callplan-routes-and-plans | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
