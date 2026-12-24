@@ -11,9 +11,9 @@
   "base_oid": "25e3511519cc08e14b7da8b5a8caef2bc995c049",
   "integration_ref": "refs/remotes/origin/develop",
   "claim_ref": "refs/heads/claim/c548703c/u5-callplan-routes-and-plans",
-  "predecessor_oid": "512cf099aa766602fc58e43563afa72c8815c4d1",
+  "predecessor_oid": "2e11666fd044c815cc1a69c3271a69c73f79b1d0",
   "gate_rhythm": "per-stage",
   "audit_shard": "tslc2283-20d735e68b2b.md",
-  "candidate_tree_oid": "2cb0ab967f84b162c10d3ccb117dc78ae1b6bd9a",
-  "candidate_head_oid": "54e85771cbde3d1f1f5f95dace74ba03d7655294"
+  "candidate_tree_oid": "d8e3864068e5c0b672687f11c959bae2a24c1908",
+  "candidate_head_oid": "eb9368bf1756d48a1c47c5ebaacaea1846ae4761"
 }
