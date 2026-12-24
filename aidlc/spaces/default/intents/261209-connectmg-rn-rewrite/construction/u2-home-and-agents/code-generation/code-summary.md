@@ -16,7 +16,10 @@ Stories built: US3.1, US3.2, US3.3. The header search is built here and belongs 
 ### Modified
 - `src/data/gateway.ts`, `transport.ts` (abort `signal`), `mockTransport.ts` (answers for R4 to R8), `localStore.ts`
 - `src/domain/session.ts` (`onSignedOut`, `epoch`)
-- `src/presentation/components/AppHeader.tsx` (search button on, `HeaderSearch`), `navigation/MainTabs.tsx` (real Home), `navigation/types.ts`, `screens/PlaceholderScreen.tsx`
+- `src/presentation/components/AppHeader.tsx` (search button on, `HeaderSearch`; restyled in the Home screen UI changes: round Search, Theme, Server and Profile buttons, a profile menu with the name, email, Logout and "Version 2.0.6" from `APP_VERSION`), `navigation/MainTabs.tsx` (real Home), `navigation/types.ts`, `screens/PlaceholderScreen.tsx`
+- Home screen UI changes (commits 885862c and ba488ce): `HeroBanner` (Figma hero artwork, icon count tiles), `MetricTile` (fixed palette per tile, icon badge, tone in words only), `PerformanceMetricsCard` (six tiles that wrap, period switch in the title row, footer with As of and View Call Plan), `GoalsCard` and `GoalRing` (goals stacked, `react-native-svg` ring with an end dot), `Card`, `PeriodSwitch`, `src/config/settings.ts` (`APP_VERSION`)
+- `HomeScreen.tsx` passes `onRingPress` to the Goals card and opens U4's `GoalsOverlay` (merged from develop)
+- iOS project (commit ba488ce): moved from Swift Package Manager to CocoaPods. Deleted `ios/ConnectMG.xcodeproj/.spm-injected.json` and `ios/ReactNativeSPM/` (the xcconfig and two scripts); changed `ios/Podfile`, `ios/ConnectMG.xcodeproj/project.pbxproj`, the `ConnectMG.xcscheme` scheme and `ios/ConnectMG/PrivacyInfo.xcprivacy`; added `ios/Podfile.lock` and `ios/ConnectMG.xcworkspace/contents.xcworkspacedata`. This lands with U2 and changes how every Unit builds for iOS; it has not been built on an iPad or simulator yet
 - `package.json` (`check`, `check:credentials`, geolocation library), `package-lock.json`, `jest.config.js` (second setup file)
 - `android/app/src/main/AndroidManifest.xml`, `ios/ConnectMG/Info.plist`
 - `__tests__/u1-app-skeleton/presentation/shell.test.tsx` (Home is now real, search button is on; unused import removed)
@@ -24,8 +27,9 @@ Stories built: US3.1, US3.2, US3.3. The header search is built here and belongs 
 
 ## Installed Library Versions
 - `react-native-geolocation-service` 5.3.1 (`package.json` `^5.3.1`, lock 5.3.1)
+- `react-native-svg` 15.16.2 (`package.json` `^15.16.2`): draws the Goals rings
+- `lucide-react-native` 1.96.0 (`package.json` `^1.94.0`): the icons on the hero, the metric tiles, View Call Plan and the header buttons
 - `react-native` 0.88.1, `react` 19.3.0 (unchanged)
-- No drawing library added; the Goals rings are plain views.
 
 ## Key Implementation Decisions
 - The location library is called only from `src/data/locationSource.ts`: a 3 second normal read, then on Android a 2 second system location manager read (5 seconds in all). Permission is foreground only.
@@ -46,9 +50,10 @@ C1 `onSignedOut`, C2 `signal` and C6 `goals` matched the code. The code differed
 
 ## Test Coverage Summary
 - U2 tests: 13 suites, 151 tests, all passing (`npx jest --coverage=false --runInBand __tests__/u2-home-and-agents`).
-- Whole project (`npm run test:coverage`): 27 suites, 310 tests, all passing. Coverage: statements 96.16%, branches 91.03%, functions 95.41%, **lines 96.52%** (floor 80%, not lowered).
+- Whole project after merging develop (Units 1, 3 and 4) into this branch (`npm run check`): 55 suites, 539 tests, all passing. **Line coverage 94.36%** (floor 80%, not lowered).
 - Step 12 coverage: three blocks load together, one failing block, Retry of one block, period switch with no call, ring above target, Location is off with Open settings, empty nearby, refresh keeping the old list, per-server recent list, late answers dropped on a switch, 400 ms wait, fewer than 3 characters, "Producer Not Found!", answer dropped after clear, 50 rows with "Showing 50 of N", a tap opening Summary, the header search button switched on (U1 `shell.test.tsx`).
-- Lint, format check and typecheck: see the final run in the report below.
+- Lint (warnings only), format check, typecheck and map check pass in the same `npm run check` run.
+- Not tested yet: pressing View Call Plan opens the Call Plan tab, and which hero image HeroBanner picks for light portrait, light landscape and dark.
 
 ## Tests Written but Not Executed
 - None in Jest. Not executed anywhere yet: the real-device behavior (permission prompt, the Play-services fallback, timings, tap response), which needs an Android tablet and an iPad. See the native checklist.
@@ -61,6 +66,9 @@ C1 `onSignedOut`, C2 `signal` and C6 `goals` matched the code. The code differed
 - The U1 `shell.test.tsx` was changed (the Home placeholder and the disabled search button no longer exist).
 - Contract summary edited in four places (above).
 - Plan size: about 75 tests planned, 151 written.
+- Goals rings: the plan's assumption was plain views. Step 11 draws them with `react-native-svg` (two circles and an end dot), as the plan allowed, and `lucide-react-native` was added for the icons. Both are recorded in the approved tech-stack and logical-components designs.
+- The iOS project was moved to CocoaPods in the same branch (see Modified). It was not in the plan.
+- Known issue: in `HomeScreen.tsx`, `onRefresh` sets `refreshing` on and off in the same tick, so the pull-to-refresh spinner never shows. The reload itself runs.
 
 ## Native Checklist (fill in the blanks)
 
@@ -74,7 +82,7 @@ C1 `onSignedOut`, C2 `signal` and C6 `goals` matched the code. The code differed
 
 ### iOS
 - [ ] `Info.plist` has `NSLocationWhenInUseUsageDescription` = "ConnectMG uses your location to show agents near you." and no always-on key. Result: ______
-- [ ] On a Mac: `cd ios`, then `pod install`. Result: ______
+- [ ] On a Mac: `cd ios`, then `pod install` (the project now builds iOS through CocoaPods). Result: ______
 - [ ] The app builds and starts on an iPad or simulator. Result: ______
 - [ ] The location prompt shows the text above; after Allow, Nearby shows agents. Result: ______
 - [ ] Hand check on one iPad (device, OS): ______

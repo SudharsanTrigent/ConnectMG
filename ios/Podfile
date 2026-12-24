@@ -6,6 +6,7 @@ require Pod::Executable.execute_command('node', ['-p',
   )', __dir__]).strip
 
 platform :ios, min_ios_version_supported
+install! 'cocoapods', :deterministic_uuids => false
 
 linkage = ENV['USE_FRAMEWORKS']
 if linkage != nil
@@ -14,6 +15,9 @@ if linkage != nil
 end
 
 target 'ConnectMG' do
+  config = use_native_modules!
+
+  use_react_native!(
 
     :path => config[:reactNativePath],
     # An absolute path to your application root.
@@ -21,6 +25,11 @@ target 'ConnectMG' do
   )
 
   post_install do |installer|
+    installer.pods_project.targets.each do |t|
+      t.build_configurations.each do |c|
+        c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1' if c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.1
+      end
+    end
     react_native_post_install(
       installer,
       config[:reactNativePath],

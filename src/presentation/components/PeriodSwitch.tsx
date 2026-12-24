@@ -7,21 +7,25 @@ import { useThemedStyles } from '../providers/useThemedStyles';
 const makeStyles = (t: ThemeTokens) => ({
   row: {
     flexDirection: 'row' as const,
-    borderRadius: 22,
-    padding: 4,
-    marginBottom: 8,
+    borderRadius: 10,
+    padding: 3,
     backgroundColor: t.tintNeutral,
   },
   option: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 18,
+    minHeight: 38,
+    minWidth: 56,
+    paddingHorizontal: 12,
+    borderRadius: 8,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
-  selected: { backgroundColor: t.brandPrimary },
-  text: { fontSize: 15, fontWeight: '600' as const, color: t.textPrimary },
-  textSelected: { color: t.textOnPrimary },
+  selected: {
+    backgroundColor: t.bgSurface,
+    borderWidth: 1,
+    borderColor: t.bgBorder,
+  },
+  text: { fontSize: 14, fontWeight: '500' as const, color: t.textSecondary },
+  textSelected: { color: t.textDark },
 });
 
 const OPTIONS: Array<{ period: Period; label: string }> = [

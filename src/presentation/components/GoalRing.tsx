@@ -1,35 +1,45 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import type { Goal } from '../../domain/metrics';
 import type { ThemeTokens } from '../../domain/theme';
 import { useTheme } from '../providers/ThemeProvider';
 import { useThemedStyles } from '../providers/useThemedStyles';
 
-const SEGMENTS = 40;
-const SIZE = 120;
-const BAR_WIDTH = 6;
-const BAR_HEIGHT = 14;
+const SIZE = 96;
+const STROKE = 10;
+const RADIUS = (SIZE - STROKE) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const DOT = 6;
+
+/** Progress shown by the ring: `current / target`, capped at full. */
+export function goalFraction(current: number, target: number): number {
+  if (target <= 0 || current <= 0) {
+    return 0;
+  }
+  return Math.min(current / target, 1);
+}
 
 const makeStyles = (t: ThemeTokens) => ({
-  wrap: { alignItems: 'center' as const, padding: 8 },
-  badge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    marginBottom: 8,
-    backgroundColor: t.tintBlue,
-  },
-  badgeText: { fontSize: 13, fontWeight: '600' as const, color: t.textLink },
-  ring: { width: SIZE, height: SIZE },
-  spoke: {
-    position: 'absolute' as const,
-    left: 0,
-    top: 0,
-    width: SIZE,
-    height: SIZE,
+  tile: {
+    flexGrow: 1,
+    marginVertical: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: t.bgBorder,
     alignItems: 'center' as const,
   },
-  bar: { width: BAR_WIDTH, height: BAR_HEIGHT, borderRadius: 3 },
+  badge: {
+    paddingHorizontal: 12,
+    paddingVertical: 3,
+    borderRadius: 10,
+    marginBottom: 10,
+    backgroundColor: t.bgSurface,
+  },
+  badgeText: { fontSize: 14, fontWeight: '500' as const },
+  ring: { width: SIZE, height: SIZE },
   center: {
     position: 'absolute' as const,
     left: 0,
@@ -39,14 +49,15 @@ const makeStyles = (t: ThemeTokens) => ({
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
-  count: { fontSize: 32, fontWeight: '800' as const, color: t.textDark },
-  of: { fontSize: 13, color: t.textLight },
-  title: {
-    fontSize: 15,
-    fontWeight: '600' as const,
-    color: t.textPrimary,
-    marginTop: 8,
+  count: { fontSize: 26, fontWeight: '500' as const },
+  footer: {
+    alignSelf: 'stretch' as const,
+    flexDirection: 'row' as const,
+    justifyContent: 'space-between' as const,
+    marginTop: 12,
   },
+  title: { fontSize: 14, color: t.textSecondary },
+  total: { fontSize: 14, fontWeight: '600' as const, color: t.textDark },
 });
 
 interface Props {
@@ -56,51 +67,70 @@ interface Props {
   current: number;
 }
 
-/**
- * A progress ring drawn with plain views: 40 short bars around a circle, filled
- * up to `current / target` and capped at full. Display only (Q2).
- */
+/** One visit goal on its own tint: badge, progress ring and the count of the target. Display only (Q2). */
 export function GoalRing({ testID, goal, current }: Props) {
   const styles = useThemedStyles(makeStyles);
   const { tokens } = useTheme();
-  const fraction = goal.target > 0 ? Math.min(current / goal.target, 1) : 0;
-  const filled = current > 0 ? Math.max(1, Math.round(fraction * SEGMENTS)) : 0;
-  const fill = goal.id === 'week' ? tokens.statusSuccess : tokens.brandPrimary;
+  const week = goal.id === 'week';
+  const tint = week ? tokens.tintGreen : tokens.tintPurple;
+  const fill = week ? tokens.statusSuccess : tokens.brandPrimary;
+  const text = week ? tokens.textSuccess : tokens.textLink;
+  const fraction = goalFraction(current, goal.target);
+  // The dot marks the end of the arc; at 0 it sits at the top.
+  const angle = fraction * 2 * Math.PI - Math.PI / 2;
+  const dotX = SIZE / 2 + RADIUS * Math.cos(angle);
+  const dotY = SIZE / 2 + RADIUS * Math.sin(angle);
   return (
     <View
       testID={testID}
       accessibilityLabel={`${goal.title}: ${current} of ${goal.target}`}
-      style={styles.wrap}
+      style={[styles.tile, { backgroundColor: tint }]}
     >
       <View style={styles.badge}>
-        <Text style={styles.badgeText}>{goal.badge}</Text>
+        <Text style={[styles.badgeText, { color: text }]}>{goal.badge}</Text>
       </View>
       <View style={styles.ring}>
-        {Array.from({ length: SEGMENTS }, (_, i) => (
-          <View
-            key={i}
-            style={[
-              styles.spoke,
-              { transform: [{ rotate: `${(360 / SEGMENTS) * i}deg` }] },
-            ]}
-          >
-            <View
-              testID={i < filled ? `${testID}-on` : `${testID}-off`}
-              style={[
-                styles.bar,
-                { backgroundColor: i < filled ? fill : tokens.bgBorder },
-              ]}
+        <Svg width={SIZE} height={SIZE}>
+          <Circle
+            cx={SIZE / 2}
+            cy={SIZE / 2}
+            r={RADIUS}
+            stroke={tokens.bgSurface}
+            strokeWidth={STROKE}
+            fill="none"
+          />
+          {fraction > 0 ? (
+            <Circle
+              testID={`${testID}-arc`}
+              cx={SIZE / 2}
+              cy={SIZE / 2}
+              r={RADIUS}
+              stroke={fill}
+              strokeWidth={STROKE}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
+              strokeDashoffset={CIRCUMFERENCE * (1 - fraction)}
+              transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
             />
-          </View>
-        ))}
+          ) : null}
+          <Circle cx={dotX} cy={dotY} r={DOT / 2} fill={fill} />
+        </Svg>
         <View style={styles.center}>
-          <Text testID={`${testID}-count`} style={styles.count}>
+          <Text
+            testID={`${testID}-count`}
+            style={[styles.count, { color: text }]}
+          >
             {String(current)}
           </Text>
-          <Text style={styles.of}>{`of ${goal.target}`}</Text>
         </View>
       </View>
-      <Text style={styles.title}>{goal.title}</Text>
+      <View style={styles.footer}>
+        <Text style={styles.title}>{goal.title}</Text>
+        <Text testID={`${testID}-total`} style={styles.total}>
+          {`${current}/${goal.target}`}
+        </Text>
+      </View>
     </View>
   );
 }

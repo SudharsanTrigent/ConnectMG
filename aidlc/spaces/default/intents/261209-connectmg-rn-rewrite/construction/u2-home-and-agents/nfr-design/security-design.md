@@ -41,3 +41,4 @@ Inputs: `security-requirements.md`, `tech-stack-decisions.md` from NFR Requireme
 ## Assumptions & Open Questions
 - The Android rationale text after a refusal is written in Code Generation and follows the same wording as the iOS text. [assumption]
 - Certificate pinning is not required for this Unit. [assumption]
+- The icon and drawing libraries draw on the tablet only and send nothing over the network. [assumption]

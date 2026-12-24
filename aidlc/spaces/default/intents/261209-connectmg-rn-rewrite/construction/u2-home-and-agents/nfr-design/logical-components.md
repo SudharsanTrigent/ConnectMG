@@ -14,7 +14,7 @@ Inputs: the NFR designs in this folder (`performance-design.md`, `security-desig
 | Server guard helper | domain | One helper that compares an answer's server code with the selected server (read from Session) and drops mismatches | NFR1.8, NFR7.3 |
 | `useRepStats`, `useVisitCounts`, `useNearbyAgents`, `useRecentAgents` | presentation | Block state per Home block, reload rules, keep old value | NFR2.2, NFR7.1 |
 | `useAgentSearch` | presentation | 400 ms wait, 3-character start, 60-character cap, abort, latest-answer check, 50-row limit | NFR7.2, NFR7.3, NFR1.6 |
-| Home screen and cards | presentation | Hero, metrics, goals, nearby, recently viewed | NFR7.1, NFR7.4 |
+| Home screen and cards | presentation | Hero, metrics, goals, nearby, recently viewed; icons from `lucide-react-native` and rings drawn with `react-native-svg` | NFR7.1, NFR7.4 |
 | Header search | presentation | The field and the dropdown from U1's header | NFR7.2, NFR1.7 |
 | Gateway (changed) | data | `ServerCall` gains an optional `signal`; an aborted call returns the ordinary `network` failure with no warning log; all other U1 behavior is kept | NFR2.1, NFR7.2 |
 ## Dependencies
