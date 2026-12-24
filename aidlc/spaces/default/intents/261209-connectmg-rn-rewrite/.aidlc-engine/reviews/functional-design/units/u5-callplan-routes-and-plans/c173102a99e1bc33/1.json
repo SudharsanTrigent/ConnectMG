@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "stage": "functional-design",
+  "unit": "u5-callplan-routes-and-plans",
+  "workflow": null,
+  "attempt": "c173102a99e1bc33",
+  "iteration": 1,
+  "reviewer": "aidlc-architecture-reviewer-agent",
+  "verdict": "READY",
+  "request_id": "review:76467a1bb339a748177acd9b85c35f6a",
+  "request_challenge": null,
+  "artifact_fingerprint": "sha256:2a56c763a42c89cadf6e957bb2b7e4ffdeb8af2c01844bcfe3bf1e22299e75de",
+  "source_fingerprint": null,
+  "unit_source_fingerprint": null,
+  "findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W4 step 7, W5 step 5, Scope and Boundaries",
+      "finding": "The spec says U5 reads and writes the scheduler only through the C8 members week, mode and clear. It also has U5 delete the stored search results, filters and centre for the week after a create, and delete finished weeks' ticks \"the first time Work or Call Plan home opens\". The stored search data and the Call Plan home screen both belong to U4, and C8 and C7 name no member that deletes search data or that runs on Call Plan home opening. The spec does not say whether clear(weekStart) already does the deletion, or whether U5 reaches into U4's storage keys. This is a hidden dependency on another Unit.",
+      "required_action": "State which U4 member deletes the saved search data (an existing clear behaviour or a new C8 member, recorded in contract-summary.md). State where the finished-week tick cleanup runs without U4's Call Plan home code calling U5, for example on Work open and on app start from a U5-owned hook.",
+      "status": "New"
+    },
+    {
+      "id": "R-02",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W5 step 8",
+      "finding": "The spec keeps ticks on the tablet after sign-out and argues that FR2.6 removes only \"user data and credentials\". Story AC2.5.1 says \"my user data and stored credentials are removed\", and only prospect files are named as kept (AC2.5.2). Ticks are per-user data on the tablet, so the plain reading of AC2.5.1 removes them. The spec rests this on an [assumption] that decides a rule owned by the sign-out Unit, with no answer from the person (Q1 to Q6 do not cover it).",
+      "required_action": "Either clear the ticks on sign-out (listen to Session onSignedOut, C1), or put the keep-ticks decision to the person as a question and, if confirmed, record it as an exception to AC2.5.1 in the contract summary so the sign-out Unit keeps those keys.",
+      "status": "New"
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > Error and Edge Cases (more than 25 stops)",
+      "finding": "The limit text mixes stops and waypoints. In W3 step 5, with an origin the waypoints are n-1 for n stops, and without an origin n-2. A day of 25 stops with an origin sends 24 waypoints, over the stated 23, yet the rule triggers only above 25 stops. The Flutter service has no such check (google_maps_directions_service.dart), so the claim that the limit comes from Flutter in the assumptions is not backed by it. The result is a Google error instead of the planned \"Too many stops for one route\".",
+      "required_action": "Express the rule on the waypoint count the request will carry (more than 23 gives \"Too many stops for one route\"), and say the limit is a Google rule added by this design, not Flutter behaviour.",
+      "status": "New"
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W3 step 6 and Rules Summary row \"Reordering needs at least 2 waypoints\"",
+      "finding": "Both say \"the start and end stay where the rep put them\". When the origin is used, the start is the tablet position, and the rep's first agent is a waypoint that Google may move (this matches google_maps_directions_service.dart). A developer could wrongly pin the first agent.",
+      "required_action": "Say that with an origin only the last agent is fixed, and without an origin the first and last agents are fixed.",
+      "status": "New"
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W3 step 3",
+      "finding": "AC4.6.3 and FR4.6 say the origin is dropped when it is \"more than 100 km\" away. The spec drops it at \"100 km or more\" (the Flutter test is distance below 100000 m to keep it). The two differ only at exactly 100 km, but the spec contradicts its own story wording and does not say so.",
+      "required_action": "Add a note that the boundary follows Flutter, or change the rule to \"more than 100 km\".",
+      "status": "New"
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > Contract Changes Made by This Unit",
+      "finding": "The section opens \"None of the existing contracts change in shape\" and then lists new createCallPlan form calls on C2, a new RoutePlanner interface, and says contract-summary.md is updated in the same pull request. Those statements disagree about whether contract-summary.md changes.",
+      "required_action": "Say exactly which entries are added to contract-summary.md (the RoutePlanner interface, the createCallPlan use of C2) and drop the \"none change\" line or limit it to existing member shapes.",
+      "status": "New"
+    },
+    {
+      "id": "R-07",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/traceability.json > coverage",
+      "finding": "Every acceptance criterion from AC4.6.1 to AC4.8.2 has an OK row, but each target is only the file name functional-spec.md. The spec has no business-rule IDs, so a reader cannot tell which workflow step covers which criterion.",
+      "required_action": "Point each target at the workflow step (for example \"functional-spec.md W3 step 5\" for AC4.6.1), or add stable rule IDs and cite them.",
+      "status": "New"
+    }
+  ],
+  "derived_findings": [
+    {
+      "id": "R-01",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W4 step 7, W5 step 5, Scope and Boundaries",
+      "finding": "The spec says U5 reads and writes the scheduler only through the C8 members week, mode and clear. It also has U5 delete the stored search results, filters and centre for the week after a create, and delete finished weeks' ticks \"the first time Work or Call Plan home opens\". The stored search data and the Call Plan home screen both belong to U4, and C8 and C7 name no member that deletes search data or that runs on Call Plan home opening. The spec does not say whether clear(weekStart) already does the deletion, or whether U5 reaches into U4's storage keys. This is a hidden dependency on another Unit.",
+      "required_action": "State which U4 member deletes the saved search data (an existing clear behaviour or a new C8 member, recorded in contract-summary.md). State where the finished-week tick cleanup runs without U4's Call Plan home code calling U5, for example on Work open and on app start from a U5-owned hook.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-02",
+      "severity": "Major",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W5 step 8",
+      "finding": "The spec keeps ticks on the tablet after sign-out and argues that FR2.6 removes only \"user data and credentials\". Story AC2.5.1 says \"my user data and stored credentials are removed\", and only prospect files are named as kept (AC2.5.2). Ticks are per-user data on the tablet, so the plain reading of AC2.5.1 removes them. The spec rests this on an [assumption] that decides a rule owned by the sign-out Unit, with no answer from the person (Q1 to Q6 do not cover it).",
+      "required_action": "Either clear the ticks on sign-out (listen to Session onSignedOut, C1), or put the keep-ticks decision to the person as a question and, if confirmed, record it as an exception to AC2.5.1 in the contract summary so the sign-out Unit keeps those keys.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-03",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > Error and Edge Cases (more than 25 stops)",
+      "finding": "The limit text mixes stops and waypoints. In W3 step 5, with an origin the waypoints are n-1 for n stops, and without an origin n-2. A day of 25 stops with an origin sends 24 waypoints, over the stated 23, yet the rule triggers only above 25 stops. The Flutter service has no such check (google_maps_directions_service.dart), so the claim that the limit comes from Flutter in the assumptions is not backed by it. The result is a Google error instead of the planned \"Too many stops for one route\".",
+      "required_action": "Express the rule on the waypoint count the request will carry (more than 23 gives \"Too many stops for one route\"), and say the limit is a Google rule added by this design, not Flutter behaviour.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-04",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W3 step 6 and Rules Summary row \"Reordering needs at least 2 waypoints\"",
+      "finding": "Both say \"the start and end stay where the rep put them\". When the origin is used, the start is the tablet position, and the rep's first agent is a waypoint that Google may move (this matches google_maps_directions_service.dart). A developer could wrongly pin the first agent.",
+      "required_action": "Say that with an origin only the last agent is fixed, and without an origin the first and last agents are fixed.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-05",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W3 step 3",
+      "finding": "AC4.6.3 and FR4.6 say the origin is dropped when it is \"more than 100 km\" away. The spec drops it at \"100 km or more\" (the Flutter test is distance below 100000 m to keep it). The two differ only at exactly 100 km, but the spec contradicts its own story wording and does not say so.",
+      "required_action": "Add a note that the boundary follows Flutter, or change the rule to \"more than 100 km\".",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-06",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > Contract Changes Made by This Unit",
+      "finding": "The section opens \"None of the existing contracts change in shape\" and then lists new createCallPlan form calls on C2, a new RoutePlanner interface, and says contract-summary.md is updated in the same pull request. Those statements disagree about whether contract-summary.md changes.",
+      "required_action": "Say exactly which entries are added to contract-summary.md (the RoutePlanner interface, the createCallPlan use of C2) and drop the \"none change\" line or limit it to existing member shapes.",
+      "status": "New",
+      "introduced_in_review": true
+    },
+    {
+      "id": "R-07",
+      "severity": "Minor",
+      "location": "aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/traceability.json > coverage",
+      "finding": "Every acceptance criterion from AC4.6.1 to AC4.8.2 has an OK row, but each target is only the file name functional-spec.md. The spec has no business-rule IDs, so a reader cannot tell which workflow step covers which criterion.",
+      "required_action": "Point each target at the workflow step (for example \"functional-spec.md W3 step 5\" for AC4.6.1), or add stable rule IDs and cite them.",
+      "status": "New",
+      "introduced_in_review": true
+    }
+  ],
+  "body": "## Review\n\n**Verdict:** READY\n**Reviewer:** aidlc-architecture-reviewer-agent\n**Date:** 2026-12-22T06:04:16Z\n**Iteration:** 1\n**Verdict Dictated:** no\n\n### Findings\n\n**Prior findings**\n\n| ID | Now | Severity | Note |\n|---|---|---|---|\n\n**New findings**\n\n| Severity | Location | Finding | Required action |\n|---|---|---|---|\n| Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W4 step 7, W5 step 5, Scope and Boundaries | The spec says U5 reads and writes the scheduler only through the C8 members week, mode and clear. It also has U5 delete the stored search results, filters and centre for the week after a create, and delete finished weeks' ticks \"the first time Work or Call Plan home opens\". The stored search data and the Call Plan home screen both belong to U4, and C8 and C7 name no member that deletes search data or that runs on Call Plan home opening. The spec does not say whether clear(weekStart) already does the deletion, or whether U5 reaches into U4's storage keys. This is a hidden dependency on another Unit. | State which U4 member deletes the saved search data (an existing clear behaviour or a new C8 member, recorded in contract-summary.md). State where the finished-week tick cleanup runs without U4's Call Plan home code calling U5, for example on Work open and on app start from a U5-owned hook. |\n| Major | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W5 step 8 | The spec keeps ticks on the tablet after sign-out and argues that FR2.6 removes only \"user data and credentials\". Story AC2.5.1 says \"my user data and stored credentials are removed\", and only prospect files are named as kept (AC2.5.2). Ticks are per-user data on the tablet, so the plain reading of AC2.5.1 removes them. The spec rests this on an [assumption] that decides a rule owned by the sign-out Unit, with no answer from the person (Q1 to Q6 do not cover it). | Either clear the ticks on sign-out (listen to Session onSignedOut, C1), or put the keep-ticks decision to the person as a question and, if confirmed, record it as an exception to AC2.5.1 in the contract summary so the sign-out Unit keeps those keys. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > Error and Edge Cases (more than 25 stops) | The limit text mixes stops and waypoints. In W3 step 5, with an origin the waypoints are n-1 for n stops, and without an origin n-2. A day of 25 stops with an origin sends 24 waypoints, over the stated 23, yet the rule triggers only above 25 stops. The Flutter service has no such check (google_maps_directions_service.dart), so the claim that the limit comes from Flutter in the assumptions is not backed by it. The result is a Google error instead of the planned \"Too many stops for one route\". | Express the rule on the waypoint count the request will carry (more than 23 gives \"Too many stops for one route\"), and say the limit is a Google rule added by this design, not Flutter behaviour. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W3 step 6 and Rules Summary row \"Reordering needs at least 2 waypoints\" | Both say \"the start and end stay where the rep put them\". When the origin is used, the start is the tablet position, and the rep's first agent is a waypoint that Google may move (this matches google_maps_directions_service.dart). A developer could wrongly pin the first agent. | Say that with an origin only the last agent is fixed, and without an origin the first and last agents are fixed. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > W3 step 3 | AC4.6.3 and FR4.6 say the origin is dropped when it is \"more than 100 km\" away. The spec drops it at \"100 km or more\" (the Flutter test is distance below 100000 m to keep it). The two differ only at exactly 100 km, but the spec contradicts its own story wording and does not say so. | Add a note that the boundary follows Flutter, or change the rule to \"more than 100 km\". |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/functional-spec.md > Contract Changes Made by This Unit | The section opens \"None of the existing contracts change in shape\" and then lists new createCallPlan form calls on C2, a new RoutePlanner interface, and says contract-summary.md is updated in the same pull request. Those statements disagree about whether contract-summary.md changes. | Say exactly which entries are added to contract-summary.md (the RoutePlanner interface, the createCallPlan use of C2) and drop the \"none change\" line or limit it to existing member shapes. |\n| Minor | aidlc/spaces/default/intents/261209-connectmg-rn-rewrite/construction/u5-callplan-routes-and-plans/functional-design/traceability.json > coverage | Every acceptance criterion from AC4.6.1 to AC4.8.2 has an OK row, but each target is only the file name functional-spec.md. The spec has no business-rule IDs, so a reader cannot tell which workflow step covers which criterion. | Point each target at the workflow step (for example \"functional-spec.md W3 step 5\" for AC4.6.1), or add stable rule IDs and cite them. |\n\n### Validation Tool Results\n\n| Tool | Result | Interpretation |\n|---|---|---|\n| aidlc engine sensor-traceability | Not run; I could not confirm it is read-only for me and I may write only this one file | Checked traceability.json by hand against stories.md: upstream_ids lists AC4.6.1, AC4.6.2, AC4.6.3, AC4.7.1, AC4.7.2, AC4.7.3, AC4.8.1 and AC4.8.2, which are all eight criteria of US4.6 to US4.8, and coverage has one OK row for each, with a non-empty target. Targets are coarse (see the Minor finding). |\n| Flutter cross-check | Done by reading | Origin rule, waypoint split (origin: n-1 waypoints plus last as end; no origin: first as start), optimize only with 2 or more waypoints, 20-second limit, and the never-matching waypoint_order length check match the spec's description. Q1 to Q6 are each carried into W1, W3 step 8, W4 step 6, W6 step 2, W5 steps 4 and 5, and W2 step 3. AC4.7.1 to AC4.7.3 and AC4.8.1 and AC4.8.2 are consistent with W4 and W5. |\n\n### Summary\n\nThe spec carries all six answers and the acceptance criteria faithfully, and the waypoint mapping agrees with the Flutter service. Two Major findings (undeclared dependencies on U4 for search-data cleanup and tick cleanup, and the sign-out tick rule against AC2.5.1) are within the READY threshold of two Major findings, and both need settling before code generation.\n",
+  "recorded_at": "2026-12-22T06:11:56Z"
+}
