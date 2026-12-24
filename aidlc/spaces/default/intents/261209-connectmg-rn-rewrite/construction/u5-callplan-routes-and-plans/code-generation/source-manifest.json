@@ -3,6 +3,12 @@
   "unit": "u5-callplan-routes-and-plans",
   "version": 1,
   "writes": [
+    { "path": "src/core/htmlText.ts" },
+    { "path": "src/data/agentsSource.ts" },
+    { "path": "__tests__/u5-callplan-routes-and-plans/logic/htmlText.test.ts" },
+    { "path": "src/presentation/components/DraggableScheduledList.tsx" },
+    { "path": "src/presentation/hooks/useSearchResults.ts" },
+    { "path": "__tests__/u5-callplan-routes-and-plans/presentation/draggableScheduledList.test.tsx" },
     { "path": "src/data/gateway.ts" },
     { "path": "__tests__/u1-app-skeleton/data/gateway.test.ts" },
     { "path": "__tests__/u4-callplan-search-and-schedule/services/scheduler.test.ts" },

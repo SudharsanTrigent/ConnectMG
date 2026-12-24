@@ -1,3 +1,4 @@
+import { decodeHtmlEntities } from '../core/htmlText';
 import type { ServerCode } from '../core/result';
 import type { PlannedVisit } from '../domain/callPlan';
 import type { PlanDay } from '../domain/createPlan';
@@ -16,9 +17,10 @@ function isObject(value: unknown): value is Obj {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** HTML-encoded server text (`&amp;`) is decoded once, so names show as written. */
 function textOf(value: unknown): string {
   if (typeof value === 'string') {
-    return value.trim();
+    return decodeHtmlEntities(value).trim();
   }
   if (typeof value === 'number' && Number.isFinite(value)) {
     return String(value);

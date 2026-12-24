@@ -232,8 +232,7 @@ export function SearchResultsScreen({
             onNextWeek={state.nextWeek}
             onRetryWeek={state.retryWeek}
             onSelectDay={state.selectDay}
-            onMoveUp={state.moveUp}
-            onMoveDown={state.moveDown}
+            onReorder={state.reorder}
             onRemove={state.remove}
             onRetryRemove={state.retryRemove}
             onRefine={onRefine}

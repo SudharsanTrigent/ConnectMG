@@ -129,7 +129,7 @@ describe('Search Results', () => {
     expect(find(renderer, 'sched-day-TUE-count')?.props.children).toBe('0');
   });
 
-  it('moves agents up and down and removes them at once', async () => {
+  it('reorders agents with the row Move up and Move down actions and removes them at once', async () => {
     const { renderer } = await render();
     await settleAll();
     await press(renderer, 'add-900001');
@@ -138,10 +138,18 @@ describe('Search Results', () => {
       ids(renderer, 'scheduled-row-').map(id =>
         id.replace('scheduled-row-', ''),
       );
+    // The drag rows offer the same reorder to screen readers (and to this test).
+    const act = async (agent: string, actionName: string) => {
+      const row = find(renderer, `drag-${agent}`);
+      await ReactTestRenderer.act(async () => {
+        row?.props.onAccessibilityAction({ nativeEvent: { actionName } });
+      });
+    };
     expect(order()).toEqual(['900001', '900003']);
-    await press(renderer, 'move-down-900001');
+    expect(find(renderer, 'move-up-900001')).toBeUndefined();
+    await act('900001', 'moveDown');
     expect(order()).toEqual(['900003', '900001']);
-    await press(renderer, 'move-up-900001');
+    await act('900001', 'moveUp');
     expect(order()).toEqual(['900001', '900003']);
     await press(renderer, 'remove-900001');
     await settleAll();
