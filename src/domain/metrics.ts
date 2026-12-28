@@ -37,6 +37,8 @@ export interface RepStats {
 export interface AgentProduction {
   /** The report month as YYYYMM. */
   reportMonth: string;
+  /** The Monthly new business total as summed (seed included); Penetration is worked out from it. */
+  newBusinessMonthlyRaw: number;
   monthly: PeriodMetrics;
   ytd: PeriodMetrics;
   itd: PeriodMetrics;

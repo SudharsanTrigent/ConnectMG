@@ -202,6 +202,7 @@ export function SummaryScreen({ agentNumber: hint, onOpenNotes }: Props) {
                   state={production.state}
                   onRetry={production.reload}
                   onOpenNotes={() => onOpenNotes(held.agentNumber)}
+                  premiumVolume={record?.premiumVolume ?? null}
                   style={styles.stacked}
                 />
               ),

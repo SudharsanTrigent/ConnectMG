@@ -4,6 +4,10 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import { PencilLine } from 'lucide-react-native';
 import { asOfText } from '../../../domain/dates';
 import type { AgentProduction, Period } from '../../../domain/metrics';
+import {
+  productionPenetration,
+  zeroPeriodMetrics,
+} from '../../../domain/statsFormat';
 import type { ThemeTokens } from '../../../domain/theme';
 import type { BlockState } from '../../hooks/blockState';
 import { useTheme } from '../../providers/ThemeProvider';
@@ -67,6 +71,8 @@ interface Props {
   state: BlockState<AgentProduction>;
   onRetry: () => void;
   onOpenNotes: () => void;
+  /** The agent record's premium volume; Penetration is new business over it. */
+  premiumVolume: string | null;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -75,6 +81,7 @@ export function AgentMetricsCard({
   state,
   onRetry,
   onOpenNotes,
+  premiumVolume,
   style,
 }: Props) {
   const styles = useThemedStyles(makeStyles);
@@ -82,6 +89,21 @@ export function AgentMetricsCard({
   // The switch is local state and sends no call (S3 step 1).
   const [period, setPeriod] = useState<Period>('monthly');
   const [infoId, setInfoId] = useState<string | null>(null);
+  // An agent with no statistics still shows all six tiles, at zero.
+  const shown: BlockState<AgentProduction> =
+    state.status === 'empty'
+      ? {
+          status: 'loaded',
+          message: null,
+          value: {
+            reportMonth: state.value?.reportMonth ?? '',
+            newBusinessMonthlyRaw: 0,
+            monthly: zeroPeriodMetrics(),
+            ytd: zeroPeriodMetrics(),
+            itd: zeroPeriodMetrics(),
+          },
+        }
+      : state;
   return (
     <Card
       testID="agent-metrics-card"
@@ -90,14 +112,20 @@ export function AgentMetricsCard({
       action={<PeriodSwitch selected={period} onSelect={setPeriod} />}
     >
       <BlockBody
-        state={state}
+        state={shown}
         emptyMessage="No statistics for last month"
         partName="statistics"
         onRetry={onRetry}
         render={production => (
           <View style={styles.grid}>
             {TILES.map(({ id, label, key, palette, icon }) => {
-              const tile = production[period][key];
+              const tile =
+                key === 'penetration'
+                  ? productionPenetration(
+                      production.newBusinessMonthlyRaw,
+                      premiumVolume,
+                    )
+                  : production[period][key];
               return (
                 <MetricTile
                   key={id}

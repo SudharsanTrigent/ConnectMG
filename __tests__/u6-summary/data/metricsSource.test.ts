@@ -25,9 +25,9 @@ describe('agent production source', () => {
   it('maps three periods from one answer', () => {
     const production = parseAgentProduction(R8_PRODUCTION, '202611');
     expect(production?.reportMonth).toBe('202611');
-    expect(production?.monthly.newBusinessApps.value).toBe(4);
-    expect(production?.ytd.newBusinessApps.value).toBe(40);
-    expect(production?.itd.newBusinessApps.value).toBe(400);
+    expect(production?.monthly.newBusinessApps.display).toBe('4');
+    expect(production?.ytd.newBusinessApps.display).toBe('40');
+    expect(production?.itd.newBusinessApps.display).toBe('400');
     expect(production?.monthly.lossRatio.display).toBe('10%');
   });
 
