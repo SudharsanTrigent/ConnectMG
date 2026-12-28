@@ -34,6 +34,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>ConnectMG uses your location to show agents near you.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>ConnectMG uses your location to show agents near you.</string>
 	<key>RCTNewArchEnabled</key>
