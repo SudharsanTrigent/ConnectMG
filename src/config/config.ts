@@ -18,6 +18,11 @@ export interface AppConfig {
   servers: Record<ServerCode, ServerSettings>;
   /** Null when the setting is empty: the maps then show a message (U4). */
   mapsKey: string | null;
+  /**
+   * The username whose edits are never sent (U6, NFR1.2). Null when the setting
+   * is empty: the edit guard then refuses every edit. Never logged.
+   */
+  testAccountUsername: string | null;
 }
 
 export type BuildKind = 'development' | 'release' | 'test';
@@ -30,6 +35,7 @@ export const SETTING_NAMES = {
   FL_API_LOGIN: 'FL_API_LOGIN',
   FL_API_SECRET: 'FL_API_SECRET',
   GOOGLE_MAPS_KEY: 'GOOGLE_MAPS_KEY',
+  TEST_ACCOUNT_USERNAME: 'TEST_ACCOUNT_USERNAME',
 } as const;
 
 // Metro replaces process.env.NODE_ENV when it bundles; Jest sets it to 'test'.
@@ -47,8 +53,13 @@ function present(source: Source, name: string): string | null {
 /** Returns the settings, or a config failure naming each missing setting (never its value). */
 export function readConfig(source: Source = Config): Result<AppConfig> {
   // The map key is optional: a build without it runs and the maps say so (U4).
+  // The test account name is optional too: without it the edit guard refuses (U6).
+  const optional: string[] = [
+    SETTING_NAMES.GOOGLE_MAPS_KEY,
+    SETTING_NAMES.TEST_ACCOUNT_USERNAME,
+  ];
   const names = Object.values(SETTING_NAMES).filter(
-    name => name !== SETTING_NAMES.GOOGLE_MAPS_KEY,
+    name => !optional.includes(name),
   );
   const missing = names.filter(name => present(source, name) === null);
   if (missing.length > 0) {
@@ -64,6 +75,7 @@ export function readConfig(source: Source = Config): Result<AppConfig> {
   return ok({
     servers: { TX: server('TX'), FL: server('FL') },
     mapsKey: present(source, SETTING_NAMES.GOOGLE_MAPS_KEY),
+    testAccountUsername: present(source, SETTING_NAMES.TEST_ACCOUNT_USERNAME),
   });
 }
 

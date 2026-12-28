@@ -1,17 +1,21 @@
 import React, { useEffect } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useNavigation } from '@react-navigation/native';
+import {
+  getFocusedRouteNameFromRoute,
+  useNavigation,
+} from '@react-navigation/native';
 import { Binoculars, House, Info, List } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import type { NavigationProp, RouteProp } from '@react-navigation/native';
 import { AppHeader } from '../components/AppHeader';
 import { useReturnToView } from '../hooks/useReturnToView';
 import { useCallPlan } from '../providers/CallPlanProvider';
+import { useSession } from '../providers/SessionProvider';
 import { useTheme } from '../providers/ThemeProvider';
 import { HomeScreen } from '../screens/HomeScreen';
-import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import { ProspectsScreen } from '../screens/prospects/ProspectsScreen';
 import { CallPlanStack } from './CallPlanStack';
+import { SummaryStack } from './SummaryStack';
 import type { RootStackParamList, TabParamList } from './types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -56,20 +60,43 @@ function HomeTab() {
   });
   return <HomeScreen />;
 }
-const SummaryTab = ({
+// The Summary tab: the Summary screen and the Notes screen (U6). A server switch
+// clears the agent the tab was opened with, so it opens on the default agent (S1 step 2, Step 16).
+function SummaryTab({
+  navigation,
+  route,
+}: {
+  navigation: NavigationProp<TabParamList, 'Summary'>;
+  route: RouteProp<TabParamList, 'Summary'>;
+}) {
+  const { session } = useSession();
+  useEffect(
+    () =>
+      session.onServerChanged(() =>
+        navigation.setParams({ agentNumber: undefined, name: undefined }),
+      ),
+    [navigation, session],
+  );
+  return <SummaryStack params={route.params} />;
+}
+/** The Summary tab shows no tab header or tab bar on the full-screen Notes screen. */
+const summaryOptions = ({
   route,
 }: {
   route: RouteProp<TabParamList, 'Summary'>;
-}) => (
-  <PlaceholderScreen
-    name="Summary"
-    detail={
-      route.params
-        ? `${route.params.name} (${route.params.agentNumber})`
-        : undefined
-    }
-  />
-);
+}) => {
+  const onNotes = getFocusedRouteNameFromRoute(route) === 'Notes';
+  return {
+    title: 'Summary',
+    tabBarIcon: SummaryIcon,
+    tabBarButtonTestID: 'tab-summary',
+    tabBarAccessibilityLabel: 'Summary',
+    header: SummaryHeader,
+    ...(onNotes
+      ? { headerShown: false, tabBarStyle: { display: 'none' as const } }
+      : {}),
+  };
+};
 
 export function MainTabs() {
   const { tokens } = useTheme();
@@ -123,13 +150,7 @@ export function MainTabs() {
       <Tab.Screen
         name="Summary"
         component={SummaryTab}
-        options={{
-          title: 'Summary',
-          tabBarIcon: SummaryIcon,
-          tabBarButtonTestID: 'tab-summary',
-          tabBarAccessibilityLabel: 'Summary',
-          header: SummaryHeader,
-        }}
+        options={summaryOptions}
       />
     </Tab.Navigator>
   );

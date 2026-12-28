@@ -63,3 +63,6 @@ export const MAX_TICKS_PER_WEEK = 1000;
 export const MAX_ROUTE_POINTS = 50000;
 /** Longest encoded route line accepted from Google. */
 export const MAX_ENCODED_LINE = 100000;
+// Settings of the Summary Unit (U6).
+/** The agent Summary shows when none was viewed yet (Flutter summary_view_model.dart, _defaultPlaceID). */
+export const DEFAULT_SUMMARY_AGENT = '999999';

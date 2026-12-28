@@ -1,6 +1,7 @@
 import { decodeHtmlEntities } from '../core/htmlText';
 import type { ServerCode } from '../core/result';
 import type {
+  AgentChange,
   AgentCompetitor,
   AgentContact,
   AgentNote,
@@ -8,6 +9,7 @@ import type {
   AgentStatus,
   AgentSummary,
 } from '../domain/agents';
+import { WEEKDAYS } from '../domain/agents';
 import type { ServerCall } from './gateway';
 
 /**
@@ -192,6 +194,111 @@ export function parseAgentAccessRow(body: unknown): AgentSummary[] {
   ];
 }
 
+// ---- W5 to W10 ----
+
+/**
+ * "h:mm AM" to the server's HHMM x 10000 text (9:30 AM is 9300000). An empty or
+ * unreadable time is `0`, the value that closes the day (functional-spec AgentChange).
+ */
+export function toServerTime(time: string): string {
+  const match = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)\s*$/i.exec(time);
+  if (!match) {
+    return '0';
+  }
+  let hour = Number(match[1]);
+  const minute = Number(match[2]);
+  const pm = match[3].toUpperCase() === 'PM';
+  if (pm && hour !== 12) {
+    hour += 12;
+  } else if (!pm && hour === 12) {
+    hour = 0;
+  }
+  return String((hour * 100 + minute) * 10000);
+}
+
+/** The agent number form value of an edit: digits only, padded with zeros to 12. */
+function premiumText(digits: string): string {
+  const only = digits.replace(/[^0-9]/g, '');
+  return (only.length === 0 ? '0' : only).padStart(12, '0');
+}
+
+/**
+ * C5 `update` form builder (contract C5, calls W5 to W10, NFR1.1). The
+ * only builder of `action=agentUpdate`. Only the fields present in the change
+ * go into the form. The edit guard runs before this is called; the gateway
+ * blocks the call again in every non-release build.
+ */
+export function buildAgentUpdateCall(
+  serverCode: ServerCode,
+  agentNumber: string,
+  change: AgentChange,
+): ServerCall {
+  const form: Record<string, string> = {
+    action: 'agentUpdate',
+    agent_number: agentNumber,
+  };
+  if (change.note) {
+    form.new_contact = JSON.stringify({
+      NOTES_AUTHOR: change.note.author,
+      NOTES_SUBJECT: change.note.subject,
+      NOTES_LINES: change.note.lines,
+    });
+  }
+  if (change.comparativeRater !== undefined) {
+    form.agent_comparative_rater = change.comparativeRater;
+  }
+  if (change.competitors) {
+    form.competitors =
+      change.competitors.length > 0 ? change.competitors.join(',') : '0';
+  }
+  if (change.contactSlot) {
+    const { slot, name, title, email } = change.contactSlot;
+    form[`agent_contact_name${slot}`] = name;
+    form[`agent_contact_title${slot}`] = title;
+    form[`agent_contact_email${slot}`] = email;
+  }
+  if (change.email !== undefined) {
+    form.agent_email_addr = change.email.trim();
+  }
+  if (change.phoneArea !== undefined) {
+    form.agent_ph_area = change.phoneArea;
+  }
+  if (change.phoneNumber1 !== undefined) {
+    form.agent_ph_nbr1 = change.phoneNumber1;
+  }
+  if (change.phoneNumber2 !== undefined) {
+    form.agent_ph_nbr2 = change.phoneNumber2;
+  }
+  if (change.premiumVolume !== undefined) {
+    form.agent_prem_volume = premiumText(change.premiumVolume);
+  }
+  const setDay = (day: string, open: string, close: string): void => {
+    form[`agent_${day}_open_time`] = toServerTime(open);
+    form[`agent_${day}_close_time`] = toServerTime(close);
+  };
+  const monFri = change.hours?.['Mon-Fri'];
+  if (monFri) {
+    WEEKDAYS.forEach(day => setDay(day, monFri.open, monFri.close));
+  }
+  const sat = change.hours?.Sat;
+  if (sat) {
+    setDay('sat', sat.open, sat.close);
+  }
+  const sun = change.hours?.Sun;
+  if (sun) {
+    setDay('sun', sun.open, sun.close);
+  }
+  return { serverCode, path: '/', action: 'agentUpdate', form };
+}
+
+/** Reads the answer of an edit call: any object is a success. Anything else is unreadable. */
+export function parseUpdateAnswer(body: unknown): true {
+  if (!isObject(body)) {
+    throw new Error('unreadable');
+  }
+  return true;
+}
+
 const DAYS: Array<[string, string]> = [
   ['sun', 'SUN'],
   ['mon', 'MON'],
@@ -216,6 +323,23 @@ function textList(value: unknown): string[] {
     .filter(item => item.length > 0);
 }
 
+/**
+ * The note's date text: `NOTES_DATE` when it holds one, otherwise the create
+ * date and create time joined (YYYYMMDD then HHMMSS), as the Flutter app reads
+ * them. The Summary mapper shows the time when the text carries one.
+ */
+function noteStamp(item: Obj): string | null {
+  const direct = dateOrNull(item.NOTES_DATE);
+  if (direct !== null) {
+    return direct;
+  }
+  const created = dateOrNull(item.NOTES_CREATE_DATE);
+  if (created === null) {
+    return null;
+  }
+  return `${created}${textOf(item.NOTES_CREATE_TIME)}`;
+}
+
 /** Maps the R7 answer to an agent record. Fields U6 does not show are dropped. */
 export function parseAgentRecord(body: unknown): AgentRecord {
   if (!isObject(body)) {
@@ -230,19 +354,26 @@ export function parseAgentRecord(body: unknown): AgentRecord {
     hours[`${low}Open`] = textOf(body[`AGENT_${high}_OPEN_TIME`]);
     hours[`${low}Close`] = textOf(body[`AGENT_${high}_CLOSE_TIME`]);
   });
-  const contacts: AgentContact[] = list(body.Contacts)
-    .filter(isObject)
-    .map(item => ({
-      name: textOf(item.AGENT_CONTACT_NAME),
-      title: textOf(item.AGENT_CONTACT_TITLE),
-      email: textOf(item.AGENT_CONTACT_EMAIL),
-    }));
+  // The slot is the list position plus one, set before any entry is skipped,
+  // so a gap never shifts a slot (functional-spec Data Shapes, added by U6).
+  // An entry with no name, title or email is kept: it is a free slot.
+  const contacts: AgentContact[] = [];
+  list(body.Contacts).forEach((item, index) => {
+    if (isObject(item)) {
+      contacts.push({
+        slot: index + 1,
+        name: textOf(item.AGENT_CONTACT_NAME),
+        title: textOf(item.AGENT_CONTACT_TITLE),
+        email: textOf(item.AGENT_CONTACT_EMAIL),
+      });
+    }
+  });
   const notes: AgentNote[] = list(body.AGENT_NOTES)
     .filter(isObject)
     .map(item => ({
       subject: textOf(item.NOTES_SUBJECT),
       lines: textOf(item.NOTES_LINES),
-      date: dateOrNull(item.NOTES_DATE),
+      date: noteStamp(item),
       createUser: textOf(item.NOTES_CREATE_USER),
     }));
   const competitors: AgentCompetitor[] = list(body.AGENT_COMPETITORS)
@@ -263,6 +394,7 @@ export function parseAgentRecord(body: unknown): AgentRecord {
     suspensionReason: textOf(body.AGENT_SUSP_REASON),
     suspensionDate: dateOrNull(body.AGENT_SUSP_DATE),
     agentId: textOf(body.agent_id),
+    agencyCode: textOf(body.AGENT_AGENCY_CODE),
     email: textOf(body.AGENT_EMAIL_ADDR),
     phone: joined(
       [body.AGENT_PH_AREA, body.AGENT_PH_NBR1, body.AGENT_PH_NBR2],

@@ -61,7 +61,7 @@ interface Props {
   onViewCallPlan: () => void;
 }
 
-const TILES: Array<{
+export const TILES: Array<{
   id: string;
   label: string;
   key: keyof PeriodMetrics;

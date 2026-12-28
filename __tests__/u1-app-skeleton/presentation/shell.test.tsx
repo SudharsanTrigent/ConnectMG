@@ -87,7 +87,8 @@ describe('App shell', () => {
   it('moves between tabs', async () => {
     const { renderer } = await signedInShell();
     await press(renderer, 'tab-summary');
-    expect(has(renderer, 'placeholder-Summary')).toBe(true);
+    // The Summary tab is the real screen since U6 (it was a placeholder).
+    expect(has(renderer, 'summary-screen')).toBe(true);
   });
 
   it('flips the theme at once with the moon button', async () => {

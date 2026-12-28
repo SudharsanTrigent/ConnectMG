@@ -29,6 +29,8 @@ export interface RecentAgent {
 }
 
 export interface AgentContact {
+  /** The server list position plus one, 1 to 5 (added by U6). */
+  slot: number;
   name: string;
   title: string;
   email: string;
@@ -58,6 +60,8 @@ export interface AgentRecord {
   suspensionReason: string;
   suspensionDate: string | null;
   agentId: string;
+  /** From AGENT_AGENCY_CODE, shown as Group (added by U6). */
+  agencyCode: string;
   email: string;
   phone: string;
   fax: string;
@@ -94,6 +98,97 @@ export interface AgentRecord {
   officers: string[];
   recentPolicies: string[];
 }
+
+/** The weekdays that make up the Mon-Fri hours group. */
+export const WEEKDAYS = ['mon', 'tues', 'wed', 'thur', 'fri'] as const;
+export type HoursGroup = 'Mon-Fri' | 'Sat' | 'Sun';
+export const HOURS_GROUPS: readonly HoursGroup[] = ['Mon-Fri', 'Sat', 'Sun'];
+
+/** Open and close of one hours group as typed, "h:mm AM", or empty for closed. */
+export interface HoursTimes {
+  open: string;
+  close: string;
+}
+
+/**
+ * What the rep changed on one agent (contract C5 `update`, functional-spec
+ * AgentChange). Only the changed fields are present.
+ */
+export interface AgentChange {
+  email?: string;
+  phoneArea?: string;
+  phoneNumber1?: string;
+  phoneNumber2?: string;
+  /** Digits only; the form builder pads them to 12. */
+  premiumVolume?: string;
+  /** Only the groups that changed. */
+  hours?: Partial<Record<HoursGroup, HoursTimes>>;
+  comparativeRater?: string;
+  /** The ticked competitor ids; an empty list sends 0. */
+  competitors?: string[];
+  /** One contact slot; three empty values delete it. */
+  contactSlot?: { slot: number; name: string; title: string; email: string };
+  note?: { author: string; subject: string; lines: string };
+}
+
+/** The comparative raters, in the Flutter order (functional-spec S6). */
+export const RATER_OPTIONS: readonly string[] = [
+  'ITC',
+  'AmWINS Rater',
+  'Quick Quote',
+  'FSC',
+  'Quomation',
+  'Accu-Auto',
+  'CCI',
+  'EZLYNX',
+  'PL Rater',
+  'Other',
+  'None',
+];
+
+export interface NoteReason {
+  code: string;
+  text: string;
+}
+
+/** The note reasons (functional-spec S5). Code D is not used in the agent section. */
+export const NOTE_REASONS: readonly NoteReason[] = [
+  { code: 'A', text: 'New Appointment/Train' },
+  { code: 'B', text: 'New Appointment/Follow-up' },
+  { code: 'C', text: 'Low Volume' },
+  { code: 'E', text: 'Underwriting Request' },
+  { code: 'F', text: 'Claims Request' },
+  { code: 'G', text: 'Loss Ratio' },
+  { code: 'H', text: 'Agent Request' },
+  { code: 'I', text: 'Marketing Call' },
+  { code: 'J', text: 'Other' },
+];
+export const DEFAULT_NOTE_REASON = 'I';
+
+export type InteractionId = 'phone' | 'email' | 'csr' | 'owner';
+
+export interface InteractionType {
+  id: InteractionId;
+  label: string;
+  /** The subject the server stores before the reason code. */
+  subject: string;
+}
+
+/** The interaction types of a note (functional-spec S5). The first is the default. */
+export const INTERACTION_TYPES: readonly InteractionType[] = [
+  { id: 'phone', label: 'Phone', subject: 'TELEPHONE CONTACT' },
+  { id: 'email', label: 'Email', subject: 'EMAIL CONTACT' },
+  {
+    id: 'csr',
+    label: 'On-site with the CSR',
+    subject: 'PERSONAL CONTACT (CSR)',
+  },
+  {
+    id: 'owner',
+    label: 'On-site with the owner',
+    subject: 'PERSONAL CONTACT (AGT)',
+  },
+];
 
 export const MSG_UNREADABLE = 'The server answer could not be read.';
 export const MSG_PRODUCER_NOT_FOUND = 'Producer Not Found!';

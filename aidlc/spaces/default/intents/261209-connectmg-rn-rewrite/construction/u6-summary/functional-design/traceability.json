@@ -1,0 +1,40 @@
+{
+  "stage": "functional-design",
+  "unit": "u6-summary",
+  "upstream_ids": [
+    "AC6.1.1",
+    "AC6.1.2",
+    "AC6.2.1",
+    "AC6.2.2",
+    "AC6.2.3",
+    "AC6.3.1",
+    "AC6.3.2",
+    "AC6.3.3",
+    "AC6.4.1",
+    "AC6.4.2",
+    "AC6.5.1",
+    "AC6.5.2",
+    "AC6.5.3",
+    "AC6.6.1",
+    "AC6.6.2",
+    "AC6.6.3"
+  ],
+  "coverage": [
+    { "id": "AC6.1.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.1.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.2.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.2.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.2.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.3.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.3.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.3.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.4.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.4.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.5.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.5.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.5.3", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.6.1", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.6.2", "status": "OK", "target": "functional-spec.md" },
+    { "id": "AC6.6.3", "status": "OK", "target": "functional-spec.md" }
+  ]
+}

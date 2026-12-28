@@ -1,0 +1,134 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u6-summary",
+  "upstream_ids": [
+    "NFR7.1",
+    "NFR2.1",
+    "NFR2.3",
+    "NFR7.2",
+    "NFR7.3",
+    "NFR7.4",
+    "NFR1.1",
+    "NFR1.4",
+    "NFR1.2",
+    "NFR1.5",
+    "NFR1.9",
+    "NFR6.1",
+    "NFR1.8",
+    "NFR1.6",
+    "NFR1.7",
+    "NFR2.2",
+    "NFR1.3",
+    "NFR3.1",
+    "NFR4.1",
+    "NFR4.2",
+    "NFR5.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: block time within 5 s"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "N/A",
+      "target": "gateway timeout kept from U1 in code; performance-design.md, no resource needed"
+    },
+    {
+      "id": "NFR2.3",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: calls when Summary opens"
+    },
+    {
+      "id": "NFR7.2",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: period switch"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: Previous Notes first rows"
+    },
+    {
+      "id": "NFR7.4",
+      "status": "OK",
+      "target": "monitoring-design.md Metrics: edit dialog open"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md Build kinds; cicd-pipeline.md Edit guard tests"
+    },
+    {
+      "id": "NFR1.4",
+      "status": "OK",
+      "target": "cicd-pipeline.md Test setup (network closed) and Edit guard tests"
+    },
+    {
+      "id": "NFR1.2",
+      "status": "OK",
+      "target": "infrastructure-specification.md Settings files and Missing setting: TEST_ACCOUNT_USERNAME from .env.development or .env.release; a missing setting blocks every edit in a release build (NFR Design Q1 A, supersedes the NFR1.2 wording)"
+    },
+    {
+      "id": "NFR1.5",
+      "status": "OK",
+      "target": "monitoring-design.md Logs: fixed text with call kind and server code only"
+    },
+    {
+      "id": "NFR1.9",
+      "status": "OK",
+      "target": "cicd-pipeline.md Fixtures: invented data; check:credentials"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "N/A",
+      "target": "no prospect data used by this Unit; review of calls, no resource needed"
+    },
+    {
+      "id": "NFR1.8",
+      "status": "N/A",
+      "target": "server and sign-in epoch check in code (U1); logical-components.md, no resource needed"
+    },
+    {
+      "id": "NFR1.6",
+      "status": "N/A",
+      "target": "plain-text display in code; security-design.md, no resource needed"
+    },
+    {
+      "id": "NFR1.7",
+      "status": "OK",
+      "target": "infrastructure-specification.md Storage strategy and Infrastructure Services: AsyncStorage elevatedNotes"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "N/A",
+      "target": "block failure domains in code; logical-components.md, no resource needed"
+    },
+    {
+      "id": "NFR1.3",
+      "status": "OK",
+      "target": "cicd-pipeline.md Edit guard tests: release build with a real user reaches the fake gateway"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md Local Checks: check runs test:coverage with the 80% floor"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "N/A",
+      "target": "code layout in src/; no resource needed"
+    },
+    {
+      "id": "NFR4.2",
+      "status": "OK",
+      "target": "cicd-pipeline.md Local Checks: check runs lint, format:check and typecheck"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "infrastructure-specification.md Device support"
+    }
+  ]
+}

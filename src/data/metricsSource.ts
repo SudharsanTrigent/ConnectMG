@@ -1,5 +1,10 @@
 import type { ServerCode } from '../core/result';
-import type { PeriodMetrics, RepStats, Tile } from '../domain/metrics';
+import type {
+  AgentProduction,
+  PeriodMetrics,
+  RepStats,
+  Tile,
+} from '../domain/metrics';
 import {
   formatKpi,
   lossRatio,
@@ -35,6 +40,26 @@ export function buildRepStatsCall(
       RptDate: reportMonth,
       State: serverCode,
       Rep: username.toLowerCase(),
+    },
+  };
+}
+
+/** The reports call for one agent's production (C6 `agentProduction`, R8 `mobile_mktg_store`). */
+export function buildAgentProductionCall(
+  serverCode: ServerCode,
+  agentNumber: string,
+  reportMonth: string,
+): ServerCall {
+  return {
+    serverCode,
+    path: '/reports/',
+    table: 'mobile_mktg_store',
+    form: {
+      Report: 'Marketing',
+      Table: 'mobile_mktg_store',
+      RptDate: reportMonth,
+      State: serverCode,
+      Office: agentNumber,
     },
   };
 }
@@ -147,6 +172,26 @@ export function parseRepStats(
     monthly: period(row, 'MTD', wp('MTD')),
     ytd: period(row, 'YTD', wp('YTD')),
     itd: period(row, 'ITD', wp('ITD')),
+  };
+}
+
+/**
+ * Maps the production answer to the three periods, with the same tile mapping
+ * as the rep's statistics. `{"success": []}` returns null (the empty state).
+ */
+export function parseAgentProduction(
+  body: unknown,
+  reportMonth: string,
+): AgentProduction | null {
+  const stats = parseRepStats(body, reportMonth);
+  if (stats === null) {
+    return null;
+  }
+  return {
+    reportMonth: stats.reportMonth,
+    monthly: stats.monthly,
+    ytd: stats.ytd,
+    itd: stats.itd,
   };
 }
 
