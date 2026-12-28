@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One-colour app icon for Android 13+ themed icons. Drawn from assets/app-icon/app-icon.svg, scaled into the adaptive icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.08"
+        android:scaleY="0.08"
+        android:translateX="13.04"
+        android:translateY="13.04">
+        <path
+            android:pathData="M739,285 A321,321 0 1 0 739,739"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="92"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M657,285 a82,82 0 1 0 164,0 a82,82 0 1 0 -164,0 z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M657,739 a82,82 0 1 0 164,0 a82,82 0 1 0 -164,0 z" />
+        <group
+            android:scaleX="2.1"
+            android:scaleY="2.1"
+            android:translateX="520"
+            android:translateY="512">
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="M-46,-62 a10,10 0 0 1 10,-10 h72 a10,10 0 0 1 10,10 v134 h-92 z M-28,-50 v24 h20 v-24 z M8,-50 v24 h20 v-24 z M-28,-8 v24 h20 v-24 z M8,-8 v24 h20 v-24 z M-13,36 v36 h26 v-36 z" />
+        </group>
+    </group>
+</vector>
