@@ -86,3 +86,15 @@ The Summary screen, the Notes screen, the four edit dialogs, the edit guard, C5 
 - The Hours and tile info icons show inline text, not pop-ups.
 - The U1 shell test assertion was updated because the placeholder it checked is gone.
 - During the build the developer reformatted `src/presentation/assets/map/map.html` by mistake and restored that one file with git; it is unchanged.
+
+## Change Requested by the Person (Step 19)
+- Performance Metrics always shows all six tiles. When the server has no statistics for the agent (`{"success": []}`), every tile reads 0 (Loss Ratio and Penetration read 0%) on Monthly, YTD and ITD; the "No statistics for last month" text no longer shows on Summary. `zeroPeriodMetrics()` in `src/domain/statsFormat.ts`, used by `AgentMetricsCard`.
+- Tile values follow the Flutter `summary_view_model._processAgentProductionData` logic. `parseAgentProduction` adds every row of `success` (the first version read only row 0), each total starting at 0.00001.
+  - Counts (New Business Apps, Requotes, Inforce Policy Count): truncated; above 1000 shown as value/1000 with one decimal and no K (as Flutter). Inforce uses the monthly PIF for all three periods.
+  - Written Premium: Monthly and YTD K/M with one decimal; ITD M with two decimals, whole K from 10K, one-decimal K from 1K.
+  - Loss Ratio: truncated incurred/earned percent, clamped to 999, 0 when there is no incurred loss. Colour: under 60 green, 61 to 69 orange, 70 up red.
+  - Penetration: monthly new business over the agent record's `premiumVolume` (AGENT_PREM_VOLUME), whole percent, same for all periods; "?" when the volume is missing or 0.
+  - Tile tones use the Flutter thresholds (10/0/-10 for New Business and Requotes; 5/0/-5 for Written Premium and Inforce).
+- Contract additions for the pull request review: `AgentProduction.newBusinessMonthlyRaw`; `AgentMetricsCard` prop `premiumVolume` (passed from `SummaryScreen`).
+- Files: `src/data/metricsSource.ts`, `src/domain/metrics.ts`, `src/domain/statsFormat.ts`, `src/presentation/components/summary/AgentMetricsCard.tsx`, `src/presentation/screens/summary/SummaryScreen.tsx`; tests `__tests__/u6-summary/data/agentProductionLogic.test.ts` (new) and `metricsSource.test.ts` (values now asserted by display text because of the 0.00001 seed).
+- Not changed: Home screen rep statistics still use the earlier logic.
