@@ -8,6 +8,8 @@ import { mondayIso, shiftWeek, weekInRange } from '../../domain/weeks';
 import type { WeekActions } from '../../domain/weekActions';
 import { weekActions } from '../../domain/weekActions';
 import { useCallPlan } from '../providers/CallPlanProvider';
+import { onCallPlanTabPressed } from '../navigation/callPlanTabPress';
+import { useReturnToView } from './useReturnToView';
 import { useSession } from '../providers/SessionProvider';
 
 export interface CallPlanHome {
@@ -131,6 +133,17 @@ export function useCallPlanHome(): CallPlanHome {
       off();
     };
   }, [loadRange, session]);
+
+  // A plan created or updated on another screen shows when this one returns,
+  // as the Flutter app reads getCallPlan each time the screen opens.
+  useReturnToView(() => {
+    loadRange().catch(() => undefined);
+  });
+  const reloadRef = useRef(() => {});
+  reloadRef.current = () => {
+    loadRange().catch(() => undefined);
+  };
+  useEffect(() => onCallPlanTabPressed(() => reloadRef.current()), []);
 
   const move = useCallback(
     (week: string) => {

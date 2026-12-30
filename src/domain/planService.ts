@@ -122,7 +122,7 @@ export function createPlanService(deps: PlanServiceDeps): PlanService {
     }
     if (sent.ok) {
       try {
-        await deps.lookup.refresh();
+        await deps.lookup.refresh({ force: true });
         await deps.scheduler.clear(weekStart);
         await deps.store.clearResults(origin.serverCode, user.username);
       } catch {

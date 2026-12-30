@@ -16,7 +16,11 @@ export interface CallPlanLookup {
   /** The visit id when the agent is on today's list (visit type C), else null (type A). */
   todaysVisitId(agentNumber: string): Promise<Result<string | null>>;
   /** Never rejects; keeps the old copy on a failure. */
-  refresh(options?: { skipIfRecent?: boolean }): Promise<void>;
+  refresh(options?: {
+    skipIfRecent?: boolean;
+    /** Waits for a read already running, then reads again (after a plan changed). */
+    force?: boolean;
+  }): Promise<void>;
   /** The copy held now (for the Goals overlay); `missing` until one was read. */
   copy(): Promise<CallPlanCopy>;
 }
@@ -141,9 +145,13 @@ export function createCallPlanLookup(
   }
 
   async function refresh(
-    options: { skipIfRecent?: boolean } = {},
+    options: { skipIfRecent?: boolean; force?: boolean } = {},
   ): Promise<void> {
     try {
+      if (options.force && running) {
+        // That read may have started before the plan changed.
+        await running.catch(() => undefined);
+      }
       if (options.skipIfRecent) {
         const copy = await current();
         if (

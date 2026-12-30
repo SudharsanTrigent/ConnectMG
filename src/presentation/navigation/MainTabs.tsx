@@ -12,6 +12,7 @@ import { HomeScreen } from '../screens/HomeScreen';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import { ProspectsScreen } from '../screens/prospects/ProspectsScreen';
 import { CallPlanStack } from './CallPlanStack';
+import { emitCallPlanTabPressed } from './callPlanTabPress';
 import type { RootStackParamList, TabParamList } from './types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -73,6 +74,7 @@ const SummaryTab = ({
 
 export function MainTabs() {
   const { tokens } = useTheme();
+  const { lookup } = useCallPlan();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -112,6 +114,13 @@ export function MainTabs() {
       <Tab.Screen
         name="CallPlan"
         component={CallPlanTab}
+        listeners={{
+          // Every press reads getCallPlan again, so the screens never show a stale plan.
+          tabPress: () => {
+            lookup.refresh({ force: true }).catch(() => undefined);
+            emitCallPlanTabPressed();
+          },
+        }}
         options={{
           title: 'Call Plan',
           tabBarIcon: CallPlanIcon,

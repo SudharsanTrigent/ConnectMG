@@ -33,6 +33,8 @@ export const MAP_PAGE_HTML = `<!DOCTYPE html>
       var map = null;
       var centreMarker = null;
       var markers = [];
+      var resultBounds = null;
+      var pendingFit = false;
       var scheduled = {};
       var queued = [];
       var routeMode = false;
@@ -140,14 +142,33 @@ export const MAP_PAGE_HTML = `<!DOCTYPE html>
           markers.push({ n: n, status: agent.s, marker: marker });
           bounds.extend(position);
         });
-        if (markers.length > 0) {
-          map.fitBounds(bounds);
+        resultBounds = markers.length > 0 ? bounds : null;
+        fitResults();
+      }
+
+      // Fits the searched agents. While the page has no size (the map is hidden
+      // behind List View) fitBounds would zoom out to the whole world, so the fit
+      // waits for the resize that comes when the map is shown.
+      function fitResults() {
+        if (resultBounds === null) {
+          return;
         }
+        var el = document.getElementById('map');
+        if (!el || el.clientWidth === 0 || el.clientHeight === 0) {
+          pendingFit = true;
+          return;
+        }
+        pendingFit = false;
+        map.fitBounds(resultBounds);
       }
 
       function show() {
         google.maps.event.trigger(map, 'resize');
-        if (centreMarker !== null) {
+        if (resultBounds !== null && !routeMode) {
+          fitResults();
+          // The native view may not be laid out yet when \`show\` arrives.
+          setTimeout(fitResults, 300);
+        } else if (centreMarker !== null) {
           map.setCenter(centreMarker.getPosition());
         }
       }
@@ -312,6 +333,15 @@ export const MAP_PAGE_HTML = `<!DOCTYPE html>
       }
 
       window.addEventListener('message', onMessage);
+      window.addEventListener('resize', function () {
+        if (map === null) {
+          return;
+        }
+        google.maps.event.trigger(map, 'resize');
+        if (pendingFit && !routeMode) {
+          fitResults();
+        }
+      });
       document.addEventListener('message', onMessage);
 
       function initMap() {

@@ -16,6 +16,8 @@ import type { RoutePin } from '../map/mapBridge';
 import { useCallPlan } from '../providers/CallPlanProvider';
 import { useServices } from '../providers/ServicesProvider';
 import { useSession } from '../providers/SessionProvider';
+import { onCallPlanTabPressed } from '../navigation/callPlanTabPress';
+import { useReturnToView } from './useReturnToView';
 import { statusOfText } from '../../domain/callPlan';
 
 export type WorkStatus = 'loading' | 'ready' | 'empty' | 'error';
@@ -196,6 +198,18 @@ export function useCallPlanWork(
     // The first week is loaded once per screen; the arrows load the others.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queue, session, location, work]);
+
+  // Coming back to the Work view reads the week again.
+  const weekRef = useRef(weekStart);
+  weekRef.current = weekStart;
+  useReturnToView(() => {
+    load(weekRef.current).catch(() => undefined);
+  });
+  const reloadRef = useRef(() => {});
+  reloadRef.current = () => {
+    load(weekRef.current).catch(() => undefined);
+  };
+  useEffect(() => onCallPlanTabPressed(() => reloadRef.current()), []);
 
   const move = useCallback(
     (delta: number) => {
