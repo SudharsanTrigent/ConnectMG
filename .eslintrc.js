@@ -4,6 +4,24 @@ module.exports = {
   ignorePatterns: ['ios/build/', 'android/build/', 'ios/Pods/', 'coverage/'],
   overrides: [
     {
+      // Screens reach the server only through the domain services (U6 guard-bypass check).
+      files: ['src/presentation/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['**/data/gateway'],
+                message:
+                  'Presentation code must not use the gateway; use the domain services.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // Prospects data never leaves the tablet (NFR6.1): no gateway, no network client.
       files: ['src/**/prospects/**/*.{ts,tsx}'],
       rules: {

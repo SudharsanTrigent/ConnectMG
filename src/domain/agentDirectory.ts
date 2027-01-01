@@ -7,13 +7,17 @@ import {
 } from '../config/settings';
 import { fail, ok } from '../core/result';
 import type { Result, ServerCode } from '../core/result';
+import { buildKind, readConfig } from '../config/config';
+import type { BuildKind } from '../config/config';
 import {
   buildAgentAccessCall,
+  buildAgentUpdateCall,
   buildLocationSearchCall,
   buildNameSearchCall,
   parseAgentAccessRow,
   parseAgentRecord,
   parseAgentRows,
+  parseUpdateAnswer,
 } from '../data/agentsSource';
 import type { Position } from '../data/agentsSource';
 import { gateway as appGateway } from '../data/gateway';
@@ -22,11 +26,13 @@ import { createRecentStore } from '../data/recentStore';
 import type { RecentStore } from '../data/recentStore';
 import { isAgentNumberSearch } from './agents';
 import type {
+  AgentChange,
   AgentRecord,
   AgentStatus,
   AgentSummary,
   RecentAgent,
 } from './agents';
+import { editVerdict } from './editGuard';
 import { isCurrent, originOf } from './serverGuard';
 import { session as appSession } from './session';
 import type { Session } from './session';
@@ -47,7 +53,7 @@ export interface SearchOptions {
 }
 
 /**
- * Contract C5 (reads). `update` is U6's and is not built here.
+ * Contract C5. `update` is built by U6 (functional-spec S4 to S8).
  * Additions made by U2: `loadRecent`, `addRecentlyViewed`, `setLastViewed`
  * and `lastViewed` (functional-spec W5).
  */
@@ -63,6 +69,12 @@ export interface AgentDirectory {
     agentNumber: string,
     forceRefresh?: boolean,
   ): Promise<Result<AgentRecord>>;
+  /**
+   * Built by U6 (calls W5 to W10, NFR1.1 to NFR1.4). Runs the edit guard first:
+   * a refusal returns `notAllowed` with the reason and calls nothing. Otherwise
+   * sends the changed fields, then reads the record again with `forceRefresh`.
+   */
+  update(agentNumber: string, change: AgentChange): Promise<Result<void>>;
   /** The selected server's list from memory, newest first. Call `loadRecent` first. */
   recentlyViewed(): RecentAgent[];
   /** Reads the selected server's list from storage into memory and returns it. */
@@ -74,6 +86,10 @@ export interface AgentDirectory {
 
 export interface AgentDirectoryDeps {
   gateway: Pick<ServerGateway, 'send'>;
+  /** The build kind the edit guard checks; a test passes `release` with a fake gateway. */
+  buildKind: () => BuildKind;
+  /** The optional `TEST_ACCOUNT_USERNAME` setting; null when it is missing or unreadable. */
+  testAccount: () => string | null;
   session: Pick<
     Session,
     'serverCode' | 'epoch' | 'currentUser' | 'onServerChanged' | 'onSignedOut'
@@ -89,6 +105,11 @@ export function createAgentDirectory(
 ): AgentDirectory {
   const deps: AgentDirectoryDeps = {
     gateway: appGateway,
+    buildKind,
+    testAccount: () => {
+      const config = readConfig();
+      return config.ok ? config.value.testAccountUsername : null;
+    },
     session: appSession,
     recent: createRecentStore(),
     now: () => new Date(),
@@ -110,6 +131,30 @@ export function createAgentDirectory(
     mirror.clear();
     recent.clear();
   });
+
+  async function record(
+    agentNumber: string,
+    forceRefresh = false,
+  ): Promise<Result<AgentRecord>> {
+    const origin = originOf(session);
+    const held = cache.get(origin.serverCode)?.get(agentNumber);
+    if (held && !forceRefresh) {
+      return ok(held);
+    }
+    const sent = await deps.gateway.send(
+      buildAgentAccessCall(origin.serverCode, agentNumber),
+      parseAgentRecord,
+    );
+    // Cached only under the server it started on, and only while that is
+    // still the selected server (W7 step 2). The answer is still returned.
+    if (sent.ok && isCurrent(origin, session)) {
+      const perServer =
+        cache.get(origin.serverCode) ?? new Map<string, AgentRecord>();
+      perServer.set(agentNumber, sent.value);
+      cache.set(origin.serverCode, perServer);
+    }
+    return sent;
+  }
 
   async function searchBy(
     position: Position,
@@ -181,25 +226,32 @@ export function createAgentDirectory(
       );
     },
 
-    async record(agentNumber, forceRefresh = false) {
-      const origin = originOf(session);
-      const held = cache.get(origin.serverCode)?.get(agentNumber);
-      if (held && !forceRefresh) {
-        return ok(held);
-      }
-      const sent = await deps.gateway.send(
-        buildAgentAccessCall(origin.serverCode, agentNumber),
-        parseAgentRecord,
+    record,
+
+    async update(agentNumber, change) {
+      // The guard runs before any form is built, for every edit from every screen.
+      const verdict = editVerdict(
+        deps.buildKind(),
+        session.currentUser()?.username ?? null,
+        deps.testAccount(),
       );
-      // Cached only under the server it started on, and only while that is
-      // still the selected server (W7 step 2). The answer is still returned.
-      if (sent.ok && isCurrent(origin, session)) {
-        const perServer =
-          cache.get(origin.serverCode) ?? new Map<string, AgentRecord>();
-        perServer.set(agentNumber, sent.value);
-        cache.set(origin.serverCode, perServer);
+      if (!verdict.allowed) {
+        return fail({ kind: 'notAllowed', reason: verdict.reason });
       }
-      return sent;
+      const origin = originOf(session);
+      const sent = await deps.gateway.send(
+        buildAgentUpdateCall(origin.serverCode, agentNumber, change),
+        parseUpdateAnswer,
+      );
+      if (!sent.ok) {
+        return fail(sent.failure);
+      }
+      // An answer after a server switch or sign-out is dropped: no read, no change.
+      if (!isCurrent(origin, session)) {
+        return ok(undefined);
+      }
+      await record(agentNumber, true);
+      return ok(undefined);
     },
 
     recentlyViewed: () => mirror.get(session.serverCode()) ?? [],

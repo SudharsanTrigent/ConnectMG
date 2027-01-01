@@ -1,7 +1,20 @@
 import type { ServerCode } from '../core/result';
-import type { PeriodMetrics, RepStats, Tile } from '../domain/metrics';
+import type {
+  AgentProduction,
+  PeriodMetrics,
+  RepStats,
+  Tile,
+} from '../domain/metrics';
 import {
+  PRODUCTION_SEED,
   formatKpi,
+  formatProductionCount,
+  formatProductionPremium,
+  formatProductionPremiumItd,
+  productionLossPercent,
+  productionLossTone,
+  productionToneFive,
+  productionToneTen,
   lossRatio,
   percentChange,
   toneForChange,
@@ -35,6 +48,26 @@ export function buildRepStatsCall(
       RptDate: reportMonth,
       State: serverCode,
       Rep: username.toLowerCase(),
+    },
+  };
+}
+
+/** The reports call for one agent's production (C6 `agentProduction`, R8 `mobile_mktg_store`). */
+export function buildAgentProductionCall(
+  serverCode: ServerCode,
+  agentNumber: string,
+  reportMonth: string,
+): ServerCall {
+  return {
+    serverCode,
+    path: '/reports/',
+    table: 'mobile_mktg_store',
+    form: {
+      Report: 'Marketing',
+      Table: 'mobile_mktg_store',
+      RptDate: reportMonth,
+      State: serverCode,
+      Office: agentNumber,
     },
   };
 }
@@ -147,6 +180,87 @@ export function parseRepStats(
     monthly: period(row, 'MTD', wp('MTD')),
     ytd: period(row, 'YTD', wp('YTD')),
     itd: period(row, 'ITD', wp('ITD')),
+  };
+}
+
+/**
+ * Maps the production answer the way the Flutter app does
+ * (summary_view_model `_processAgentProductionData`): every row of `success`
+ * is added into one total per series, each total starting at 0.00001, and the
+ * tiles are worked out from the totals. `{"success": []}` returns null.
+ * Penetration is filled in by the screen, which holds the agent's premium volume.
+ */
+export function parseAgentProduction(
+  body: unknown,
+  reportMonth: string,
+): AgentProduction | null {
+  if (!isObject(body) || !Array.isArray(body.success)) {
+    throw new Error('unreadable');
+  }
+  const rows: Obj[] = [];
+  for (const row of body.success as unknown[]) {
+    if (!isObject(row)) {
+      throw new Error('unreadable');
+    }
+    rows.push(row);
+  }
+  if (rows.length === 0) {
+    return null;
+  }
+  const total = (key: string): number =>
+    rows.reduce((sum, row) => sum + number(row[key]), PRODUCTION_SEED);
+  type Suffix = 'MTD' | 'YTD' | 'ITD';
+  const count = (prefix: 'NBC' | 'RQC', suffix: Suffix): Tile => {
+    const value = total(`${prefix}_${suffix}`);
+    return {
+      value,
+      display: formatProductionCount(value),
+      tone: productionToneTen(value, total(`${prefix}_${suffix}_DELTA_D`)),
+    };
+  };
+  const loss = (suffix: Suffix): Tile => {
+    const percent = productionLossPercent(
+      total(`IL_${suffix}`),
+      total(`EP_${suffix}`),
+    );
+    return {
+      value: percent,
+      display: `${percent}%`,
+      tone: productionLossTone(percent),
+    };
+  };
+  const premium = (suffix: Suffix, format: (value: number) => string): Tile => {
+    const value = total(`WP_${suffix}`);
+    return {
+      value,
+      display: format(value),
+      tone: productionToneFive(value, total(`WP_${suffix}_DELTA_D`)),
+    };
+  };
+  // The answer has one PIF series; every period shows it.
+  const pif = total('PIF_MTD');
+  const inforce: Tile = {
+    value: pif,
+    display: formatProductionCount(pif),
+    tone: productionToneFive(pif, total('PIF_MTD_DELTA_D')),
+  };
+  const periodOf = (
+    suffix: Suffix,
+    format: (value: number) => string,
+  ): PeriodMetrics => ({
+    newBusinessApps: count('NBC', suffix),
+    lossRatio: loss(suffix),
+    writtenPremium: premium(suffix, format),
+    inforcePolicyCount: inforce,
+    requotes: count('RQC', suffix),
+    penetration: NO_PENETRATION,
+  });
+  return {
+    reportMonth,
+    newBusinessMonthlyRaw: total('NBC_MTD'),
+    monthly: periodOf('MTD', formatProductionPremium),
+    ytd: periodOf('YTD', formatProductionPremium),
+    itd: periodOf('ITD', formatProductionPremiumItd),
   };
 }
 

@@ -33,6 +33,17 @@ export interface RepStats {
   itd: PeriodMetrics;
 }
 
+/** One agent's production: the same tiles and periods as the rep's (C6 `agentProduction`). */
+export interface AgentProduction {
+  /** The report month as YYYYMM. */
+  reportMonth: string;
+  /** The Monthly new business total as summed (seed included); Penetration is worked out from it. */
+  newBusinessMonthlyRaw: number;
+  monthly: PeriodMetrics;
+  ytd: PeriodMetrics;
+  itd: PeriodMetrics;
+}
+
 export interface VisitCounts {
   week: Result<number>;
   month: Result<number>;

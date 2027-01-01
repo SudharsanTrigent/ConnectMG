@@ -13,7 +13,12 @@ export type TabParamList = {
   Home: undefined;
   Prospects: undefined;
   CallPlan: undefined;
-  Summary: { agentNumber: string; name: string } | undefined;
+  // The fields are optional so a server switch can clear them (Summary, U6).
+  Summary: { agentNumber?: string; name?: string } | undefined;
+};
+export type SummaryStackParamList = {
+  SummaryHome: undefined;
+  Notes: { agentNumber: string };
 };
 
 export type CallPlanStackParamList = {

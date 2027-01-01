@@ -39,7 +39,7 @@
 - **In Progress**: functional-design
 
 ## Runtime State
-- **Revision Count**: 0
+- **Revision Count**: 1
 - **Construction Checkpoints**: enabled
 - **Construction Iteration**: unit-major
 - **Construction Execution**: serial
@@ -49,6 +49,30 @@
 - **Unit Ownership**: team
 
 - **Skeleton Stance**: on
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -156,7 +180,7 @@
 | u3-prospects | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u5-callplan-routes-and-plans | joefreddy23-code | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
-| u6-summary | sudharsan_c | [x] | [x] | [x] | [x] | [ ] | [-] | [ ] |
+| u6-summary | sudharsan_c | [x] | [x] | [x] | [x] | [R] | [R] | [ ] |
 | u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Current Status

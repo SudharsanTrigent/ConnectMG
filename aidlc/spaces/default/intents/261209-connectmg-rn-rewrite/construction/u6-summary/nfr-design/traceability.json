@@ -1,0 +1,29 @@
+{
+  "stage": "nfr-design",
+  "unit": "u6-summary",
+  "upstream_ids": [
+    "NFR2.1", "NFR7.1", "NFR7.2", "NFR7.3", "NFR7.4", "NFR2.2", "NFR2.3",
+    "NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7",
+    "NFR1.8", "NFR1.9", "NFR1.11", "NFR6.1"
+  ],
+  "coverage": [
+    { "id": "NFR2.1", "status": "OK", "target": "performance-design.md Summary Load: the U1 30 second timeout is kept; a failed read keeps the old value with Retry" },
+    { "id": "NFR7.1", "status": "OK", "target": "performance-design.md Summary Load: two reads start together, cached agent shown at once" },
+    { "id": "NFR7.2", "status": "OK", "target": "performance-design.md Agent Metrics: one answer fills three periods, the switch sends no call" },
+    { "id": "NFR7.3", "status": "OK", "target": "performance-design.md Notes: newest 50 with Show more, subject parsed once per drawn row" },
+    { "id": "NFR7.4", "status": "OK", "target": "performance-design.md Dialogs: opened from the held record with no call, in-flight guard" },
+    { "id": "NFR2.2", "status": "OK", "target": "performance-design.md Summary Load: block isolation; logical-components.md Failure Domains" },
+    { "id": "NFR2.3", "status": "OK", "target": "performance-design.md Summary Load: call budget of 2 on open" },
+    { "id": "NFR1.1", "status": "OK", "target": "security-design.md The Edit Guard: step 1 refuses any build that is not release, with the gateway as a second safeguard" },
+    { "id": "NFR1.2", "status": "OK", "target": "security-design.md The Edit Guard and Build Setting for the Test Account: step 2 refuses everyone when the setting is missing, step 3 refuses the test account" },
+    { "id": "NFR1.3", "status": "OK", "target": "security-design.md The Edit Guard: a release build for a real rep passes all three steps and sends only changed fields" },
+    { "id": "NFR1.4", "status": "OK", "target": "security-design.md The Edit Guard: the guard sits inside C5 update; tests reach the release path only through fakes" },
+    { "id": "NFR1.5", "status": "OK", "target": "security-design.md Data Handling: logger takes call kind and server code only" },
+    { "id": "NFR1.6", "status": "OK", "target": "security-design.md Data Handling: plain text rendering, mailto and map as the only outward hand-offs" },
+    { "id": "NFR1.7", "status": "OK", "target": "security-design.md Data Handling: elevatedNotes in AsyncStorage on the tablet only" },
+    { "id": "NFR1.8", "status": "OK", "target": "security-design.md Data Handling: server code and sign-in epoch on every read and edit" },
+    { "id": "NFR1.9", "status": "OK", "target": "security-design.md Data Handling: invented fixtures and the credential search script" },
+    { "id": "NFR1.11", "status": "N/A", "target": "a U1 requirement cited in NFR1.9 as its source; U1's design already covers it" },
+    { "id": "NFR6.1", "status": "OK", "target": "security-design.md Privacy: no prospect data" }
+  ]
+}

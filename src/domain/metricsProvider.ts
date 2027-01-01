@@ -4,23 +4,30 @@ import type { Result } from '../core/result';
 import { gateway as appGateway } from '../data/gateway';
 import type { ServerGateway } from '../data/gateway';
 import {
+  buildAgentProductionCall,
   buildRepStatsCall,
   buildVisitStatsCall,
+  parseAgentProduction,
   parseRepStats,
   parseVisitCount,
 } from '../data/metricsSource';
 import { previousMonth, startOfMonth, startOfWeek, today } from './dates';
-import type { Goal, RepStats, VisitCounts } from './metrics';
+import type { AgentProduction, Goal, RepStats, VisitCounts } from './metrics';
 import { session as appSession } from './session';
 import type { Session } from './session';
 
 /**
- * Contract C6 as changed by U2 (functional-spec Contract Changes). `agentProduction`
- * belongs to U6 and is not built here. `repStats` resolves with null for the
+ * Contract C6 as changed by U2 (functional-spec Contract Changes) and completed
+ * by U6 (`agentProduction`). `repStats` resolves with null for the
  * empty answer `{"success": []}`, which is the empty state and not zeros.
  */
 export interface MetricsProvider {
   repStats(): Promise<Result<RepStats | null>>;
+  /**
+   * Built by U6 (contract C6, R8, NFR7.1). One agent's production for the
+   * previous month on the selected server. Null is the empty answer.
+   */
+  agentProduction(agentNumber: string): Promise<Result<AgentProduction | null>>;
   /** Two results side by side; never rejects. */
   visitCounts(): Promise<VisitCounts>;
   /** Fixed targets, no call; `current` is filled in by the screen. */
@@ -62,6 +69,18 @@ export function createMetricsProvider(
           reportMonth,
         ),
         body => parseRepStats(body, reportMonth),
+      );
+    },
+
+    async agentProduction(agentNumber) {
+      const reportMonth = previousMonth(deps.now());
+      return deps.gateway.send(
+        buildAgentProductionCall(
+          deps.session.serverCode(),
+          agentNumber,
+          reportMonth,
+        ),
+        body => parseAgentProduction(body, reportMonth),
       );
     },
 
