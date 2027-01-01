@@ -30,6 +30,13 @@ target 'ConnectMG' do
         c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1' if c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.1
       end
     end
+    # Settings file per build kind, so Run and Archive in Xcode load it too.
+    installer.pods_project.targets.each do |t|
+      next unless t.name == 'react-native-config'
+      t.build_configurations.each do |c|
+        c.build_settings['ENVFILE'] = c.name == 'Release' ? '.env.release' : '.env.development'
+      end
+    end
     react_native_post_install(
       installer,
       config[:reactNativePath],

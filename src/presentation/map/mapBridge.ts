@@ -178,7 +178,9 @@ export function pinsOf(
     isFiniteNumber(agent.latitude) &&
     isFiniteNumber(agent.longitude) &&
     Math.abs(agent.latitude) <= 90 &&
-    Math.abs(agent.longitude) <= 180
+    Math.abs(agent.longitude) <= 180 &&
+    // 0,0 is a missing position, not a place: it would stretch the map to the whole world.
+    !(agent.latitude === 0 && agent.longitude === 0)
       ? [
           {
             n: agent.agentNumber,

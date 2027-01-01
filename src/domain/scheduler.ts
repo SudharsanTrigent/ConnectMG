@@ -216,7 +216,7 @@ export function createScheduler(
           // Release build: read the week again so the screen matches the server.
           removeLocal(day, agentNumber);
           await reread();
-          void deps.lookup.refresh();
+          void deps.lookup.refresh({ force: true });
           return ok(undefined);
         }
         if (
@@ -232,7 +232,7 @@ export function createScheduler(
           // The call may have worked before the timeout: read before putting it back.
           const read = await reread();
           if (read.ok && dayOfAgent(read.value, agentNumber) === null) {
-            void deps.lookup.refresh();
+            void deps.lookup.refresh({ force: true });
             return ok(undefined);
           }
         }
