@@ -156,7 +156,7 @@
 | u3-prospects | sudharsan_c | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u4-callplan-search-and-schedule | - | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
 | u5-callplan-routes-and-plans | joefreddy23-code | [x] | [x] | [x] | [x] | [x] | [x] | [x] |
-| u6-summary | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u6-summary | sudharsan_c | [x] | [x] | [x] | [x] | [ ] | [-] | [ ] |
 | u7-checkin | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 
 ## Current Status
@@ -164,7 +164,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-21T14:43:36Z
+- **Last Updated**: 2027-01-01T05:00:51Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning
